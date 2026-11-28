@@ -15,7 +15,7 @@ import { EspadasComponent } from '../../shared/duelo/espadas.component';
 import { CampusComponent } from '../../shared/campus/campus.component';
 import { DueloConviteComponent } from '../../modal/duelo-convite/duelo-convite.component';
 import { Progresso, TOTAL_PECAS, progressoDeColega, totalDePecas } from '../../shared/campus/campus';
-import { AREAS, formatarNumero } from '../../shared/dia';
+import { formatarNumero } from '../../shared/dia';
 import { CapaComponent } from '../../shared/capas/capa.component';
 import { lerAvatar } from '../../shared/avatar/avatar';
 
@@ -55,12 +55,6 @@ export class PerfilPublicoComponent implements OnInit, OnDestroy {
   readonly nomeDoEmblema = nomeDoEmblema;
   logado = false;
 
-  get areas() {
-    const p = this.perfil;
-    if (!p) return [];
-    const v: Record<string, number> = { linguagens: p.acertosLinguagens, humanas: p.acertosHumanas, naturezas: p.acertosNaturezas, exatas: p.acertosExatas };
-    return AREAS.map(a => ({ ...a, acertos: v[a.chave] ?? 0 }));
-  }
   // Dois primeiros nomes; se o segundo for "de", "da" etc., leva o seguinte junto ("Maria da Silva").
   get nomeCurto(): string {
     const p = this.perfil, nome = (p?.nome || p?.usuario || '').trim().split(/\s+/);

@@ -57,6 +57,8 @@ export class CelularComponent implements AfterViewInit, OnDestroy {
   @Input() xp = '6.953';
   @Input() rolar = '';
   @Input() paradas: string[] = [];
+  /** Rolagem contínua e lenta: começa 2 s depois de a tela aparecer, desce até o fim, volta ao topo e repete. */
+  @Input() deslizar = false;
   @ViewChild('rolagem', { static: true }) rolagem!: ElementRef<HTMLDivElement>;
 
   private zone = inject(NgZone);
@@ -65,10 +67,29 @@ export class CelularComponent implements AfterViewInit, OnDestroy {
   private passo = 0;
   private visivel = false;
   private tocou = false;
+  private quadro = 0;
+  private y = 0;
+  private ultimo = 0;
 
   ngAfterViewInit() {
     const el = this.rolagem.nativeElement;
     setTimeout(() => { if (this.rolar) el.scrollTop = this.posicao(this.rolar); }, 120);
+    if (this.deslizar && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const parar = () => { this.tocou = true; cancelAnimationFrame(this.quadro); clearTimeout(this.timer); };
+      el.addEventListener('pointerdown', parar, { once: true });
+      el.addEventListener('wheel', parar, { once: true, passive: true });
+      el.addEventListener('touchstart', parar, { once: true, passive: true });
+      this.zone.runOutsideAngular(() => {
+        this.obs = new IntersectionObserver(([e]) => {
+          this.visivel = e.isIntersecting;
+          clearTimeout(this.timer);
+          cancelAnimationFrame(this.quadro);
+          if (this.visivel && !this.tocou) this.timer = setTimeout(() => this.deslizarAte(1), 2000);
+        }, { threshold: .45 });
+        this.obs.observe(el);
+      });
+      return;
+    }
     if (!this.paradas.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     el.addEventListener('pointerdown', () => (this.tocou = true), { once: true });
     el.addEventListener('wheel', () => (this.tocou = true), { once: true, passive: true });
@@ -91,6 +112,27 @@ export class CelularComponent implements AfterViewInit, OnDestroy {
     }, espera);
   }
 
+  /** Desce (sentido 1) ou sobe (-1) devagar; no fim espera e inverte. */
+  private deslizarAte(sentido: 1 | -1) {
+    const el = this.rolagem.nativeElement;
+    const max = el.scrollHeight - el.clientHeight;
+    if (max <= 0) return;
+    this.y = el.scrollTop;
+    this.ultimo = performance.now();
+    const VELOCIDADE = sentido === 1 ? 40 : 160; // px por segundo da tela em tamanho real
+    const passo = (agora: number) => {
+      if (!this.visivel || this.tocou) return;
+      const dt = Math.min(64, agora - this.ultimo) / 1000;
+      this.ultimo = agora;
+      this.y = Math.min(max, Math.max(0, this.y + sentido * VELOCIDADE * dt));
+      el.scrollTop = this.y;
+      const chegou = sentido === 1 ? this.y >= max - .5 : this.y <= .5;
+      if (chegou) { this.timer = setTimeout(() => this.deslizarAte(sentido === 1 ? -1 : 1), sentido === 1 ? 2200 : 2000); return; }
+      this.quadro = requestAnimationFrame(passo);
+    };
+    this.quadro = requestAnimationFrame(passo);
+  }
+
   irPara(seletor: string) {
     this.tocou = true;
     this.rolagem.nativeElement.scrollTo({ top: this.posicao(seletor), behavior: 'smooth' });
@@ -103,5 +145,5 @@ export class CelularComponent implements AfterViewInit, OnDestroy {
     return Math.max(0, c.scrollTop + dy - 12);
   }
 
-  ngOnDestroy() { this.obs?.disconnect(); clearTimeout(this.timer); }
+  ngOnDestroy() { this.obs?.disconnect(); clearTimeout(this.timer); cancelAnimationFrame(this.quadro); }
 }

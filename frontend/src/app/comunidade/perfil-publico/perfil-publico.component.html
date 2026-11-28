@@ -23,7 +23,7 @@
     <section class="pp-capa">
       <div class="pp-capa-fundo" aria-hidden="true"><ed-capa [codigo]="capa" [dados]="{ sequencia: perfil.maiorSequencia }" /></div>
       <div class="pp-id">
-        <span class="pp-av"><ed-avatar [valor]="perfil.avatar" [nome]="perfil.nome || perfil.usuario" [tamanho]="112" [encher]="true" /></span>
+        <span class="pp-av"><ed-avatar [valor]="perfil.avatar" [nome]="perfil.nome || perfil.usuario" [tamanho]="104" [encher]="true" /></span>
         <div class="pp-nome">
           <h1 [attr.title]="perfil.nome || perfil.usuario">{{ nomeCurto }}</h1>
           <span>&#64;{{ perfil.usuario }}@if (perfil.perfilPrivado) { <i class="pp-privado"><ed-icone nome="lock" [tamanho]="12" />Privado</i> }</span>
@@ -125,12 +125,6 @@
       </header>
       @if (progresso) {
         <div class="pp-palco"><ed-campus [progresso]="progresso" modo="auto" [avisos]="false" [interativo]="true" [aproximar]="1.2" /></div>
-        <ul class="pp-areas">
-          @for (a of areas; track a.chave) {
-            <li [style.--c]="a.cor"><span class="pa-ico"><ed-icone [nome]="a.icone" [tamanho]="16" /></span><span><b>{{ a.acertos }}</b><small>{{ a.nome }}</small></span></li>
-          }
-        </ul>
-        <p class="pp-emblemas"><ed-icone nome="trophy" [tamanho]="15" />{{ emblemas }} de {{ totalEmblemas }} conquistas · {{ perfil.diasAtivos }} dias ativos</p>
       } @else {
         <div class="pp-trancado">
           <ed-icone nome="eye-off" [tamanho]="28" />
