@@ -143,19 +143,33 @@ function paineisSolares(b: Predio, n: number, P: Paleta): string {
   return o;
 }
 
-function placaNoPortal(xc: number, Y: number, P: Paleta): string {
-  const z0 = .7, z1 = 1.24, meio = 1.5;
-  const c = iso(xc, Y, (z0 + z1) / 2);
-  return faceY(Y, xc - meio, xc + meio, z0, z1, P.madeira, ` stroke="${shade(P.madeira, .7)}" stroke-width=".8"`) +
-    linha3([[xc - meio + .06, Y + .002, z1 - .05], [xc + meio - .06, Y + .002, z1 - .05]], shade(P.madeira, 1.08), .8) +
-    `<text transform="translate(${f1(c[0])} ${f1(c[1])}) skewY(30)" y="2.6" text-anchor="middle" font-family="Schibsted Grotesk, Arial, sans-serif" font-size="7.4" font-weight="800" fill="${shade(P.madeira, .38)}" letter-spacing=".2">Universidade</text>`;
+/** Portal de tijolos: dois pilares com lanternas e uma placa azul pendurada numa barra de ferro. Fica na borda da frente do lote. */
+function portalTijolos(Y: number, P: Paleta): string {
+  const tijolo = P.noite ? '#7A4538' : '#B8623F', junta = shade(tijolo, .8), capa = P.noite ? '#9AA0B8' : '#ECE7DC';
+  const L = .34, h = 1.3, xa = 11.85, xb = 13.81, ym = Y + L / 2;
+  let o = '';
+  for (const x of [xa, xb]) {
+    o += box(x, Y, 0, L, L, h, tijolo, { r: shade(tijolo, .82), t: shade(tijolo, 1.06) });
+    for (let z = .15; z < h - .05; z += .15) o += linha3([[x, Y + L + .002, z], [x + L + .002, Y + L + .002, z], [x + L + .002, Y, z]], junta, .45);
+    o += box(x - .04, Y - .04, h, L + .08, L + .08, .07, capa);
+    const lx = x + L / 2;
+    o += box(lx - .07, ym - .07, h + .07, .14, .14, .17, P.noite ? '#FFE9A8' : '#F6E7B8', { r: P.noite ? '#F2C55A' : '#E6D3A0' }) + box(lx - .09, ym - .09, h + .24, .18, .18, .04, P.ferro);
+    if (P.noite) { const g = iso(lx, ym, h + .16); o += `<circle cx="${f1(g[0])}" cy="${f1(g[1])}" r="12" fill="#FFD66B" opacity=".22"/>`; }
+  }
+  // barra de ferro entre os pilares, correntes e a placa
+  o += linha3([[xa + L, ym, h - .08], [xb, ym, h - .08]], P.ferro, 1.4);
+  const p0 = 12.18, p1 = 13.82 - .34, z0 = .74, z1 = 1.04, yp = ym + .01;
+  for (const x of [p0 + .12, p1 - .12]) o += linha3([[x, yp, h - .08], [x, yp, z1]], P.ferro, .7);
+  o += faceY(yp, p0, p1, z0, z1, P.caneta, ` stroke="${shade(P.caneta, .7)}" stroke-width=".6"`);
+  o += textoNoPlano((p0 + p1) / 2, yp + .002, (z0 + z1) / 2 - .04, 'Universidade', '#FFFFFF', 5.2);
+  return o;
 }
 
 export const BASE_GERAL = 6;
 
 const DIAS_FIXOS: [number, string][] = [
   [0, 'Terreno da Universidade'], [0, 'Terreno da reitoria'], [0, 'Reitoria · em obras'], [0, 'Primeiros caminhos'], [0, 'Fonte simples'], [0, 'Portão simples'],
-  [3, 'Reitoria · 1º andar'], [7, 'Reitoria · entrada'], [16, 'Reitoria · 2º andar'], [17, 'Reitoria · 3º andar'],
+  [3, 'Reitoria · 1º andar'], [5, 'Portal de tijolos'], [7, 'Reitoria · entrada'], [16, 'Reitoria · 2º andar'], [17, 'Reitoria · 3º andar'],
   [28, 'Reitoria · 4º andar'], [30, 'Reitoria · telhado'], [35, 'Torre do relógio · base'], [36, 'Torre · relógio do dia'], [37, 'Torre · cobertura']
 ];
 
@@ -306,8 +320,7 @@ function trilhaGeral(): Peca[] {
     return o;
   };
   const portal = (n: number) => (P: Paleta) => {
-    const y = n === 1 ? 19.6 : 25.2;
-    if (n === 1) return box(11.3, y, 0, .16, .16, 1.4, P.tronco) + box(14.5, y, 0, .16, .16, 1.4, P.tronco) + linha3([[11.38, y + .08, 1.3], [14.58, y + .08, 1.3]], P.tronco, 2.2) + placaNoPortal(13, y + .17, P);
+    const y = 25.2;
     if (n === 2) return box(11.1, y, 0, .4, .4, 1.8, P.concreto) + box(14.5, y, 0, .4, .4, 1.8, P.concreto) + box(11.0, y, 1.8, 4.0, .4, .3, P.concreto) + placa(13, y + .2, 1.85, P, 'Universidade', P.ferro, 72, .35);
     return box(11.0, y, 0, .45, .45, 2.1, P.parede) + box(14.55, y, 0, .45, .45, 2.1, P.parede) + box(10.9, y - .02, 2.1, 4.2, .5, .38, P.caneta) +
       simboloFaceY(y + .45, 11.22, 1.3, .38, P, P.branco) + simboloFaceY(y + .45, 14.77, 1.3, .38, P, P.branco) + placa(13, y + .25, 2.2, P, 'Universidade', P.caneta, 76, .45);
@@ -347,7 +360,7 @@ function trilhaGeral(): Peca[] {
   add('Terreno da entrada', 13, 18, P => caminho(12.5, 16, 13.5, 20, P), { lote: [10, 16, 16, 20], camada: 0, anim: 'surge' });
   add('Caminho até Natureza', 14.9, 18, P => caminho(13.5, 17.6, 16.3, 18.4, P), { camada: 0, anim: 'surge' });
   add('Portão simples', 13, 15.7, P => portaoSimples(15.72, P), { grupo: 'portal', nivel: 0, anim: 'cresce' });
-  add('Portal de madeira', 13, 19.7, portal(1), { grupo: 'portal', nivel: 1, anim: 'cresce' });
+  add('Portal de tijolos', 13, 15.8, P => portalTijolos(15.52, P), { grupo: 'portal', nivel: 1, anim: 'cresce' });
   add('Canteiros da praça', 13, 13, P => canteiro(14.5, 10.75, .7, .45, P, 11) + canteiro(10.75, 14.5, .45, .7, P, 12), { chave: 25.1 });
   add('Terreno da reitoria', 13, 8, P => caminho(12.5, 9.3, 13.5, 10, P), { lote: [10, 6, 16, 10], camada: 0, anim: 'surge' });
   add('Reitoria · em obras', 13, 7.8, P => reitoriaEmObras(RC, P), { chave: k(RC), anim: 'cresce', grupo: 'reitoria-base', nivel: 1 });
@@ -369,8 +382,7 @@ function trilhaGeral(): Peca[] {
   add('Torre · cobertura', 13, 7.8, P => { const z = topoRC + 1.7, c = [TR.x + TR.w / 2, TR.y + TR.d / 2]; return box(TR.x - .08, TR.y - .08, z, TR.w + .16, TR.d + .16, .1, P.caneta) + poly([[TR.x - .05, TR.y + TR.d + .05, z + .1], [TR.x + TR.w + .05, TR.y + TR.d + .05, z + .1], [c[0], c[1], z + 1.0]], shade(P.caneta, .9)) + poly([[TR.x + TR.w + .05, TR.y - .05, z + .1], [TR.x + TR.w + .05, TR.y + TR.d + .05, z + .1], [c[0], c[1], z + 1.0]], shade(P.caneta, .72)); }, { chave: k(RC) + .04, anim: 'cai' });
   add('Residência A · fundação', 7.9, 14.8, P => fundacao(RA, P), { chave: k(RA), anim: 'cresce' });
   add('Residência A · 1º andar', 7.9, 14.8, P => andar(RA, 0, P, { passo: .75 }), { chave: k(RA), anim: 'cai' });
-  add('Residência A · 2º andar', 7.9, 14.8, P => andar(RA, 1, P, { passo: .75 }), { chave: k(RA), anim: 'cai' });
-  add('Residência A · varandas e telhado', 7.9, 14.8, P => { let o = telhado(RA, 2, P, P.ch) + entradaLateral(RA, P, RA.y + RA.d / 2, P.ch); for (let f = 0; f < 2; f++) for (let i = 0; i < 3; i++) { const x = RA.x + .25 + i * 1.0, z = RA.z0 + f * RA.h + .25; o += box(x, RA.y + RA.d, z, .7, .3, .06, P.concreto) + faceY(RA.y + RA.d + .3, x, x + .7, z + .06, z + .3, P.ch, ' fill-opacity=".85"'); } return o; }, { chave: k(RA) + .01, anim: 'cai' });
+  add('Residência A · varandas e telhado', 7.9, 14.8, P => { let o = telhado(RA, 1, P, P.ch) + entradaLateral(RA, P, RA.y + RA.d / 2, P.ch); for (let f = 0; f < 1; f++) for (let i = 0; i < 3; i++) { const x = RA.x + .25 + i * 1.0, z = RA.z0 + f * RA.h + .25; o += box(x, RA.y + RA.d, z, .7, .3, .06, P.concreto) + faceY(RA.y + RA.d + .3, x, x + .7, z + .06, z + .3, P.ch, ' fill-opacity=".85"'); } return o; }, { chave: k(RA) + .01, anim: 'cai' });
   add('Bosque jovem', 18.2, 15.6, mata(2), { grupo: 'mata', nivel: 2, anim: 'brota' });
   add('Terreno da entrada ampliado', 13, 23, P => caminho(12.5, 20, 13.5, 26, P), { lote: [10, 16, 16, 26], camada: 0, anim: 'surge' });
   add('Portal de concreto', 13, 25.4, portal(2), { grupo: 'portal', nivel: 2, anim: 'cresce' });
@@ -391,7 +403,6 @@ function trilhaGeral(): Peca[] {
   add('Residência B · telhado', 2.8, 14.8, P => telhado(RB, 2, P, P.ch) + entradaLateral(RB, P, RB.y + RB.d / 2, P.ch), { chave: k(RB) + .01, anim: 'cai' });
   add('Monumento "Universidade"', 11.3, 24, placaGeral(3), { grupo: 'placa', nivel: 3, anim: 'cresce' });
   add('Portal com arco', 13, 25.4, portal(3), { grupo: 'portal', nivel: 3, anim: 'cresce' });
-  add('Bandeira da Universidade', 15.4, 24.9, P => { const b = iso(15.4, 24.9, 3.2); return box(15.36, 24.86, 0, .08, .08, 3.2, P.ferro) + `<g class="cv-bandeira"><path d="M${f1(b[0])},${f1(b[1])} l24,3 l0,14 l-24,-3 Z" fill="${P.caneta}"/>${[[6, 6], [12, 6.8], [6, 12], [12, 12.8]].map(([dx, dy], i) => `<circle cx="${f1(b[0] + dx)}" cy="${f1(b[1] + dy)}" r="2.1" fill="${i < 3 ? '#FFFFFF' : 'none'}" stroke="#FFFFFF" stroke-width="1"/>`).join('')}</g>`; }, { anim: 'cresce' });
   add('Caixa d’água', 15.3, 1.2, P => [[-.4, -.4], [.4, -.4], [-.4, .4], [.4, .4]].map(([a, b]) => box(15.3 + a - .04, 1.2 + b - .04, 0, .08, .08, 1.7, P.ferro)).join('') + cilindro(15.3, 1.2, 1.7, .8, .6, P.parede) + cilindro(15.3, 1.2, 2.2, .12, .62, P.caneta), { anim: 'cresce' });
   add('Deque da mata', 20.9, 14.35, P => deque(20.2, 13.85, P), { anim: 'cresce' });
   add('Mata densa', 21, 15.6, mata(4), { grupo: 'mata', nivel: 4, anim: 'brota', chave: 34.5 });
@@ -424,18 +435,19 @@ function trilhaLinguagens(): Peca[] {
   const porta = { x0: 7.25, x1: 7.75 };
   const kT = TE.x + TE.w / 2 + TE.y + TE.d / 2;
   const nome = 'Linguagens';
-  const pl = (_n: number) => (P: Paleta) => placaRegiao(1, 9.35, 9.55, P, nome, P.lc);
+  const pl = (_n: number) => (P: Paleta) => placaRegiao(1, 9.75, 8.25, P, nome, P.lc);
   const forecourt = (P: Paleta) => {
     let o = topo(.25, 8.45, 4.85, 9.95, .011, P.praca);
     for (let x = .85; x < 4.8; x += .6) o += topo(x, 8.45, x + .03, 9.95, .012, P.caminho2);
-    return o + topo(.25, 9.9, 4.85, 9.95, .012, P.caminho2) + topo(.25, 8.45, .3, 9.95, .012, P.caminho2);
+    o += topo(.25, 9.9, 4.85, 9.95, .012, P.caminho2) + topo(.25, 8.45, .3, 9.95, .012, P.caminho2);
+    return o + caminho((PX0 + PX1) / 2 - .25, 9.95, (PX0 + PX1) / 2 + .25, 12.5, P) + caminho((PX0 + PX1) / 2 - .25, 12.5, 7.25, 13.5, P);
   };
 
   add('Terreno de Linguagens', 7.2, 6.9, loteRegiao([4.4, 3.8, 10, 10], 'linguagens'), { lote: [4.4, 3.8, 10, 10], grupo: 'lote-lc', nivel: 1, camada: 0, anim: 'surge' });
   add('Biblioteca · fundação', 7.5, 6.1, P => fundacao(BI, P), { chave: k(BI), anim: 'cresce' });
   add('Biblioteca · térreo simples', 7.5, 6.1, P => bibliotecaTerreoSimples(BI, P), { chave: k(BI), anim: 'cai' });
-  add('Calçadão da biblioteca', 7.4, 8.9, P => caminho(4.85, 8.6, 10, 9.15, P) + caminho(7.2, 7.6, 7.8, 8.6, P), { camada: 0, anim: 'surge' });
-  add('Canteiro da região', 9.35, 9.55, pl(1), { grupo: 'placa-lc', nivel: 1 });
+  add('Caminho da biblioteca', 7.5, 10, P => caminho(7.25, 7.6, 7.75, 12.5, P) + caminho(7.25, 12.5, 10, 13.5, P), { camada: 0, anim: 'surge' });
+  add('Canteiro da região', 9.75, 8.25, pl(1), { grupo: 'placa-lc', nivel: 1 });
   add('Biblioteca · 2º andar simples', 7.5, 6.1, P => bibliotecaAndarSimples(BI, P), { chave: k(BI) + .001, grupo: 'bib-andar2', nivel: 1, anim: 'cai' });
   add('Árvore', 9.7, 4.35, P => arvore(9.7, 4.35, P), {});
   add('Biblioteca · telhado simples', 7.5, 6.1, P => bibliotecaTelhadoSimples(BI, P, false), { chave: k(BI) + .002, grupo: 'bib-topo', nivel: 1, anim: 'cai' });
@@ -444,7 +456,7 @@ function trilhaLinguagens(): Peca[] {
   add('Estudante lendo', 8.75, 9.5, P => pessoa(8.75, 9.5, P, P.lc, 0), {});
   add('Canteiro', 9.6, 6.1, P => canteiro(9.42, 4.95, .42, 2.3, P, 31), {});
   add('Biblioteca · letreiro simples', 7.5, 6.1, P => bibliotecaTelhadoSimples(BI, P, true), { chave: k(BI) + .002, grupo: 'bib-topo', nivel: 2, anim: 'cresce' });
-  add('Árvore florida', 9.7, 8.0, P => arvore(9.68, 8.0, P, .85, 'florida'), {});
+  add('Árvore florida', 8.7, 9.4, P => arvore(8.7, 9.4, P, .85, 'florida'), {});
   add('Arbusto da calçada', 6.0, 8.3, P => arvore(6.0, 8.3, P, .5, 'arbusto'), {});
   add('Banco colorido', 5.6, 9.4, P => banco(5.2, 9.3, P, 'x', P.lc), {});
   add('Estudantes conversando', 6.5, 9.5, P => pessoas(P, [[6.3, 9.5, 'humanas', 1], [6.7, 9.55, 'exatas', 2]]), {});
@@ -452,7 +464,7 @@ function trilhaLinguagens(): Peca[] {
   add('Teatro · fundação e escadaria', 2.4, 6.0, P => teatroFundacao(TE, P, PX0, PX1), { chave: kT, anim: 'cresce' });
   add('Praça do teatro', 2.5, 9.2, forecourt, { camada: 0, anim: 'surge' });
   add('Teatro · em obras', 2.4, 6.0, P => obraDePredio({ x: TE.x + .3, y: TE.y + .25, w: TE.w - .6, d: TE.d - .5, z0: TE.z0, h: 0 }, P, P.lc), { chave: kT, grupo: 'teatro', nivel: 1, anim: 'cresce' });
-  add('Luminária da região', 9.35, 9.55, pl(2), { grupo: 'placa-lc', nivel: 2 });
+  add('Luminária da região', 9.75, 8.25, pl(2), { grupo: 'placa-lc', nivel: 2 });
   add('Estante de troca de livros', 4.95, 8.3, P => estanteLivros(4.55, 8.15, P), {});
   add('Teatro · paredes', 2.4, 6.0, P => teatroSimples(TE, P, 1, (PX0 + PX1) / 2), { chave: kT, grupo: 'teatro', nivel: 2, anim: 'cai' });
   add('Jardim de leitura', 5.0, 4.3, P => canteiro(4.45, 3.95, 1.15, .45, P, 32), {});
@@ -467,10 +479,9 @@ function trilhaLinguagens(): Peca[] {
   add('Palco do sarau', 5.05, 6.7, P => palcoSarau(4.45, 6.35, P), { anim: 'cresce' });
   add('Sarau no palco', 5.0, 6.8, P => `<g transform="translate(0 -6)">${pessoa(5.0, 6.75, P, P.lc, 1)}</g>`, {});
   add('Biblioteca · nova entrada', 7.5, 8.0, P => bibliotecaPorta(BI, P, porta.x0, porta.x1), { chave: k(BI) + .01, grupo: 'bib-entrada', nivel: 2, anim: 'brota' });
-  add('Bicicletário', 6.3, 9.75, P => box(5.9, 9.7, 0, .9, .1, .06, P.ferro) + [0, .3, .6].map(i => { const a = iso(6.0 + i, 9.75, 0), b = iso(6.0 + i, 9.75, .42); return `<path d="M${f1(a[0] - 3)},${f1(a[1])} L${f1(b[0] - 3)},${f1(b[1] + 3)} Q${f1(b[0])},${f1(b[1] - 3)} ${f1(b[0] + 3)},${f1(b[1] + 3)} L${f1(a[0] + 3)},${f1(a[1])}" fill="none" stroke="${P.ferro}" stroke-width="1.6"/>`; }).join(''), {});
   add('Totem de poesia', 4.6, 9.75, P => box(4.55, 9.62, 0, .2, .2, 1.4, P.lc) + [0, 1, 2, 3].map(i => faceY(9.822, 4.57, 4.73, .3 + i * .25, .4 + i * .25, P.branco)).join(''), {});
   add('Biblioteca · reforma do 2º andar', 7.5, 6.1, P => bibliotecaAndar(BI, 1, P, null), { chave: k(BI) + .001, grupo: 'bib-andar2', nivel: 2, anim: 'cai' });
-  add('Totem da região', 9.35, 9.55, pl(3), { grupo: 'placa-lc', nivel: 3, anim: 'cresce' });
+  add('Totem da região', 9.75, 8.25, pl(3), { grupo: 'placa-lc', nivel: 3, anim: 'cresce' });
   add('Lanternas do calçadão', 7.0, 9.3, P => arvore(6.95, 9.3, P, .55, 'arbusto') + arvore(9.85, 9.3, P, .55, 'arbusto'), {});
   add('Biblioteca · cobertura e letreiro', 7.5, 6.1, P => bibliotecaCobertura(BI, 2, P), { chave: k(BI) + .002, grupo: 'bib-topo', nivel: 3, anim: 'cai' });
   add('Estudante com violão', 9.75, 9.0, P => pessoa(9.75, 8.95, P, P.lc, 3) + (() => { const g = iso(9.75, 8.95, 0); return `<ellipse cx="${f1(g[0] + 3.5)}" cy="${f1(g[1] - 7)}" rx="2.6" ry="3.4" fill="${P.madeira}" transform="rotate(-30 ${f1(g[0] + 3.5)} ${f1(g[1] - 7)})"/>`; })(), {});

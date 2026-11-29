@@ -6,10 +6,11 @@ import { Peca, TRILHAS } from './pecas';
 import { miniaturaPraca } from './alimentacao';
 import { complexoHospital, postoDeSaude } from './hospital';
 import { miniaturaMetro } from './metro';
+import { miniaturaOnibus } from './onibus';
 
 export interface ExtrasCampus { acertos?: number; simulados?: number; redacoes?: number; maiorSequencia?: number; diasAtivos?: number; xp?: number; }
 
-export type ChaveMarco = 'decoracao' | 'praca' | 'reitoria' | 'fonte' | 'portal' | 'campo' | 'quadras' | 'terra' | 'piscina' | 'trilha' | 'pista' | 'posto' | 'hospital' | 'odonto' | 'trem' | 'metro' | 'alimentacao';
+export type ChaveMarco = 'decoracao' | 'praca' | 'reitoria' | 'fonte' | 'portal' | 'campo' | 'quadras' | 'terra' | 'piscina' | 'trilha' | 'pista' | 'posto' | 'hospital' | 'odonto' | 'trem' | 'metro' | 'alimentacao' | 'van' | 'onibus';
 export type Metrica = 'acertos' | 'simulados' | 'redacoes' | 'estudos' | 'sequencia' | 'dias' | 'xp';
 
 export interface Marco {
@@ -37,8 +38,10 @@ export const MARCOS: Marco[] = [
   { chave: 'posto', grupo: 'distrito', nome: 'Posto de saúde', descricao: 'Abre um terreno novo do outro lado do campus: um posto de saúde de 3 andares, com cruz vermelha e ambulância.', metrica: 'dias', meta: 70, icone: 'shield' },
   { chave: 'hospital', grupo: 'distrito', nome: 'Hospital Universitário', descricao: 'O posto de saúde vira o Hospital Universitário: torre de vidro com heliponto, ala clínica e pavilhão de entrada.', metrica: 'dias', meta: 100, icone: 'shield' },
   { chave: 'odonto', grupo: 'distrito', nome: 'Clínica de Odontologia', descricao: 'No fundo do hospital: uma clínica com dente gigante no telhado, escova de dente na esquina e o estacionamento com as duas fileiras de carros.', metrica: 'acertos', meta: 300, icone: 'sparkles' },
-  { chave: 'trem', grupo: 'distrito', nome: 'Estação de trem', descricao: 'Do outro lado da avenida: trilhos sobre dormentes de madeira, uma estaçãozinha de tijolos e uma maria-fumaça que para a cada volta.', metrica: 'dias', meta: 50, icone: 'calendar-check' },
-  { chave: 'metro', grupo: 'distrito', nome: 'Estação de metrô', descricao: 'A estação de trem vira metrô: trilho moderno, estação de vidro na frente do portal e um trem elétrico.', metrica: 'dias', meta: 120, icone: 'calendar-check' },
+  { chave: 'van', grupo: 'distrito', nome: 'Ponto de van', descricao: 'Do outro lado da avenida: um ponto com abrigo e uma van que passa de vez em quando e para ali.', metrica: 'dias', meta: 4, icone: 'calendar-check' },
+  { chave: 'onibus', grupo: 'distrito', nome: 'Ônibus', descricao: 'A van dá lugar a um ônibus, que para no mesmo ponto.', metrica: 'dias', meta: 30, icone: 'calendar-check' },
+  { chave: 'trem', grupo: 'distrito', nome: 'Estação de trem', descricao: 'Do outro lado da avenida: trilhos sobre dormentes de madeira, uma estaçãozinha de tijolos e uma maria-fumaça que para a cada volta.', metrica: 'dias', meta: 40, icone: 'calendar-check' },
+  { chave: 'metro', grupo: 'distrito', nome: 'Estação de metrô', descricao: 'A estação de trem vira metrô: trilho moderno, estação de vidro na frente do portal e um trem elétrico.', metrica: 'dias', meta: 100, icone: 'calendar-check' },
   { chave: 'alimentacao', grupo: 'distrito', nome: 'Praça de alimentação', descricao: 'Nos fundos do campus: abre com 15 acertos já com a pizzaria e ganha um negócio novo a cada 30 acertos, até 285. Na 6ª loja chega o deque de madeira para as mesas.', metrica: 'acertos', meta: 15, icone: 'sparkles' },
 ];
 
@@ -166,12 +169,11 @@ const VARIANTES: Record<string, Variante> = {
   'Fonte simples': { marco: 'fonte', antes: baseMarmore(), depois: aroOuro },
   'Fonte com três jatos': { marco: 'fonte', antes: baseMarmore(), depois: aroOuro },
   'Fonte monumental': { marco: 'fonte', antes: baseMarmore(), depois: aroOuro },
-  'Portal de madeira': { marco: 'portal', troca: portalMonumental(19.6) },
+  'Portal de tijolos': { marco: 'portal', troca: portalMonumental(15.6) },
   'Portal de concreto': { marco: 'portal', troca: portalMonumental(25.2) },
   'Portal com arco': { marco: 'portal', troca: portalMonumental(25.2) },
   'Monumento "Universidade"': { marco: 'portal', troca: () => '' },
-  'Monumento iluminado': { marco: 'portal', troca: () => '' },
-  'Bandeira da Universidade': { marco: 'portal', troca: () => '' }
+  'Monumento iluminado': { marco: 'portal', troca: () => '' }
 };
 
 export function desenhoComMarcos(p: Peca, marcos: Set<ChaveMarco>): ((P: Paleta) => string) | null {
@@ -482,6 +484,8 @@ export function miniaturaMarco(chave: ChaveMarco, P: Paleta): string {
   if (chave === 'posto') return miniaturaPosto(P);
   if (chave === 'odonto') return miniaturaOdonto(P);
   if (chave === 'metro') return miniaturaMetro(P);
+  if (chave === 'van') return miniaturaOnibus(P, 'van');
+  if (chave === 'onibus') return miniaturaOnibus(P);
   if (chave === 'decoracao') return miniaturaDecoracao(P);
   if (chave === 'trem') return miniaturaMetro(P, true);
   const todos = new Set(MARCOS.map(m => m.chave));

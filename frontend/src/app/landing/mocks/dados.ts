@@ -24,13 +24,13 @@ export const SIM = {
     { icone: 'target', tom: 'alerta', titulo: 'Foco em Matemática', texto: 'É a sua menor média: 23 de 45. Priorizar essa área tende a render mais pontos na projeção.' }
   ],
   lista: [
-    { n: 1, dia: 1, data: '10 ago', lc: 28, ch: 30, total: 58, dif: 0, nome: '' },
-    { n: 2, dia: 2, data: '17 ago', cn: 22, mt: 19, total: 41, dif: 0, nome: '' },
-    { n: 3, dia: 1, data: '14 set', lc: 31, ch: 33, total: 64, dif: 6, nome: 'Simulado do cursinho' },
-    { n: 4, dia: 2, data: '21 set', cn: 25, mt: 23, total: 48, dif: 7, nome: '' },
-    { n: 5, dia: 1, data: '19 out', lc: 33, ch: 36, total: 69, dif: 5, nome: 'ENEM 2023 · prova azul' },
-    { n: 6, dia: 2, data: '26 out', cn: 27, mt: 26, total: 53, dif: 5, nome: 'ENEM 2023 · prova azul', anotacoes: 'Errei 4 de geometria espacial por desatenção na leitura do enunciado.\nRevisar: prismas e cilindros.' }
-  ] as { n: number; dia: 1 | 2; data: string; lc?: number; ch?: number; cn?: number; mt?: number; total: number; dif: number; nome: string; anotacoes?: string }[]
+    { n: 1, num: 3, dia: 1, data: '10 ago', lc: 28, ch: 30, total: 58, dif: 0, nome: '' },
+    { n: 2, num: 3, dia: 2, data: '17 ago', cn: 22, mt: 19, total: 41, dif: 0, nome: '' },
+    { n: 3, num: 4, dia: 1, data: '14 set', lc: 31, ch: 33, total: 64, dif: 6, nome: 'Simulado do cursinho' },
+    { n: 4, num: 4, dia: 2, data: '21 set', cn: 25, mt: 23, total: 48, dif: 7, nome: 'Simulado do cursinho' },
+    { n: 5, num: 5, dia: 1, data: '19 out', lc: 33, ch: 36, total: 69, dif: 5, nome: 'Bernoulli' },
+    { n: 6, num: 5, dia: 2, data: '26 out', cn: 27, mt: 26, total: 53, dif: 5, nome: 'Bernoulli', anotacoes: 'Errei 4 de geometria espacial por desatenção na leitura do enunciado.\nRevisar: prismas e cilindros.' }
+  ] as { n: number; num: number; dia: 1 | 2; data: string; lc?: number; ch?: number; cn?: number; mt?: number; total: number; dif: number; nome: string; anotacoes?: string }[]
 };
 
 export const RED = {

@@ -125,7 +125,7 @@
                 <button type="button" class="tinta" role="radio" [attr.aria-checked]="configCadastro.tinta === t.chave" [class.sel]="configCadastro.tinta === t.chave" [style.--c]="t.cor" (click)="escolherTinta(t.chave)" [attr.aria-label]="t.nome"></button>
               }
             </div>
-            <p class="au-dica">Depois, no seu perfil, você pode usar uma foto e liberar motivos, molduras e o selo do seu curso.</p>
+            <p class="au-dica">Personalize o seu avatar posteriormente.</p>
             <button class="btn-pri" type="submit" [disabled]="carregando || !usuarioOk">
               @if (carregando) { <ed-carregando [mini]="true" /> } @else { Criar minha conta }
             </button>

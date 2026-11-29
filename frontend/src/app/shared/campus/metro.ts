@@ -31,12 +31,14 @@ function trem(x0: number, yt: number, P: Paleta): string {
   return o;
 }
 
-export function desenharMetro(xa: number, xb: number, yRua: number, P: Paleta, novo = false, atraso = 0, antigo = false, evoluiu = false): Metro {
+/** junto: o que fica entre a avenida e a cerca (o ponto de ônibus); entra antes da cerca para ficar atrás dela. */
+export function desenharMetro(xa: number, xb: number, yRua: number, P: Paleta, novo = false, atraso = 0, antigo = false, evoluiu = false, junto = ''): Metro {
   const y0 = yRua + .05, y1 = y0 + FUNDO_METRO, yt = y0 + 1.42;
   const concreto = P.noite ? '#4A5070' : '#D7DBE4', leito = P.noite ? '#3A3F58' : '#9EA3B0', trilho = P.noite ? '#A9B0C8' : '#E3E7EF';
   let o = box(xa, y0, -.9, xb - xa, FUNDO_METRO, .9, shade(P.grama, .96), { l: P.placaL, r: P.placaR }) + topo(xa, y0, xb, y1, .005, P.noite ? '#3F4770' : '#E6E9F0');
   // faixa de pedestres ligando o portal à estação
   for (let x = ESTACAO_X - .55; x < ESTACAO_X + .6; x += .22) o += topo(x, yRua - 1.12, x + .12, yRua - .04, .011, P.noite ? '#C9CEE0' : '#FFFFFF');
+  o += junto;
   if (antigo) o += estacaoAntiga(xa, xb, y0, yt, P);
   else {
   // plataforma e estação

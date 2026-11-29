@@ -3,6 +3,7 @@ import { TRILHAS, Peca, Trilha, BASE_GERAL, portaoSimples } from './pecas';
 import { NIVEIS_ACABAMENTO, pecasDeAcabamento } from './acabamentos';
 import { NEGOCIOS, desenharPraca, negociosAbertos } from './alimentacao';
 import { desenharMetro } from './metro';
+import { desenharOnibus, FUNDO_PONTO } from './onibus';
 import { Paleta, DIA, NOITE, box, grama, iso, f1, U, shade, topo, linha3, caminho, floresDosCaminhos } from './motor';
 
 export type { Peca, Trilha } from './pecas';
@@ -121,7 +122,7 @@ export interface Destaque { rotulo: string; nome: string; cor: string; x: number
 export interface Cena { svg: string; caixa: Caixa; ceu: boolean; novas: Peca[]; terreno: Caixa; destaques: Destaque[]; }
 export interface OpcoesCena { acesas?: Partial<Record<Trilha, boolean>> | null; novasDesde?: Progresso | null; atrasoInicial?: number; intervalo?: number; camera?: Caixa; extras?: ExtrasCampus | null; extrasAntes?: ExtrasCampus | null; }
 
-const BASE_PORTAL: Record<string, number> = { 'Portal de madeira': 20, 'Portal de concreto': 26, 'Portal com arco': 26 };
+const BASE_PORTAL: Record<string, number> = { 'Portal de tijolos': 16, 'Portal de concreto': 26, 'Portal com arco': 26 };
 
 export const paletaDe = (noite: boolean): Paleta => (noite ? NOITE : DIA);
 
@@ -236,7 +237,10 @@ export function renderizarCampus(prog: Progresso, P: Paleta, o: OpcoesCena = {})
   }
 
   const acesso = y1 > 16.05 && visiveis.some(p => p.nome === 'Primeiros caminhos') ? caminho(12.5, 15.9, 13.5, y1, Pc) : '';
-  if (portaoNaFrente) corpo += `<g class="cv-peca">${portaoSimples(y1 - .28, Pc)}</g>`;
+  const portaoSaindo = [...saindo.keys()].find(p => p.nome === 'Portão simples');
+  if (portaoNaFrente) corpo += portaoSaindo
+    ? `<g class="cv-peca cv-sai" style="animation-delay:${atraso.get(saindo.get(portaoSaindo)!) ?? atrasoMarcos}ms">${portaoSimples(y1 - .28, Pc)}</g>`
+    : `<g class="cv-peca">${portaoSimples(y1 - .28, Pc)}</g>`;
   const CENTRO: ChaveMarco[] = ['praca', 'reitoria', 'fonte', 'portal'];
   const upgradesCentro = MARCOS.filter(m => novosMarcos.has(m.chave) && CENTRO.includes(m.chave));
   let vez = atrasoMarcos + (upgradesCentro.length ? 1600 : 0);
@@ -245,6 +249,7 @@ export function renderizarCampus(prog: Progresso, P: Paleta, o: OpcoesCena = {})
   const aDistrito = novoDistrito ? turno(novosMarcos.has('terra') ? 2600 : 1600) : atrasoMarcos;
   const aHospital = novosMarcos.has('posto') || novosMarcos.has('hospital') ? turno(2600) : atrasoMarcos;
   const aMetro = novosMarcos.has('trem') || novosMarcos.has('metro') ? turno(2600) : atrasoMarcos;
+  const aOnibus = novosMarcos.has('van') || novosMarcos.has('onibus') ? turno(1800) : atrasoMarcos;
   const negAntes = o.extrasAntes ? negociosAbertos(o.extrasAntes.acertos ?? 0) : null, negAgora = negociosAbertos(o.extras?.acertos ?? 0);
   const novoNaPraca = negAntes !== null && negAgora >= 0 && negAgora > negAntes;
   const aPraca = novoNaPraca ? turno(negAntes! < 0 ? 2600 : 1600) : atrasoMarcos;
@@ -256,18 +261,21 @@ export function renderizarCampus(prog: Progresso, P: Paleta, o: OpcoesCena = {})
   const temHospital = marcos.has('posto') || marcos.has('hospital'), terrenoNovo = novosMarcos.has('posto') || (novosMarcos.has('hospital') && !marcos.has('posto'));
   const hospital = temHospital ? desenharHospital(x0, y0, y1, P, terrenoNovo, aHospital, marcos.has('hospital') && marcos.has('odonto'), novosMarcos.has('odonto'), aOdonto, !marcos.has('hospital'), novosMarcos.has('hospital') && !terrenoNovo) : null;
   const praca = desenharPraca(x0, x1, y0, o.extras?.acertos ?? 0, P, o.extrasAntes ? o.extrasAntes.acertos ?? 0 : null, aPraca);
-  const ligaLetras = visiveis.some(p => p.nome === 'Terreno de Linguagens') ? caminho(7.25, 11.55, 7.75, 12.5, Pc) + caminho(7.25, 12.5, 10, 13.5, Pc) : '';
   const ligaPraca = praca && y0 < 6.3 ? caminho(12.5, y0, 13.5, 6.3, Pc) : '';
   const xIni = Math.min(hospital ? hospital.x0 : x0, praca?.x0 ?? x0);
   const xFim = Math.max(distrito ? distrito.x1 : x1, praca?.x1 ?? x1);
   const rua = estrada(xIni, xFim, y1, tipoEstrada(totalDePecas(prog)), P);
-  const metro = marcos.has('trem') || marcos.has('metro') ? desenharMetro(xIni, xFim, y1 + 1.15, P, novosMarcos.has('trem') || (novosMarcos.has('metro') && !marcos.has('trem')), aMetro, !marcos.has('metro'), novosMarcos.has('metro') && !novosMarcos.has('trem')) : null;
-  const caixaTerreno = caixaDoTerreno(xIni, praca ? praca.y0 : distrito || hospital ? y0 - .4 : y0, xFim, y1 + 1.15 + (metro ? metro.fundo : 0));
+  const temTrilho = marcos.has('trem') || marcos.has('metro');
+  const onibus = marcos.has('van') || marcos.has('onibus')
+    ? desenharOnibus(xIni, xFim, y1 + 1.15, P, !temTrilho, marcos.has('onibus') ? 'onibus' : 'van', novosMarcos.has('van') || novosMarcos.has('onibus'), novosMarcos.has('van') || novosMarcos.has('onibus'), aOnibus)
+    : null;
+  const metro = marcos.has('trem') || marcos.has('metro') ? desenharMetro(xIni, xFim, y1 + 1.15, P, novosMarcos.has('trem') || (novosMarcos.has('metro') && !marcos.has('trem')), aMetro, !marcos.has('metro'), novosMarcos.has('metro') && !novosMarcos.has('trem'), onibus?.ponto ?? '') : null;
+  const caixaTerreno = caixaDoTerreno(xIni, praca ? praca.y0 : distrito || hospital ? y0 - .4 : y0, xFim, y1 + 1.15 + (metro ? metro.fundo : onibus ? FUNDO_PONTO : 0));
   const caixa = o.camera ?? caixaTerreno;
   if (!floresPostas) corpo += '%%FLORES%%';
   const flores = Pc.registro ? floresDosCaminhos(Pc.registro, Pc, [[10.4, 10.4, 15.6, 15.6]]) : '';
   corpo = corpo.replace('%%FLORES%%', flores && novosMarcos.has('decoracao') ? `<g class="cv-peca cv-nova cv-nova-surge" style="animation-delay:${atrasoMarcos}ms">${flores}</g>` : flores);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${caixa.map(f1).join(' ')}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Campus com ${totalDePecas(prog)} peças construídas">${praca?.svg ?? ''}${hospital?.svg ?? ''}<g class="cv-terreno">${terreno}${acesso}${ligaLazer}${ligaPraca}${ligaLetras}</g>${corpo}${distrito?.svg ?? ''}<g class="cv-estrada">${rua}</g>${metro?.svg ?? ''}<g>${marcas}</g></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${caixa.map(f1).join(' ')}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Campus com ${totalDePecas(prog)} peças construídas">${praca?.svg ?? ''}${hospital?.svg ?? ''}<g class="cv-terreno">${terreno}${acesso}${ligaLazer}${ligaPraca}</g>${corpo}${distrito?.svg ?? ''}<g class="cv-estrada">${rua}</g>${onibus?.onibus ?? ''}${metro?.svg ?? ''}${!metro ? onibus?.ponto ?? '' : ''}<g>${marcas}</g></svg>`;
   const destaques: Destaque[] = [];
   const meioY = (y0 + y1) / 2;
   upgradesCentro.forEach(m => {
@@ -281,6 +289,7 @@ export function renderizarCampus(prog: Progresso, P: Paleta, o: OpcoesCena = {})
       : { rotulo: 'Nova estrutura na área de lazer', nome: extra.join(' · '), cor: '#36B37D', x: (distrito.x0 + distrito.x1) / 2, y: meioY, terreno: false, atraso: aDistrito });
   }
   if (novosMarcos.has('decoracao')) destaques.push({ rotulo: 'Upgrade do campus', nome: 'Caminhos floridos e pontes de pedra', cor: '#36B37D', x: 13, y: 13, terreno: false, atraso: atrasoMarcos });
+  if (onibus && (novosMarcos.has('van') || novosMarcos.has('onibus'))) destaques.push({ rotulo: novosMarcos.has('van') ? 'Novo no campus' : 'Upgrade do campus', nome: novosMarcos.has('onibus') ? (novosMarcos.has('van') ? 'Ponto de ônibus' : 'Ônibus') : 'Ponto de van', cor: '#2836C6', x: 17.2, y: y1 + 1.6, terreno: false, atraso: aOnibus });
   if (novosMarcos.has('trem') && metro) destaques.push({ rotulo: 'Novo terreno liberado', nome: 'Estação de trem', cor: '#2836C6', x: 13, y: y1 + 2.4, terreno: true, atraso: aMetro });
   else if (novosMarcos.has('metro') && metro) destaques.push({ rotulo: 'Upgrade do campus', nome: 'Estação de metrô', cor: '#2836C6', x: 13, y: y1 + 2.4, terreno: false, atraso: aMetro });
   if (novosMarcos.has('odonto') && !novosMarcos.has('hospital') && hospital) destaques.push({ rotulo: 'Nova estrutura no hospital', nome: 'Clínica de Odontologia', cor: '#2BB5A8', x: (hospital.x0 + x0) / 2, y: y0 + 3, terreno: false, atraso: aOdonto });

@@ -71,7 +71,19 @@
   79.5%, 100% { transform: translate(var(--fx), var(--fy)); opacity: 0; }
 }
 
+/* Ônibus: passa a cada 60 s (o trem passa a cada 22 s), para no ponto por uns 5 s e segue. */
+.cv-onibus { opacity: 0; animation: cv-onibus 60s linear infinite; animation-delay: 4s; }
+@keyframes cv-onibus {
+  0% { transform: translate(0, 0); opacity: 0; animation-timing-function: linear; }
+  1% { transform: translate(0, 0); opacity: 1; animation-timing-function: cubic-bezier(.25, .6, .35, 1); }
+  9% { transform: translate(var(--ex), var(--ey)); opacity: 1; animation-timing-function: linear; }
+  17% { transform: translate(var(--ex), var(--ey)); opacity: 1; animation-timing-function: cubic-bezier(.6, 0, .75, .4); }
+  25% { transform: translate(var(--fx), var(--fy)); opacity: 1; }
+  26%, 100% { transform: translate(var(--fx), var(--fy)); opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .cv-onibus { animation: none !important; opacity: 1; transform: translate(var(--ex), var(--ey)); }
   .cv-metro { animation: none !important; transform: translate(var(--ex), var(--ey)); }
   .cv-nova, .cv-sai, .cv-marca, .cv-anda, .cv-passo, .cv-gota, .cv-jato, .cv-bandeira, .cv-pisca, .cv-gira, .cv-fumaca, .cv-agua, .cv-nuvem, .cv-passaros { animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
 }

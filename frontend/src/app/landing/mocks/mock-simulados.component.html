@@ -89,7 +89,7 @@
           <ul class="hist">
             @for (it of g.itens; track it.n) {
               <li class="item" [class.d2]="it.dia === 2" [class.aberto]="!!it.anotacoes">
-                <div class="item-titulo"><b>Simulado #{{ it.n }}</b>@if (it.nome) { <span>{{ it.nome }}</span> }</div>
+                <div class="item-titulo"><b>Simulado #{{ it.num }}</b>@if (it.nome) { <span>{{ it.nome }}</span> }</div>
                 <div class="item-linha">
                   <span class="item-data"><b>{{ dataDe(it).dia }}</b><small>{{ dataDe(it).mes }}</small></span>
                   <div class="item-info">

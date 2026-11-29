@@ -109,10 +109,9 @@ ed-icone.virado { transform: rotate(180deg); }
 .mes h3 { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ed-tinta-3); padding: 0 2px; }
 .mes h3::first-letter { text-transform: uppercase; }
 .hist { list-style: none; display: grid; gap: 10px; }
-.item { --p: var(--d1); position: relative; padding: 12px 12px 8px 14px; border-radius: 16px; border: 1px solid var(--ed-pauta-forte); background: var(--ed-folha); box-shadow: 0 1px 2px rgba(18, 26, 51, .06), 0 6px 16px -10px rgba(18, 26, 51, .28); overflow: hidden; transition: border-color var(--ed-t-rapido), box-shadow var(--ed-t-rapido); }
-.item::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 4px; border-radius: 0 3px 3px 0; background: var(--p); }
+.item { --p: var(--d1); position: relative; padding: 12px 12px 8px 12px; border-radius: 16px; border: 1px solid var(--ed-pauta-forte); border-left: 5px solid var(--p); background: var(--ed-folha); box-shadow: 0 1px 2px rgba(18, 26, 51, .06), 0 6px 16px -10px rgba(18, 26, 51, .28); overflow: hidden; transition: border-color var(--ed-t-rapido), box-shadow var(--ed-t-rapido); }
 .item.d2 { --p: var(--d2); }
-.item:hover { border-color: color-mix(in srgb, var(--p) 45%, var(--ed-pauta-forte)); box-shadow: 0 1px 2px rgba(18, 26, 51, .06), 0 10px 22px -12px rgba(18, 26, 51, .35); }
+.item:hover { border-color: color-mix(in srgb, var(--p) 45%, var(--ed-pauta-forte)); border-left-color: var(--p); box-shadow: 0 1px 2px rgba(18, 26, 51, .06), 0 10px 22px -12px rgba(18, 26, 51, .35); }
 .item-titulo { display: flex; align-items: baseline; gap: 8px; min-width: 0; margin-bottom: 10px; }
 .item-titulo b { flex-shrink: 0; font-size: 15.5px; font-weight: 800; letter-spacing: -.01em; }
 .item-titulo span { min-width: 0; font-size: 14px; font-weight: 500; color: var(--ed-tinta-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -123,7 +122,7 @@ ed-icone.virado { transform: rotate(180deg); }
 .item-data small { margin-top: 2px; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--ed-tinta-3); }
 .item-info { display: grid; gap: 3px; min-width: 0; }
 .item-meta { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ed-tinta-3); }
-.item-dia { font-style: normal; font-weight: 800; color: color-mix(in srgb, var(--p) 80%, var(--ed-tinta)); }
+.item-dia { font-style: normal; font-size: 13.5px; font-weight: 800; color: color-mix(in srgb, var(--p) 80%, var(--ed-tinta)); }
 .item-partes { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 7px; font-size: 12.5px; color: var(--ed-tinta-3); }
 .item-partes span { display: inline-flex; align-items: center; gap: 4px; }
 .item-partes .parte-ico { display: grid; place-items: center; gap: 0; flex-shrink: 0; width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 15%, var(--ed-folha)); color: var(--ct); }
@@ -135,7 +134,7 @@ ed-icone.virado { transform: rotate(180deg); }
 .btn-txt { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 6px; border: 0; border-radius: 8px; background: none; color: var(--ed-tinta-3); font: 600 13px var(--ed-fonte); cursor: pointer; }
 .btn-txt:hover { background: var(--ed-fundo-2); color: var(--ed-tinta); }
 .btn-txt.perigo:hover { background: var(--ed-erro-suave); color: var(--ed-erro); }
-.item-anot { margin: 4px 0 6px; padding: 10px 12px; border-radius: 12px; background: var(--ed-fundo-2); font-family: var(--ed-fonte-leitura); font-size: 14.5px; line-height: 1.55; color: var(--ed-tinta-2); white-space: pre-line; animation: ed-surgir 260ms var(--ed-curva) both; }
+.item-anot { margin: 4px 0 6px; padding: 10px 12px; border-radius: 12px; background: var(--ed-fundo-2); font-family: var(--ed-fonte-leitura); font-size: 13px; line-height: 1.55; color: var(--ed-tinta-2); white-space: pre-line; animation: ed-surgir 260ms var(--ed-curva) both; }
 .item-confirma { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 8px 10px; border-radius: 12px; background: var(--ed-erro-suave); animation: ed-surgir 200ms ease both; }
 .item-confirma span { flex: 1; font-size: 13.5px; font-weight: 700; color: var(--ed-erro); }
 .btn-mini { height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--ed-pauta-forte); background: var(--ed-folha); color: var(--ed-tinta); font: 700 13px var(--ed-fonte); cursor: pointer; }

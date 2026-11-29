@@ -47,8 +47,8 @@ export class MockSimuladosComponent implements AfterViewInit, OnDestroy {
     this.chart?.destroy();
     const l = SIM.lista, por = (dia: 1 | 2, f: (x: (typeof l)[number]) => number | undefined) => l.map(x => (x.dia === dia ? f(x) ?? null : null));
     this.chart = graficoDeLinhas(this.canvas.nativeElement, this.visao === 'dias'
-      ? { rotulos: l.map(x => '#' + x.n), min: 35, max: 90, passo: 10, series: [{ nome: '1º dia', cor: '#2836C6', dados: por(1, x => x.total) }, { nome: '2º dia', cor: '#D08C21', dados: por(2, x => x.total) }] }
-      : { rotulos: l.map(x => '#' + x.n), min: 15, max: 45, passo: 5, series: [
+      ? { rotulos: l.map(x => '#' + x.num), min: 35, max: 90, passo: 10, series: [{ nome: '1º dia', cor: '#2836C6', dados: por(1, x => x.total) }, { nome: '2º dia', cor: '#D08C21', dados: por(2, x => x.total) }] }
+      : { rotulos: l.map(x => '#' + x.num), min: 15, max: 45, passo: 5, series: [
           { nome: 'Linguagens', cor: '#C7455A', dados: por(1, x => x.lc) }, { nome: 'Humanas', cor: '#12A5E1', dados: por(1, x => x.ch) },
           { nome: 'Naturezas', cor: '#36B37D', dados: por(2, x => x.cn) }, { nome: 'Matemática', cor: '#D08C21', dados: por(2, x => x.mt) }] });
   }
