@@ -1,5 +1,6 @@
 package com.example.EnemDaily_backend.service;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
@@ -37,6 +38,7 @@ public class ContatoService {
     private final Clock relogio;
     private final Map<String, Deque<Instant>> envios = new ConcurrentHashMap<>();
 
+    @Autowired
     public ContatoService(EmailService email) {
         this(email, Clock.systemUTC());
     }
