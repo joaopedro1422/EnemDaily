@@ -5,7 +5,7 @@
   <app-destaque-ontem [destaque]="destaqueOntem" [nomeGrupo]="grupo?.nome ?? ''" [souEu]="destaqueOntem.idUsuario === usuario?.id" (close)="exibirDestaqueOntem = false" />
 }
 @if (exibirConfig && grupo) {
-  <app-grupo-config [grupo]="grupo" [usuarioDemo]="!!usuario?.demo" (close)="exibirConfig = false" />
+  <app-grupo-config [grupo]="grupo" [usuarioDemo]="!!usuario?.demo" [idUsuario]="usuario?.id" (close)="exibirConfig = false" (salvo)="aoSalvarConfig()" (removido)="aoRemoverMembro($event)" />
 }
 @if (mostrarLogin) {
   <app-auth-modal (close)="mostrarLogin = false" />
@@ -30,8 +30,8 @@
       <span class="convite-rotulo">Convite para competir</span>
       <h1>{{ grupo.nome }}</h1>
       <div class="chips claros">
-        <span><ed-icone nome="users" [tamanho]="14" />{{ qntMembros }} {{ qntMembros === 1 ? 'membro' : 'membros' }}</span>
-        <span><ed-icone nome="zap" [tamanho]="14" />{{ formatarNumero(mediaXp) }} XP de média</span>
+        <span><ed-icone nome="users" [tamanho]="13" />{{ qntMembros }} {{ qntMembros === 1 ? 'membro' : 'membros' }}</span>
+        <span><ed-icone nome="zap" [tamanho]="13" />{{ formatarNumero(mediaXp) }} XP de média</span>
       </div>
       @if (ranking.length) {
         <div class="pilha" aria-hidden="true">
@@ -68,9 +68,9 @@
       <div class="hero-txt">
         <h1>{{ grupo.nome }}</h1>
         <div class="chips">
-          <span><ed-icone nome="users" [tamanho]="14" />{{ qntMembros }} {{ qntMembros === 1 ? 'membro' : 'membros' }}</span>
+          <span><ed-icone nome="users" [tamanho]="13" />{{ qntMembros }} {{ qntMembros === 1 ? 'membro' : 'membros' }}</span>
           <span class="chip-icone" [attr.title]="grupo.publico ? 'Grupo público' : 'Grupo privado'" [attr.aria-label]="grupo.publico ? 'Grupo público' : 'Grupo privado'"><ed-icone [nome]="grupo.publico ? 'globe' : 'lock'" [tamanho]="14" /></span>
-          <span><ed-icone nome="zap" [tamanho]="14" />{{ formatarNumero(mediaXp) }} XP de média</span>
+          <span><ed-icone nome="zap" [tamanho]="13" />{{ formatarNumero(mediaXp) }} XP de média</span>
         </div>
       </div>
     </div>
@@ -150,7 +150,7 @@
             </button>
           }
         } @else {
-          <p class="ativ-vazio">Nenhuma atividade ainda. Os acertos do grupo aparecem aqui em tempo real.</p>
+          <p class="ativ-vazio">Nenhuma atividade ainda</p>
         }
       </section>
 
@@ -160,7 +160,7 @@
             <span>Áreas do grupo</span>
             <div>
               @for (a of areasDoGrupo; track a.chave) {
-                <span class="area-chip" [style.--c]="a.cor" [style.--ct]="a.corTexto"><ed-icone [nome]="a.icone" [tamanho]="14" />{{ a.nome }}</span>
+                <span class="area-chip" [style.--c]="a.cor" [style.--ct]="a.corTexto"><ed-icone [nome]="a.icone" [tamanho]="14" />{{ a.sigla }}</span>
               }
             </div>
           </div>
@@ -209,7 +209,10 @@
           </li>
         }
       </ol>
-      <p class="nota"><ed-icone nome="circle-help" [tamanho]="14" />Os pontos contam a partir da entrada de cada membro no grupo.</p>
+      <div class="nota">
+        <button class="nota-btn" type="button" (click)="verNota = !verNota; $event.stopPropagation()" [attr.aria-expanded]="verNota" aria-label="Como os pontos contam">?</button>
+        @if (verNota) { <p class="nota-pop" role="tooltip">Os pontos contam a partir da entrada de cada membro no grupo.</p> }
+      </div>
     </section>
   </div>
 

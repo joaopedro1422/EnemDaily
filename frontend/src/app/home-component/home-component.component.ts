@@ -155,7 +155,6 @@ export class HomeComponentComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.talvezAbrirResumo();
     this.contarDias();
     this.atualizarRelogio();
     this.subs.add(interval(1000).subscribe(() => this.atualizarRelogio()));
@@ -171,6 +170,7 @@ export class HomeComponentComponent implements OnInit, OnDestroy {
       if (!usuario) return;
       if (entrou) {
         this.verificarRedirecionamentoFavorito();
+        this.talvezAbrirResumo();
         this.carregarAssuntos();
         this.carregarEstudos();
       }
@@ -293,14 +293,10 @@ export class HomeComponentComponent implements OnInit, OnDestroy {
     setTimeout(() => (this.mostrarBoasVindas = true), 500);
   }
 
-  fecharBoasVindas(motivo: 'comecar' | 'pular') {
+  fecharBoasVindas() {
     this.mostrarBoasVindas = false;
     this.usuarioService.marcarOnboardingVisto().subscribe({ next: u => { if (u) this.authService.atualizarUsuario(u); }, error: () => {} });
     if (this.resumoEsperando) { this.resumoEsperando = false; setTimeout(() => (this.mostrarResumo = true), 600); }
-    if (motivo === 'comecar') {
-      const area = this.proximaArea?.info.chave;
-      if (area) this.abrirConfirmacao(area);
-    }
   }
 
   private chaveResumo(): string {
@@ -312,6 +308,7 @@ export class HomeComponentComponent implements OnInit, OnDestroy {
   private talvezAbrirResumo() {
     const dia = new Date().getDay();
     if (dia !== 0 && dia !== 1) return;
+    if ((this.usuarioLogado?.qntDiasAtivos ?? 0) < 5) return;
     try { if (localStorage.getItem(this.chaveResumo())) return; } catch { }
     setTimeout(() => { if (this.mostrarBoasVindas) this.resumoEsperando = true; else this.mostrarResumo = true; }, 1200);
   }

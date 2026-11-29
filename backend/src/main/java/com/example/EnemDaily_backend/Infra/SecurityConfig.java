@@ -40,6 +40,7 @@ public class SecurityConfig {
                         .requestMatchers("/conteudos/**").permitAll()
                         .requestMatchers("/mentor/**").permitAll()
                         .requestMatchers("/recursos").permitAll()
+                        .requestMatchers("/contato").permitAll()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);

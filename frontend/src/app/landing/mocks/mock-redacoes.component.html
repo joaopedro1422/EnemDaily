@@ -40,7 +40,7 @@
                   <span class="comp-val">{{ c.media }}<small>/200</small>@if (c.delta) { <em class="delta sobe">+{{ c.delta }}</em> }</span>
                 </span>
                 <span class="niveis">@for (n of [1, 2, 3, 4, 5]; track n) { <i [class.cheio]="n <= c.nivel"></i> }</span>
-                <span class="comp-sub">@if (foco === c) { <b class="tag-foco">Foco</b> } {{ c.info.resumo }}</span>
+                <span class="comp-sub">@if (foco === c) { <b class="tag-foco">Atenção</b> } {{ c.info.resumo }}</span>
               </span>
               <ed-icone class="comp-seta" nome="chevron-right" [tamanho]="16" />
             </button>
@@ -87,22 +87,24 @@
           <ul class="hist">
             @for (it of g.itens; track it.n) {
               <li class="item">
-                <div class="item-titulo"><b>Redação #{{ it.n }}</b></div>
                 <div class="item-linha">
                   <span class="item-data"><b>{{ dataDe(it).dia }}</b><small>{{ dataDe(it).mes }}</small></span>
-                  <button type="button" class="item-tema" tabindex="-1">“{{ it.tema }}”</button>
+                  <b class="item-num">Redação #{{ it.n }}</b>
                   <div class="item-nota"><b>{{ it.nota }}</b>@if (it.dif) { <em class="delta sobe">+{{ it.dif }}</em> }</div>
                 </div>
+                <p class="item-tema">“{{ it.tema }}”</p>
                 <div class="item-comps">
                   @for (c of competencias; track c.chave; let i = $index) {
                     <span class="mini" [style.--c]="c.cor">
-                      <small>{{ c.sigla }}</small>
-                      <span class="mini-barra"><i [style.height.%]="(it.c[i] / 200) * 100"></i></span>
-                      <b>{{ it.c[i] }}</b>
+                      <span class="mini-topo"><small>{{ c.sigla }}</small><b>{{ it.c[i] }}</b></span>
+                      <span class="mini-barra">@for (n of [1, 2, 3, 4, 5]; track n) { <i [class.cheio]="n * 40 <= it.c[i]" [style.--n]="n"></i> }</span>
                     </span>
                   }
                 </div>
-                <div class="item-acoes"><span></span><button type="button" class="btn-txt perigo" tabindex="-1"><ed-icone nome="circle-x" [tamanho]="15" />Excluir</button></div>
+                <div class="item-acoes">
+                  @if (it.n === r.lista.length) { <button type="button" class="btn-txt" tabindex="-1"><ed-icone nome="paperclip" [tamanho]="15" />Uploads<span class="btn-qtd">2</span></button> } @else { <span></span> }
+                  <button type="button" class="btn-txt perigo" tabindex="-1"><ed-icone nome="circle-x" [tamanho]="15" />Excluir</button>
+                </div>
               </li>
             }
           </ul>

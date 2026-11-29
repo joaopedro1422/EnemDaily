@@ -84,6 +84,7 @@ export class GrupoComponent implements OnInit, OnDestroy {
   exibirBannerPodio = false;
   bannerRecolhido = false;
   exibirConfig = false;
+  verNota = false;
   mostrarLogin = false;
   abrirPerfil(u: UsuarioGrupo) { this.router.navigate(['/u', u.usuario]); }
   confirmandoSaida = false;
@@ -437,6 +438,9 @@ export class GrupoComponent implements OnInit, OnDestroy {
     this.pausado = false;
   }
 
+  @HostListener('document:click')
+  fecharNota() { this.verNota = false; }
+
   @HostListener('document:visibilitychange')
   visibilidade() {
     this.pausado = document.hidden;
@@ -513,6 +517,35 @@ export class GrupoComponent implements OnInit, OnDestroy {
       return;
     }
     this.confirmandoSaida = true;
+  }
+
+  /** Nome, foto ou visibilidade do admin mudaram: recarrega os dados do grupo sem reabrir a tela. */
+  aoSalvarConfig() {
+    if (!this.grupo) return;
+    this.grupoService.getGrupo(this.grupo.id).subscribe({
+      next: res => {
+        if (!this.grupo) return;
+        this.grupo.nome = res.nome;
+        this.grupo.img = res.img;
+        this.grupo.admVisivel = res.admVisivel;
+        this.grupo.usuariogrupo = res.admVisivel ? res.usuariogrupo : res.usuariogrupo.filter(x => !x.isAdm);
+        this.recontarMembros(res.usuariogrupo.length);
+        this.ordenar();
+      }
+    });
+  }
+
+  aoRemoverMembro(id: string) {
+    if (!this.grupo) return;
+    this.grupo.usuariogrupo = this.grupo.usuariogrupo.filter(x => x.id !== id);
+    this.recontarMembros(this.qntMembros - 1);
+    this.ordenar();
+  }
+
+  private recontarMembros(total: number) {
+    if (!this.grupo) return;
+    this.qntMembros = Math.max(0, total);
+    this.mediaXp = Math.round(this.grupo.usuariogrupo.reduce((s, u) => s + (u.xpGrupo || 0), 0) / (this.grupo.usuariogrupo.length || 1));
   }
 
   confirmarSaida() {

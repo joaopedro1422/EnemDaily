@@ -1,11 +1,13 @@
 package com.example.EnemDaily_backend.controller;
 
 import com.example.EnemDaily_backend.DTO.PaginaFavoritaDTO;
+import com.example.EnemDaily_backend.Infra.AcessoAdmin;
 import com.example.EnemDaily_backend.DTO.ProvaDTOs;
 import com.example.EnemDaily_backend.model.Usuario;
 import com.example.EnemDaily_backend.service.CorrecaoService;
 import com.example.EnemDaily_backend.service.GrupoService;
 import com.example.EnemDaily_backend.service.UsuarioService;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -20,9 +22,11 @@ public class UsuariosController {
     private final UsuarioService usuarioService;
     private final GrupoService grupoService;
     private final CorrecaoService correcaoService;
+    private final AcessoAdmin acessoAdmin;
     @org.springframework.beans.factory.annotation.Autowired
     private com.example.EnemDaily_backend.service.RecomendacaoService recomendacaoService;
-    public UsuariosController(UsuarioService usuarioService, GrupoService grupoService, CorrecaoService correcaoService){
+    public UsuariosController(UsuarioService usuarioService, GrupoService grupoService, CorrecaoService correcaoService, AcessoAdmin acessoAdmin){
+        this.acessoAdmin = acessoAdmin;
         this.correcaoService = correcaoService;
         this.usuarioService = usuarioService;
         this.grupoService = grupoService;
@@ -90,8 +94,10 @@ public class UsuariosController {
         return ResponseEntity.ok().body(usuarioService.salvaUsuario(usuario));
     }
 
+    // Rotas de manutenção: só com a chave de admin (X-Admin-Chave).
     @PostMapping("/setDemo")
-    public ResponseEntity<?> setDemo(@RequestBody UUID id){
+    public ResponseEntity<?> setDemo(@RequestBody UUID id, @RequestHeader(value = "X-Admin-Chave", required = false) String chave, HttpServletRequest req){
+        if (!acessoAdmin.autorizado(chave, req)) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         Usuario usuario = usuarioService.getById(id);
         usuario.setDemo(true);
         return  ResponseEntity.ok().body(usuarioService.salvaUsuario(usuario));
@@ -99,13 +105,15 @@ public class UsuariosController {
 
 
     @PostMapping("/removeBrasil")
-    public ResponseEntity<?> removeBrasil(@RequestBody UUID id){
+    public ResponseEntity<?> removeBrasil(@RequestBody UUID id, @RequestHeader(value = "X-Admin-Chave", required = false) String chave, HttpServletRequest req){
+        if (!acessoAdmin.autorizado(chave, req)) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         grupoService.deletaUsuarioGrupoBrasil(id);
         return  ResponseEntity.ok().build();
     }
 
     @PostMapping("/tornaAdm")
-    public ResponseEntity<?> tornaAdm(@RequestBody UUID id){
+    public ResponseEntity<?> tornaAdm(@RequestBody UUID id, @RequestHeader(value = "X-Admin-Chave", required = false) String chave, HttpServletRequest req){
+        if (!acessoAdmin.autorizado(chave, req)) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         grupoService.tornaUsuarioAdmBr(id);
         return  ResponseEntity.ok().build();
     }

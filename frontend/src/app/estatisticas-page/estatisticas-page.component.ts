@@ -90,6 +90,12 @@ export class EstatisticasPageComponent implements OnInit, OnDestroy {
     this.router.navigate([], { queryParams: { area: chave }, replaceUrl: true });
   }
 
+  /** Resumo da semana: só domingo e segunda, para quem já tem 5 dias ativos. */
+  get resumoDisponivel(): boolean {
+    const dia = new Date().getDay();
+    return (dia === 0 || dia === 1) && (this.usuario?.qntDiasAtivos ?? 0) >= 5;
+  }
+
   get atual(): ResumoArea | undefined {
     return this.resumos.find(r => r.info.chave === this.ativa);
   }

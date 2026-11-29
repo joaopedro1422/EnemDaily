@@ -39,7 +39,7 @@ export class LandingComponent implements OnInit, OnDestroy {
   readonly ano = new Date().getFullYear();
   linhas: LinhaHero[] = AREAS.map(info => ({ info, assunto: null }));
   carregados = 0;
-  respondentes = 0;
+  respondentes: number | null = null;
   tempoRestante = '';
   exemplo: ChaveArea | null = null;
 

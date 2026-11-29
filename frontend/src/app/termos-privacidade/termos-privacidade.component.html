@@ -1,140 +1,133 @@
-<div class="home">
-  <header class="legal-hero">
-    <div class="hero-content">
-      <div class="badge">
-        <i class="fa-solid fa-shield-halved"></i>
-        <span>Segurança & Transparência</span>
-      </div>
-
-      <h1>Termos de Uso e Política de Privacidade</h1>
-      <p class="hero-subtitle">
-        Aqui explicamos, de forma clara, como o Enem.daily funciona, quais dados coletamos e como você pode exercer seus direitos.
-      </p>
-
-      <div class="hero-meta">
-        <span><i class="fa-regular fa-clock"></i> Última atualização: <strong>17/02/2026</strong></span>
-        <span class="dot">•</span>
-        <span><i class="fa-regular fa-file-lines"></i> Versão: <strong>1.0</strong></span>
-      </div>
-    </div>
+<main class="lg">
+  <header class="lg-topo">
+    <span class="lg-rot">Privacidade</span>
+    <h1>Termos de uso e privacidade</h1>
+    <p class="lg-data">Atualizado em {{ atualizado }}</p>
   </header>
 
-  <main class="main-content">
+  <section class="lg-resumo" aria-labelledby="t-resumo">
+    <h2 id="t-resumo">Em resumo</h2>
+    <ul>
+      <li><ed-icone nome="ban" [tamanho]="18" /><span>Não vendemos seus dados e não mostramos anúncios.</span></li>
+      <li><ed-icone nome="users" [tamanho]="18" /><span>Seu usuário, avatar e pontos aparecem nos rankings e grupos de que você participa.</span></li>
+      <li><ed-icone nome="lock" [tamanho]="18" /><span>Com o perfil privado, só amigos veem seu campus, sua escola e suas estatísticas.</span></li>
+      <li><ed-icone nome="message-circle" [tamanho]="18" /><span>Para pedir uma cópia ou a exclusão dos seus dados, fale com a gente.</span></li>
+    </ul>
+  </section>
 
-   
+  <nav class="lg-indice" aria-label="Seções">
+    @for (s of secoes; track s.id) { <a [href]="'#' + s.id" (click)="irPara($event, s.id)">{{ s.titulo }}</a> }
+  </nav>
 
-    <section class="section-cards">
-
-      <article class="section-card" id="aceite">
-        <h2><i class="fa-solid fa-check"></i> 1. Aceite dos termos</h2>
-        <p>
-          Ao criar uma conta e usar o Enem.daily, você concorda com estes Termos de Uso e com esta Política de Privacidade.
-          Se você não concordar, por favor, não utilize a plataforma.
-        </p>
-      </article>
-
-      <article class="section-card" id="dados">
-        <h2><i class="fa-solid fa-database"></i> 2. Quais dados coletamos</h2>
-
-        <div class="grid-2">
-          <div class="mini-card">
-            <h3>Dados de conta</h3>
-            <ul>
-              <li>Nome (opcional, se você informar)</li>
-              <li>Usuário (nickname)</li>
-              <li>E-mail</li>
-              <li>Avatar / imagem de perfil (se você enviar)</li>
-            </ul>
-          </div>
-
-          <div class="mini-card">
-            <h3>Dados de uso</h3>
-            <ul>
-              <li>Respostas enviadas (acertos/erros)</li>
-              <li>Tempo gasto nas questões</li>
-              <li>XP, streaks e estatísticas</li>
-              <li>Grupos de competição e rankings</li>
-              <li>Notas de simulados e redações que você registrar</li>
-              <li>Fotos ou PDFs de redações (se você anexar)</li>
-            </ul>
-          </div>
-        </div>
-
-        <p class="note">
-          <i class="fa-solid fa-circle-info"></i>
-          O Enem.daily não solicita dados sensíveis (como informações médicas, biometria, religião, etc.).
-        </p>
-      </article>
-
-      <article class="section-card" id="finalidade">
-        <h2><i class="fa-solid fa-bullseye"></i> 3. Para que usamos seus dados</h2>
-        <ul class="bullets">
-          <li><strong>Entregar o serviço:</strong> login, desafios diários, grupos e rankings.</li>
-          <li><strong>Personalização:</strong> métricas de desempenho e relatórios por assunto.</li>
-          <li><strong>Segurança:</strong> prevenção de abuso, fraudes e proteção da conta.</li>
-          <li><strong>Melhoria contínua:</strong> entender o uso e evoluir funcionalidades.</li>
-        </ul>
-      </article>
-
-      <article class="section-card" id="compartilhamento">
-        <h2><i class="fa-solid fa-share-nodes"></i> 4. Compartilhamento de dados</h2>
-        <p>
-          Seus dados não são vendidos. Podemos compartilhar informações apenas quando necessário para operar a plataforma,
-          por exemplo:
-        </p>
-        <ul class="bullets">
-          <li><strong>Infraestrutura/armazenamento:</strong> provedores como hospedagem e armazenamento de arquivos.</li>
-          <li><strong>Obrigação legal:</strong> quando exigido por lei ou ordem judicial.</li>
-        </ul>
-        <p class="note">
-          <i class="fa-solid fa-circle-info"></i>
-          Em grupos de competição, seu usuário, avatar e pontuação podem ser visíveis aos membros do grupo.
-        </p>
-      </article>
-
-      <article class="section-card" id="armazenamento">
-        <h2><i class="fa-solid fa-lock"></i> 5. Armazenamento e segurança</h2>
-        <ul class="bullets">
-          <li>Usamos medidas técnicas e organizacionais para proteger seus dados.</li>
-          <li>Senhas devem ser armazenadas com hash seguro (ex.: BCrypt).</li>
-          <li>Recomendamos que você mantenha sua senha em sigilo e utilize uma senha forte.</li>
-          <li>Fotos e PDFs de redações ficam em um serviço de armazenamento de arquivos (Firebase Storage), numa pasta da sua conta, com link de acesso aleatório que só aparece para você no app. Ao excluir a redação, os arquivos dela são apagados; ao excluir a conta, todos são apagados.</li>
-        </ul>
-      </article>
-
-      <article class="section-card" id="cookies">
-        <h2><i class="fa-solid fa-cookie-bite"></i> 6. Cookies e tecnologias semelhantes</h2>
-        <p>
-          Podemos utilizar cookies/local storage para manter sua sessão e preferências.
-          Você pode gerenciar cookies no seu navegador.
-        </p>
-      </article>
-
-      <article class="section-card" id="direitos">
-        <h2><i class="fa-solid fa-scale-balanced"></i> 7. Seus direitos (LGPD)</h2>
-        <ul class="bullets">
-          <li>Confirmar se tratamos seus dados</li>
-          <li>Acessar e corrigir informações</li>
-          <li>Solicitar exclusão/anonimização quando aplicável</li>
-          <li>Solicitar portabilidade</li>
-          <li>Revogar consentimentos (quando aplicável)</li>
-        </ul>
-      </article>
-
-      <article class="section-card" id="responsabilidades">
-        <h2><i class="fa-solid fa-triangle-exclamation"></i> 8. Responsabilidades e uso adequado</h2>
-        <ul class="bullets">
-          <li>Não use a plataforma para fins ilegais, abuso ou spam.</li>
-          <li>Não tente explorar falhas ou acessar dados de terceiros.</li>
-          <li>Grupos devem respeitar regras de convivência e respeito.</li>
-        </ul>
-      </article>
-
-    
-
+  <article class="lg-texto">
+    <section id="quem">
+      <h2>Quem somos</h2>
+      <p>O enem.daily é uma plataforma de estudo para o ENEM com desafios diários, simulados, redações, grupos e rankings. Somos os responsáveis pelos dados tratados no app. Qualquer pedido sobre seus dados pode ser feito pela <a routerLink="/contato" [queryParams]="{ assunto: 'privacidade' }">página de contato</a> ou pelo e-mail <a href="mailto:enemdaily@gmail.com">enemdaily&#64;gmail.com</a>.</p>
     </section>
 
-  </main>
-</div>
-<div class="espaco"></div>
-<app-footer></app-footer>
+    <section id="dados">
+      <h2>Dados que coletamos</h2>
+      <dl class="lg-lista">
+        <div><dt>Conta</dt><dd>Nome, usuário, e-mail e senha (guardada só como hash). Opcionais: foto de perfil, capa, avatar personalizado e escola, cursinho ou mentoria.</dd></div>
+        <div><dt>Uso do app</dt><dd>Respostas das questões, acertos e erros, tempo por questão, XP, sequência de dias, conteúdos marcados como estudados, notas de simulados e redações que você registra, grupos, amizades e duelos.</dd></div>
+        <div><dt>Arquivos</dt><dd>Fotos de perfil, imagens de grupos e fotos ou PDFs de redações que você decide enviar.</dd></div>
+        <div><dt>Notificações</dt><dd>Se você ativar os lembretes, guardamos a inscrição de notificação do seu navegador e o horário escolhido.</dd></div>
+        <div><dt>Contato</dt><dd>Nome, e-mail e mensagem que você envia pela página de contato.</dd></div>
+        <div><dt>Dados técnicos</dt><dd>Informações de navegação coletadas pelo Google Analytics, como páginas visitadas, tipo de aparelho, navegador e região aproximada.</dd></div>
+      </dl>
+      <p>Não pedimos documentos, endereço, telefone nem dados sensíveis como saúde, religião ou biometria.</p>
+    </section>
+
+    <section id="uso">
+      <h2>Para que usamos</h2>
+      <ul>
+        <li>Fazer o app funcionar: login, desafio diário, simulados, redações, grupos, duelos e rankings.</li>
+        <li>Mostrar seu desempenho: estatísticas por área e assunto, campus, conquistas e resumos.</li>
+        <li>Enviar e-mails necessários, como o código de recuperação de senha, e os lembretes que você ativar.</li>
+        <li>Proteger as contas e evitar abuso, fraude e trapaça nos rankings.</li>
+        <li>Entender, de forma agregada, como o app é usado para melhorar o que existe.</li>
+      </ul>
+      <p>Os dados são tratados para executar o serviço que você pediu ao criar a conta e, no caso das métricas de uso e da segurança, pelo nosso interesse legítimo em manter o app funcionando bem e seguro.</p>
+    </section>
+
+    <section id="visivel">
+      <h2>O que outras pessoas veem</h2>
+      <ul>
+        <li><b>Ranking Brasil:</b> toda conta nova entra no ranking geral. Nele aparecem seu usuário, seu avatar e seus pontos. Você pode sair dele como de qualquer grupo.</li>
+        <li><b>Grupos:</b> os membros veem seu usuário, avatar, pontos no grupo e a atividade recente, como “acertou uma questão”. O admin do grupo pode remover membros.</li>
+        <li><b>Perfil:</b> seu nome, usuário, avatar, capa, XP e sequência aparecem no seu perfil. Campus, escola, conquistas e estatísticas aparecem para todos, ou só para amigos se o perfil for privado.</li>
+        <li><b>Duelos:</b> quem duela com você vê o placar e o resultado. Você pode limitar os duelos a amigos.</li>
+      </ul>
+      <p>Seu e-mail nunca aparece para outros usuários.</p>
+    </section>
+
+    <section id="compartilhamento">
+      <h2>Com quem compartilhamos</h2>
+      <p>Não vendemos nem alugamos seus dados. Eles passam apenas pelos serviços que fazem o app funcionar:</p>
+      <dl class="lg-lista">
+        <div><dt>Google Firebase</dt><dd>Armazena as imagens e os arquivos enviados e fornece o Google Analytics.</dd></div>
+        <div><dt>Google (Gmail)</dt><dd>Envia os e-mails do app e recebe as mensagens de contato.</dd></div>
+        <div><dt>Hospedagem</dt><dd>Provedores que hospedam o site, o servidor e o banco de dados.</dd></div>
+        <div><dt>Notificações</dt><dd>O serviço de notificações do seu navegador (Google, Apple, Mozilla ou Microsoft) entrega os lembretes, se você ativá-los.</dd></div>
+      </dl>
+      <p>Alguns desses serviços podem armazenar dados fora do Brasil, com as garantias previstas na LGPD. Também podemos compartilhar dados quando a lei ou uma ordem judicial exigir. Seus dados não são enviados para ferramentas de inteligência artificial.</p>
+    </section>
+
+    <section id="navegador">
+      <h2>Armazenamento no navegador</h2>
+      <p>Usamos o armazenamento local do navegador para manter você conectado e lembrar preferências, como o som e os avisos já vistos. O Google Analytics usa cookies próprios para medir o uso. Você pode apagar esses dados nas configurações do seu navegador; nesse caso, será preciso entrar de novo.</p>
+    </section>
+
+    <section id="seguranca">
+      <h2>Segurança</h2>
+      <ul>
+        <li>Senhas são guardadas com hash BCrypt. Nem nós conseguimos vê-las.</li>
+        <li>Códigos de recuperação de senha valem 15 minutos, são guardados criptografados e bloqueiam após 5 tentativas erradas.</li>
+        <li>A comunicação com o app é feita por conexão segura (HTTPS).</li>
+        <li>Fotos e PDFs de redações ficam numa pasta da sua conta, com link de acesso aleatório que só aparece para você no app.</li>
+      </ul>
+      <p>Nenhum sistema é totalmente imune a falhas. Se acontecer um incidente que possa afetar você, avisaremos e informaremos a Autoridade Nacional de Proteção de Dados (ANPD) quando necessário.</p>
+    </section>
+
+    <section id="guarda">
+      <h2>Por quanto tempo guardamos</h2>
+      <p>Guardamos seus dados enquanto sua conta existir. Ao excluir uma redação, os arquivos dela são apagados. Quando você pede a exclusão da conta, apagamos seus dados e arquivos, exceto o que a lei nos obrigue a manter. Mensagens de contato ficam na nossa caixa de e-mail pelo tempo necessário para responder.</p>
+    </section>
+
+    <section id="direitos">
+      <h2>Seus direitos</h2>
+      <p>Pela Lei Geral de Proteção de Dados (Lei 13.709/2018), você pode:</p>
+      <ul>
+        <li>confirmar se tratamos seus dados e ter acesso a eles;</li>
+        <li>corrigir dados incompletos ou desatualizados;</li>
+        <li>pedir uma cópia dos seus dados;</li>
+        <li>pedir a exclusão da conta e dos dados;</li>
+        <li>saber com quem compartilhamos seus dados;</li>
+        <li>se opor a um tratamento ou reclamar com a ANPD.</li>
+      </ul>
+      <p>Nome, usuário, e-mail, senha, foto e escola podem ser alterados a qualquer momento em <b>Configurações</b>. Para os outros pedidos, use a <a routerLink="/contato" [queryParams]="{ assunto: 'privacidade' }">página de contato</a> com o assunto “Privacidade e dados”, usando o e-mail da sua conta. Respondemos em até 15 dias.</p>
+    </section>
+
+    <section id="menores">
+      <h2>Menores de idade</h2>
+      <p>Muitos estudantes que se preparam para o ENEM têm menos de 18 anos. O app foi feito para esse público e coleta só o necessário para funcionar. Se você tem menos de 18 anos, recomendamos usar o enem.daily com o conhecimento dos seus pais ou responsáveis. Eles podem fazer qualquer pedido sobre seus dados pela página de contato.</p>
+    </section>
+
+    <section id="regras">
+      <h2>Regras de uso</h2>
+      <ul>
+        <li>A conta é pessoal. Mantenha sua senha em segredo.</li>
+        <li>Não use robôs, scripts ou várias contas para ganhar pontos, nem tente acessar dados de outras pessoas ou explorar falhas.</li>
+        <li>Nomes, usuários, fotos e nomes de grupos não podem ser ofensivos, discriminatórios ou se passar por outra pessoa.</li>
+        <li>Você é responsável pelo que envia, como fotos e redações, e deve ter o direito de usar esse conteúdo.</li>
+        <li>Podemos remover conteúdo e suspender contas que descumpram essas regras.</li>
+      </ul>
+      <p>As questões vêm de provas oficiais do ENEM, aplicadas pelo INEP. O enem.daily não tem relação com o INEP nem com o MEC. O app ajuda a organizar e praticar os estudos, mas não garante nenhum resultado na prova.</p>
+    </section>
+
+    <section id="mudancas">
+      <h2>Mudanças</h2>
+      <p>Quando esta página mudar de forma importante, avisaremos no app. A data no topo mostra a última atualização.</p>
+    </section>
+  </article>
+</main>

@@ -19,6 +19,7 @@ export class HomeGruposComponent implements OnInit, OnDestroy {
   meus: GrupoResumido[] = [];
   publicos: GrupoResumido[] = [];
   carregandoPublicos = true;
+  carregandoMeus = true;
   mostrarModal = false;
   usuario: Usuario | null = null;
   private sub?: Subscription;
@@ -32,9 +33,18 @@ export class HomeGruposComponent implements OnInit, OnDestroy {
         this.router.navigate(['/Home']);
         return;
       }
-      this.meus = (u.grupos ?? []).filter(g => !g.publico);
     });
     if (!this.usuario) return;
+    this.grupoService.getMeusGrupos().subscribe({
+      next: res => {
+        this.meus = (res ?? []).filter(g => !g.publico);
+        this.carregandoMeus = false;
+      },
+      error: () => {
+        this.meus = (this.usuario?.grupos ?? []).filter(g => !g.publico);
+        this.carregandoMeus = false;
+      }
+    });
     this.grupoService.getGruposPublicos().subscribe({
       next: res => {
         this.publicos = res ?? [];

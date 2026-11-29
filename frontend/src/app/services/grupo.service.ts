@@ -28,6 +28,11 @@ export class GrupoService {
     return this.http.get<Grupo>(`${this.apiUrl}/${idGrupo}`).pipe(tap(res => console.log(res)));
   }
 
+  getMeusGrupos(): Observable<GrupoResumido[]> {
+    const headers = new HttpHeaders({ Authorization: `Bearer ${localStorage.getItem('tokenUser')}` });
+    return this.http.get<GrupoResumido[]>(`${this.apiUrl}/meus`, { headers });
+  }
+
   getGruposPublicos():  Observable<GrupoResumido[]> {
      const token = localStorage.getItem('tokenUser');
     const headers = new HttpHeaders({
@@ -60,6 +65,12 @@ export class GrupoService {
     });
     return this.http.put<boolean>(`${this.apiUrl}`, grupo, {headers}).pipe(tap(res => console.log('grupo atualizado com sucesso')));
   }
+  /** Admin remove um membro do grupo. */
+  removerMembro(idGrupo: string, idUsuario: string): Observable<void> {
+    const headers = new HttpHeaders({ Authorization: `Bearer ${localStorage.getItem('tokenUser')}` });
+    return this.http.delete<void>(`${this.apiUrl}/${idGrupo}/membros/${idUsuario}`, { headers });
+  }
+
   removeUsuarioGrupo(idGrupo: string, idUsuario: string): Observable<GrupoResumido[]>{
     const token = localStorage.getItem('tokenUser');
       const headers = new HttpHeaders({

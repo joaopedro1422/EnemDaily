@@ -29,7 +29,9 @@
       @if (meus.length) { <span>{{ meus.length }}</span> }
     </div>
 
-    @if (meus.length) {
+    @if (carregandoMeus) {
+      <div class="carregando-bloco"><ed-carregando [tamanho]="44" /></div>
+    } @else if (meus.length) {
       <ul class="lista">
         @for (g of meus; track g.id; let i = $index) {
           <li [style.--i]="i">

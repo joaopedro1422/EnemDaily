@@ -29,10 +29,13 @@ public class GrupoController {
     }
     @PutMapping
     public ResponseEntity<?> atualizaGrupo(@RequestBody AlteraGrupoDTO dto, Authentication authentication){
-        Usuario usuario = (Usuario) authentication.getPrincipal();
+        Usuario usuario = logado(authentication);
+        if (usuario == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 
         try {
-            return ResponseEntity.ok(grupoService.atualizaGrupo(dto));
+            return ResponseEntity.ok(grupoService.atualizaGrupo(dto, usuario.getId()));
+        }catch (GrupoService.AcessoNegado e){
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
         }catch (Exception e){
             return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
         }
@@ -67,6 +70,13 @@ public class GrupoController {
         }
     }
 
+    /** Grupos do usuário logado, sempre atualizados (nome, imagem, membros, posição). */
+    @GetMapping("/meus")
+    public ResponseEntity<?> getMeusGrupos(Authentication authentication){
+        if (authentication == null || !(authentication.getPrincipal() instanceof Usuario usuario)) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        return ResponseEntity.ok(grupoService.getGruposUsuario(usuario));
+    }
+
     @GetMapping("/publicos")
     public ResponseEntity<?> getGruposPublicos(Authentication authentication){
         Usuario usuario = (Usuario) authentication.getPrincipal();
@@ -96,20 +106,48 @@ public class GrupoController {
         }
     }
     @DeleteMapping("/deleta/{id}")
-    public ResponseEntity<?> DeletaGrupo(@PathVariable("id") UUID id ){
+    public ResponseEntity<?> DeletaGrupo(@PathVariable("id") UUID id, Authentication authentication){
+        Usuario usuario = logado(authentication);
+        if (usuario == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         try {
-            grupoService.deletaGrupo(id);
+            grupoService.deletaGrupo(id, usuario.getId());
             return ResponseEntity.status(HttpStatus.OK).body("Deletado com sucesso!");
+        }catch (GrupoService.AcessoNegado e){
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
         }catch (Exception e){
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
         }
     }
     @DeleteMapping()
-    public ResponseEntity<?> DeleteUsuarioGrupo(@RequestBody DeleteUsuarioGrupoDTO dto){
+    /** O próprio usuário sai do grupo (o id vem do token, não do corpo). */
+    public ResponseEntity<?> DeleteUsuarioGrupo(@RequestBody DeleteUsuarioGrupoDTO dto, Authentication authentication){
+        Usuario usuario = logado(authentication);
+        if (usuario == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         try {
-            return ResponseEntity.status(HttpStatus.OK).body(grupoService.deletaUsuarioGrupo( dto.idGrupo(), dto.idUsuario()));
+            return ResponseEntity.status(HttpStatus.OK).body(grupoService.deletaUsuarioGrupo(dto.idGrupo(), usuario.getId()));
         }catch (Exception e){
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
         }
+    }
+
+    /** O admin remove um membro. */
+    @DeleteMapping("/{id}/membros/{idUsuario}")
+    public ResponseEntity<?> removerMembro(@PathVariable("id") UUID idGrupo, @PathVariable("idUsuario") UUID idMembro, Authentication authentication){
+        Usuario usuario = logado(authentication);
+        if (usuario == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        try {
+            grupoService.removerMembro(idGrupo, usuario.getId(), idMembro);
+            return ResponseEntity.noContent().build();
+        }catch (GrupoService.AcessoNegado e){
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
+        }catch (IllegalArgumentException e){
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }catch (Exception e){
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+        }
+    }
+
+    private static Usuario logado(Authentication authentication){
+        return authentication != null && authentication.getPrincipal() instanceof Usuario u ? u : null;
     }
 }

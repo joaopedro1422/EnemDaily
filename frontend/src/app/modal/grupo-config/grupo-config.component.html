@@ -1,51 +1,66 @@
-<div class="overlay" (click)="fecharVoid()"></div>
-<div class="modal">
-    <button class="close" (click)="fecharVoid()">✕</button>
-    <h3><i class="fa-solid fa-gear"></i> Configurações do Grupo</h3>
-    <div class="image-upload" *ngIf = "previewUrl === ''">
-      <label for="groupImage">
-        <div class="upload-box">
-          <span class="upload-icon"><i class="fa-solid fa-camera"></i> </span>
-          <span class="upload-text">Adicionar foto do grupo</span>
-        </div>
+<div class="gc" [class.fechando]="fechando" role="dialog" aria-modal="true" aria-labelledby="gc-titulo">
+  <div class="gc-fundo" (click)="fechar()"></div>
+
+  <section class="gc-folha">
+    <span class="gc-alca" aria-hidden="true"></span>
+
+    <header class="gc-cab">
+      <h2 id="gc-titulo">Gerenciar grupo</h2>
+      <button class="gc-fechar" type="button" (click)="fechar()" aria-label="Fechar"><ed-icone nome="x" [tamanho]="20" /></button>
+    </header>
+
+    <div class="gc-identidade">
+      <label class="gc-foto">
+        <input type="file" accept="image/*" (change)="escolherImagem($event)" />
+        @if (previa) { <img [src]="previa" alt="Foto do grupo" /> }
+        <span class="gc-foto-trocar"><ed-icone nome="pen-line" [tamanho]="13" /></span>
       </label>
-     
+      <div class="gc-campo">
+        <label for="gc-nome">Nome do grupo</label>
+        <input id="gc-nome" type="text" [(ngModel)]="nome" [maxlength]="limiteNome" autocomplete="off" />
+        <span class="gc-dica" [class.erro]="!valido"><span>{{ valido ? '' : 'Pelo menos 4 letras' }}</span><b>{{ nome.length }}/{{ limiteNome }}</b></span>
+      </div>
     </div>
-    <label for="groupImage" class="change-image-label">
-        <div class="container-img">
-        <img [src]="previewUrl" alt="Preview">
-            <div class="edit-overlay">
-                <i class="fas fa-pencil-alt"></i>
-            </div>
-        </div>
-    </label>
-    <input type="file" id="groupImage" accept="image/*" hidden (change)="onFileSelected($event)" />
-    
-    <div class="group">
-   
-         <input type="text" class="custom-input" [(ngModel)]="nomeGrupo" >    
-    </div>
-    <div class="container-view">
-        <h5>Visibilidade no Ranking</h5>
-        <div class="container-bottom">
-            <label class="modern-switch">
-                <input type="checkbox" [checked]="isVisible" (change)="onToggleRanking($event)">
-                <span class="modern-slider"></span>
-            
-            </label>
-             <span class="text" *ngIf="isVisible">Você está visível no Ranking</span>
-                <span class="text" *ngIf="!isVisible">Você não está visível no Ranking</span>
-        </div>
-        <div class="container-info">
-            <i class="fa-solid fa-circle-question"></i>
-            <p>Administradores podem optar por não aparecerem no Ranking para não interferirem na competição</p>
-        </div>
-    </div>
-     <button class="btn-salvar" [disabled]="loading" (click)="salvar()"> <ng-container *ngIf="!loading; else loadingTpl">
-                Salvar alterações
-                </ng-container>
-                <ng-template #loadingTpl>
-                    <ed-carregando [mini]="true" [claro]="true" />
-                </ng-template>
+
+    <button class="gc-linha-switch" type="button" role="switch" [attr.aria-checked]="visivel" (click)="visivel = !visivel">
+      <span class="gc-ico"><ed-icone [nome]="visivel ? 'eye' : 'eye-off'" [tamanho]="18" /></span>
+      <b>Aparecer no ranking</b>
+      <span class="gc-switch" [class.on]="visivel"><i></i></span>
     </button>
+
+    <section class="gc-bloco" aria-labelledby="gc-membros">
+      <h3 id="gc-membros">Membros <span>{{ membros.length }}</span></h3>
+      @if (membros.length) {
+        <ul class="gc-membros">
+          @for (m of membros; track m.id) {
+            <li [class.confirmando]="confirmando === m.id">
+              <span class="gc-av"><ed-avatar [valor]="m.avatar" [nome]="m.usuario" [tamanho]="38" [encher]="true" /></span>
+              <span class="gc-membro">
+                <b>{{ m.usuario }}</b>
+                <small>{{ formatarNumero(m.xpGrupo || 0) }} XP</small>
+              </span>
+              @if (confirmando === m.id) {
+                <span class="gc-acoes">
+                  <button class="gc-cancelar" type="button" (click)="confirmando = null" [disabled]="removendo === m.id">Cancelar</button>
+                  <button class="gc-remover" type="button" (click)="remover(m)" [disabled]="removendo === m.id">
+                    @if (removendo === m.id) { <ed-carregando [mini]="true" [claro]="true" /> } @else { Remover }
+                  </button>
+                </span>
+              } @else {
+                <button class="gc-tirar" type="button" (click)="pedirRemocao(m)" [attr.aria-label]="'Remover ' + m.usuario"><ed-icone nome="user-minus" [tamanho]="17" /></button>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="gc-vazio">Nenhum membro ainda</p>
+      }
+    </section>
+
+    @if (erro) { <p class="gc-erro">{{ erro }}</p> }
+
+    <button class="gc-salvar" type="button" [disabled]="!alterado || !valido || salvando" (click)="salvar()">
+      @if (salvando) { <ed-carregando [mini]="true" />Salvando } @else { Salvar alterações }
+    </button>
+  </section>
 </div>

@@ -6,7 +6,9 @@
       <h1>Estatísticas</h1>
       <p>Seu desempenho no desafio diário, área por área.</p>
     </div>
-    <button class="btn-semana" type="button" (click)="mostrarResumo = true"><ed-icone nome="sparkles" [tamanho]="16" />Sua semana</button>
+    @if (resumoDisponivel) {
+      <button class="btn-semana" type="button" (click)="mostrarResumo = true"><ed-icone nome="sparkles" [tamanho]="16" />Sua semana</button>
+    }
     <dl class="est-geral">
       <div><dt>Respondidas</dt><dd>{{ formatarNumero(totalRespondidas) }}</dd></div>
       <div><dt>Aproveitamento</dt><dd>{{ pctGeral }}%</dd></div>

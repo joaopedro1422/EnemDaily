@@ -46,8 +46,30 @@ public class GrupoService {
             processaMelhorDoMes(grupo.getId());
         }
     }
-    public boolean atualizaGrupo(AlteraGrupoDTO dto){
-        Grupo grupo = grupoRepository.findById(dto.id())  .orElseThrow(() -> new RuntimeException("Grupo nao encontrado"));
+    /** Ação que só o admin do grupo pode fazer. */
+    public static class AcessoNegado extends RuntimeException {
+        public AcessoNegado(String msg) { super(msg); }
+    }
+
+    private Grupo grupoDoAdmin(UUID idGrupo, UUID idUsuario) {
+        Grupo grupo = grupoRepository.findById(idGrupo).orElseThrow(() -> new RuntimeException("Grupo não encontrado"));
+        if (idUsuario == null || !idUsuario.equals(grupo.getIdAdm())) throw new AcessoNegado("Só o admin do grupo pode fazer isso.");
+        return grupo;
+    }
+
+    /** O admin tira um membro do grupo. Os pontos dele no grupo vão junto; se voltar pelo convite, começa do zero. */
+    public void removerMembro(UUID idGrupo, UUID idAdmin, UUID idMembro) {
+        Grupo grupo = grupoDoAdmin(idGrupo, idAdmin);
+        if (idMembro.equals(idAdmin)) throw new IllegalArgumentException("O admin não pode remover a si mesmo.");
+        Usuario membro = usuarioRepository.findById(idMembro).orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
+        GrupoUsuario gu = grupoUsuarioRepository.findGrupoUsuarioByUsuarioAndGrupo(membro, grupo);
+        if (gu == null) throw new RuntimeException("Esse usuário não está no grupo.");
+        grupoUsuarioRepository.delete(gu);
+        grupoUsuarioRepository.flush();
+    }
+
+    public boolean atualizaGrupo(AlteraGrupoDTO dto, UUID idUsuario){
+        Grupo grupo = grupoDoAdmin(dto.id(), idUsuario);
         grupo.setNome(dto.nome());
         grupo.setImg(dto.img());
         grupo.setAdmVisivel(dto.admVisivel());
@@ -166,8 +188,12 @@ public class GrupoService {
         return new NovoGrupoResponseDTO(grupo.getId(), usuarioService.getUsuarioResponseDTO(novoGrupoUsuario.getUsuario()));
     }
 
-    public void deletaGrupo(UUID id){
+    public void deletaGrupo(UUID id, UUID idUsuario){
+        grupoDoAdmin(id, idUsuario);
         this.grupoRepository.deleteById(id);
+    }
+    public List<GrupoResumidoResponseDTO> getGruposUsuario(Usuario usuario){
+        return usuarioService.getGruposUsuario(usuario);
     }
     public List<GrupoResumidoResponseDTO> getGruposPublicos(UUID idUsuario){
         List<Grupo> grupos = grupoRepository.findAllByPublico(true);
