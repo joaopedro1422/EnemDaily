@@ -295,7 +295,7 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
   enquadrar() {
     if (!this.interativo || !this.terreno) return;
     if (this.ficha) { this.fecharFicha(); return; }
-    this.animarCamera(this.alvoCamera(), 600);
+    this.animarCamera(this.foco ? this.alvoCamera() : this.terreno, 600);
   }
 
   zoom(fator: number, cx = .5, cy = .5) {

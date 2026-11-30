@@ -9,7 +9,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { EstruturasPremiumService } from '../services/estruturas-premium.service';
 import { ExtrasCampus, MARCOS, ROTULO_METRICA, miniaturaMarco, valorMetrica } from '../shared/campus/especiais';
 import { nomeDoNivel } from '../shared/campus/acabamentos';
-import { NEGOCIOS, negociosAbertos, proximoNegocio } from '../shared/campus/alimentacao';
+import { ACERTOS_POR_NEGOCIO, NEGOCIOS, negociosAbertos, proximoNegocio } from '../shared/campus/alimentacao';
 import { nivelAcabamento, paletaDe, Progresso, REGIOES, TOTAL_PECAS, TOTAL_POR_TRILHA, Trilha, proximaPeca, progressoDoUsuario, totalDePecas, ultimaPeca } from '../shared/campus/campus';
 
 interface CartaoRegiao {
@@ -109,7 +109,7 @@ export class UniversityComponent implements OnInit, OnDestroy {
           return {
             grupo: m.grupo, nome: m.nome, icone: m.icone, liberada: true,
             descricao: `${abertos} de ${NEGOCIOS.length} negócios abertos.` + (prox ? ` Próximo: ${prox.nome}, em ${prox.faltam} ${prox.faltam === 1 ? 'acerto' : 'acertos'}.` : ' Todos abertos!'),
-            requisito: 'Um negócio a cada 30 acertos', feitas: abertos, meta: NEGOCIOS.length,
+            requisito: `Um negócio a cada ${ACERTOS_POR_NEGOCIO} acertos`, feitas: abertos, meta: NEGOCIOS.length,
             svg: this.sanitizer.bypassSecurityTrustHtml(miniaturaMarco(m.chave, P)), rota, acao: 'Responder o desafio'
           };
         }

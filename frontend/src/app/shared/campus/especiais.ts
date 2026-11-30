@@ -42,7 +42,7 @@ export const MARCOS: Marco[] = [
   { chave: 'onibus', grupo: 'distrito', nome: 'Ônibus', descricao: 'A van dá lugar a um ônibus, que para no mesmo ponto.', metrica: 'dias', meta: 30, icone: 'calendar-check' },
   { chave: 'trem', grupo: 'distrito', nome: 'Estação de trem', descricao: 'Do outro lado da avenida: trilhos sobre dormentes de madeira, uma estaçãozinha de tijolos e uma maria-fumaça que para a cada volta.', metrica: 'dias', meta: 40, icone: 'calendar-check' },
   { chave: 'metro', grupo: 'distrito', nome: 'Estação de metrô', descricao: 'A estação de trem vira metrô: trilho moderno, estação de vidro na frente do portal e um trem elétrico.', metrica: 'dias', meta: 100, icone: 'calendar-check' },
-  { chave: 'alimentacao', grupo: 'distrito', nome: 'Praça de alimentação', descricao: 'Nos fundos do campus: abre com 15 acertos já com a pizzaria e ganha um negócio novo a cada 30 acertos, até 285. Na 4ª loja chega um palco no fim da praça, que ganha cobertura na 6ª (junto com o deque das mesas) e vira concha acústica na 10ª.', metrica: 'acertos', meta: 15, icone: 'sparkles' },
+  { chave: 'alimentacao', grupo: 'distrito', nome: 'Praça de alimentação', descricao: 'Nos fundos do campus: abre com 15 acertos já com a pizzaria e ganha um negócio novo a cada 25 acertos, até 265. Na 6ª loja chega o deque de madeira para as mesas.', metrica: 'acertos', meta: 15, icone: 'sparkles' },
 ];
 
 export const ROTULO_METRICA: Record<Metrica, string> = { acertos: 'acertos', simulados: 'simulados', redacoes: 'redações', estudos: 'simulados ou redações', sequencia: 'dias seguidos', dias: 'dias ativos', xp: 'XP' };

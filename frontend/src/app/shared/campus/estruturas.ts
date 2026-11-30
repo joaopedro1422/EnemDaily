@@ -94,4 +94,5 @@ export const TEXTO_LOJAS = [
   'Açaí na tigela com granola e fruta, servido no chalé roxo.',
   'Hambúrguer artesanal no galpão de neon.',
   'Tapioca recheada na hora, servida no food truck.',
+  'Cachorro-quente prensado com purê e batata palha, servido no trailer com a salsicha gigante no teto.',
 ];

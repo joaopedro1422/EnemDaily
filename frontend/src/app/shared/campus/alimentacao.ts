@@ -3,11 +3,13 @@ import { Paleta, P3, iso, f1, shade, mix, box, topo, faceY, faceX, poly, linha3,
 
 
 export const ACERTOS_ABRE_PRACA = 15;
-export const ACERTOS_POR_NEGOCIO = 30;
+export const ACERTOS_POR_NEGOCIO = 25;
 export const LOJA_DO_DEQUE = 6;
+/** Palco no fim da praça: em espera. Com false, a praça fica como era antes do palco (sem palco, plateia nem madeira extra). */
+export const PALCO_ATIVO = false;
 
-type Icone = 'pizza' | 'suco' | 'pastel' | 'bebida' | 'bolo' | 'sorvete' | 'cafe' | 'acai' | 'burger' | 'tapioca';
-interface Negocio { nome: string; tipo: 'restaurante' | 'quiosque'; icone: Icone; cor: string; parede: string; w?: number; }
+type Icone = 'pizza' | 'suco' | 'pastel' | 'bebida' | 'bolo' | 'sorvete' | 'cafe' | 'acai' | 'burger' | 'tapioca' | 'hotdog';
+interface Negocio { nome: string; tipo: 'restaurante' | 'quiosque'; icone: Icone; cor: string; parede: string; w?: number; lado?: 'esq' | 'dir'; }
 
 export const NEGOCIOS: Negocio[] = [
   { nome: 'Pizzaria', tipo: 'restaurante', icone: 'pizza', cor: '#E5484D', parede: '#FFF1E6', w: 3.0 },
@@ -19,7 +21,8 @@ export const NEGOCIOS: Negocio[] = [
   { nome: 'Café', tipo: 'restaurante', icone: 'cafe', cor: '#8B5A3C', parede: '#F6EEE7', w: 3.0 },
   { nome: 'Quiosque de açaí', tipo: 'quiosque', icone: 'acai', cor: '#6B2F8A', parede: '#F5EEFA', w: 1.8 },
   { nome: 'Hamburgueria', tipo: 'restaurante', icone: 'burger', cor: '#D9534F', parede: '#FFF3EC', w: 3.2 },
-  { nome: 'Tapiocaria', tipo: 'quiosque', icone: 'tapioca', cor: '#27AE60', parede: '#EEFAF2', w: 2.4 }
+  { nome: 'Tapiocaria', tipo: 'quiosque', icone: 'tapioca', cor: '#27AE60', parede: '#EEFAF2', w: 2.4 },
+  { nome: 'Cachorro-quente', tipo: 'quiosque', icone: 'hotdog', cor: '#E04A3A', parede: '#FFF6E0', w: 2.8, lado: 'esq' }
 ];
 
 export const negociosAbertos = (acertos: number) =>
@@ -45,6 +48,7 @@ function icone(tipo: Icone, cx: number, cy: number, s: number): string {
     case 'acai': return `<path d="M${t(-1, -.1)} A${f1(s)},${f1(s)} 0 0 0 ${t(1, -.1)} Z" fill="#6B2F8A" stroke="#FFFFFF" stroke-width=".8"/><circle cx="${f1(cx - .3 * s)}" cy="${f1(cy - .3 * s)}" r="${f1(s * .25)}" fill="#F2C94C"/><circle cx="${f1(cx + .3 * s)}" cy="${f1(cy - .35 * s)}" r="${f1(s * .22)}" fill="#E5484D"/>`;
     case 'burger': return `<path d="M${t(-1, -.1)} A${f1(s)},${f1(s * .8)} 0 0 1 ${t(1, -.1)} Z" fill="#E0A25A"/><rect x="${f1(cx - s)}" y="${f1(cy - .05 * s)}" width="${f1(2 * s)}" height="${f1(.3 * s)}" fill="#27AE60"/><rect x="${f1(cx - s)}" y="${f1(cy + .25 * s)}" width="${f1(2 * s)}" height="${f1(.35 * s)}" fill="#6B3A2A"/><rect x="${f1(cx - s)}" y="${f1(cy + .6 * s)}" width="${f1(2 * s)}" height="${f1(.3 * s)}" rx="2" fill="#E0A25A"/>`;
     case 'tapioca': return `<path d="M${t(-1, .5)} A${f1(s)},${f1(s)} 0 0 1 ${t(1, .5)} Z" fill="#FFF7E6" stroke="#E0C08A" stroke-width=".9"/><path d="M${t(-.6, .5)} A${f1(.6 * s)},${f1(.6 * s)} 0 0 1 ${t(.6, .5)}" fill="#F2C94C" opacity=".7"/>`;
+    case 'hotdog': return `<ellipse cx="${f1(cx)}" cy="${f1(cy - .1 * s)}" rx="${f1(s)}" ry="${f1(.32 * s)}" fill="#D2914A"/><rect x="${f1(cx - 1.15 * s)}" y="${f1(cy - .3 * s)}" width="${f1(2.3 * s)}" height="${f1(.42 * s)}" rx="${f1(.21 * s)}" fill="#B8462F"/><path d="M${t(-.8, -.12)} l${f1(.27 * s)},${f1(-.1 * s)} ${f1(.27 * s)},${f1(.1 * s)} ${f1(.27 * s)},${f1(-.1 * s)} ${f1(.27 * s)},${f1(.1 * s)} ${f1(.27 * s)},${f1(-.1 * s)} ${f1(.27 * s)},${f1(.1 * s)}" fill="none" stroke="#F2C230" stroke-width=".9"/><ellipse cx="${f1(cx)}" cy="${f1(cy + .18 * s)}" rx="${f1(1.05 * s)}" ry="${f1(.3 * s)}" fill="#E8AC62"/>`;
   }
 }
 
@@ -506,18 +510,73 @@ function tapiocaria(x: number, y: number, n: Negocio, P: Paleta): string {
   return o + cavalete(X + .25, Y + .45, P);
 }
 
+// Cachorro-quente: trailer retrô de teto arredondado, com um cachorro-quente gigante em cima,
+// janela de atendimento com toldo listrado, molhos no balcão, rodas, engate, banquinhos e cavalete.
+function cachorroQuente(x: number, y: number, n: Negocio, P: Paleta): string {
+  const w = n.w ?? 2.8, d = 1.15, xa = x + .3, X = x + w - .2, Y = y + d, yc = y + d / 2, zc = .3, hb = .8;
+  const creme = tom('#FFF6E0', P, .6), vermelho = tom('#E04A3A', P, .7), cromo = tom('#C9CFDC', P), branco = P.noite ? '#E6E9F5' : '#FFFFFF';
+  const interior = P.noite ? '#FFE3A0' : '#2C3247';
+  let o = topo(x - .1, y - .1, X + .3, Y + .7, .005, P.sombra);
+  // engate e pé de apoio, do lado esquerdo
+  o += linha3([[x + .04, yc, .3], [xa + .05, yc - .2, .3]], P.ferro, 1.6) + linha3([[x + .04, yc, .3], [xa + .05, yc + .2, .3]], P.ferro, 1.6) + linha3([[x + .12, yc, 0], [x + .12, yc, .3]], P.ferro, 1.2);
+  o += box(xa + .12, y + .12, .16, X - xa - .24, d - .24, .14, '#2A2E3E');
+  // corpo: creme com a faixa vermelha embaixo e um friso cromado
+  o += box(xa, y, zc, X - xa, d, hb, creme, { l: creme, r: shade(creme, .86), t: creme });
+  o += faceY(Y + .002, xa, X, zc, zc + .26, vermelho) + faceX(X + .002, y, Y, zc, zc + .26, shade(vermelho, .85));
+  o += faceY(Y + .003, xa, X, zc + .26, zc + .3, cromo) + faceX(X + .003, y, Y, zc + .26, zc + .3, shade(cromo, .85));
+  // porta com escotilha na ponta direita
+  o += faceX(X + .004, yc - .2, yc + .22, zc + .32, zc + hb - .04, shade(creme, .78), ` stroke="${cromo}" stroke-width=".8"`);
+  const esc = iso(X + .005, yc + .01, zc + .62);
+  o += `<circle cx="${f1(esc[0])}" cy="${f1(esc[1])}" r="2.6" fill="${P.noite ? '#FFE3A0' : '#9CC9E8'}" stroke="${cromo}" stroke-width="1"/>`;
+  // teto arredondado (meio cilindro ao longo do trailer), pintado de trás para a frente
+  const zt = zc + hb, R = d / 2, kz = .62, N = 12;
+  const pt = (a: number, xx: number): P3 => [xx, yc + R * Math.cos(a), zt + kz * R * Math.sin(a)];
+  for (let k = N; k > 0; k--) {
+    const a0 = (k / N) * Math.PI, a1 = ((k - 1) / N) * Math.PI, m = (a0 + a1) / 2;
+    const c = shade(creme, .86 + .14 * Math.sin(m));
+    o += poly([pt(a0, xa), pt(a1, xa), pt(a1, X), pt(a0, X)], c, ` stroke="${c}" stroke-width=".5" stroke-linejoin="round"`);
+  }
+  o += poly(Array.from({ length: N + 1 }, (_, k) => pt((k / N) * Math.PI, X)), shade(creme, .82)) + linha3(Array.from({ length: N + 1 }, (_, k) => pt((k / N) * Math.PI, X + .002)), cromo, 1);
+  o += linha3([[xa, Y + .002, zt], [X, Y + .002, zt]], cromo, 1.2);
+  // nome pintado na lateral, ao lado da janela
+  o += letreiro(xa + .43, Y + .005, zc + .66, 'HOT', vermelho, 5.4) + letreiro(xa + .43, Y + .005, zc + .42, 'DOG', vermelho, 5.4);
+  // janela de atendimento, chapa com salsichas, balcão com molhos e toldo listrado
+  const j0 = xa + 1.2, j1 = X - .22;
+  o += faceY(Y + .004, j0, j1, zc + .36, zc + .74, interior, ` stroke="${cromo}" stroke-width="1.1"`);
+  for (let k = 0; k < 4; k++) { const c = iso(j0 + .2 + k * ((j1 - j0 - .4) / 3), Y + .005, zc + .48); o += `<rect x="${f1(c[0] - 3)}" y="${f1(c[1] - 1)}" width="6" height="2" rx="1" fill="#B8462F"/>`; }
+  o += box(j0 - .06, Y, zc + .33, j1 - j0 + .12, .2, .05, cromo, { t: shade(cromo, 1.08) });
+  [['#E04A3A', .12], ['#F2C230', .26], ['#FFFFFF', .4]].forEach(([c, dx]) => (o += box(j0 + (dx as number), Y + .05, zc + .38, .06, .06, .16, c as string, { t: shade(c as string, .85) })));
+  o += toldo(j0 - .06, j1 + .06, Y, zc + .8, .26, .08, vermelho, branco, 5);
+  o += lampadas(j0 + .1, j1 + .04, Y + .26, zc + .71, P, .2);
+  // rodas
+  for (const wx of [xa + .45, X - .5]) { const c = iso(wx, Y + .006, .22); o += `<g transform="translate(${f1(c[0])} ${f1(c[1])}) skewY(30)"><circle r="4.4" fill="#23262F"/><circle r="2" fill="${cromo}"/></g>`; }
+  // cachorro-quente gigante no teto
+  const cx = (xa + X) / 2, topoZ = zt + kz * R;
+  for (const dx of [-.45, .45]) o += linha3([[cx + dx, yc, topoZ - .05], [cx + dx, yc, topoZ + .2]], P.ferro, 1.2);
+  const t = iso(cx, yc, topoZ + .24);
+  o += `<g transform="translate(${f1(t[0])} ${f1(t[1])}) rotate(30)">` +
+    `<ellipse cx="0" cy="-2.2" rx="23" ry="5.6" fill="#D2914A"/>` +
+    `<rect x="-28" y="-5" width="56" height="7.6" rx="3.8" fill="#B8462F"/><rect x="-25" y="-4.2" width="50" height="1.8" rx=".9" fill="#D9694E" opacity=".8"/>` +
+    `<path d="M-20,-1.6 l3.4,-2 3.4,2 3.4,-2 3.4,2 3.4,-2 3.4,2 3.4,-2 3.4,2 3.4,-2 3.4,2 3.4,-2" fill="none" stroke="#F2C230" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<path d="M-24,0.8 Q0,9.5 24,0.8 Q22,6 0,7.6 Q-22,6 -24,0.8 Z" fill="#E8AC62"/></g>`;
+  // banquinhos e cavalete
+  for (const k of [1.42, 1.92]) o += box(xa + k - .03, Y + .62, 0, .06, .06, .42, P.ferro) + cilindro(xa + k, Y + .62, .42, .05, .12, vermelho);
+  return o + cavalete(X + .28, Y + .45, P);
+}
+
 function quiosque(x: number, y: number, n: Negocio, P: Paleta): string {
   switch (n.icone) {
     case 'suco': return sucos(x, y, n, P);
     case 'bebida': return bebidas(x, y, n, P);
     case 'sorvete': return sorveteria(x, y, n, P);
     case 'acai': return acai(x, y, n, P);
+    case 'hotdog': return cachorroQuente(x, y, n, P);
     default: return tapiocaria(x, y, n, P);
   }
 }
 
 /** Profundidade de cada quiosque (as frentes ficam alinhadas). */
-const fundoQ = (n: Negocio) => ({ suco: 1.5, bebida: 1.15, sorvete: n.w ?? 1.7, acai: 1.45, tapioca: 1.1 } as Record<string, number>)[n.icone] ?? 1.6;
+const fundoQ = (n: Negocio) => ({ suco: 1.5, bebida: 1.15, sorvete: n.w ?? 1.7, acai: 1.45, tapioca: 1.1, hotdog: 1.15 } as Record<string, number>)[n.icone] ?? 1.6;
 
 // ───────────── mesas espalhadas ─────────────
 
@@ -600,12 +659,12 @@ export function desenharPraca(x0: number, x1: number, yCampus: number, acertos: 
   let dir = xc + 1.3, esq = xc - 1.3;
   const pos = NEGOCIOS.map((n, i) => {
     const w = largura(n);
-    if (i % 2 === 0) { const x = dir; dir += w + .8; return x; }
+    if (n.lado ? n.lado === 'dir' : i % 2 === 0) { const x = dir; dir += w + .8; return x; }
     esq -= w; const x = esq; esq -= .8; return x;
   });
   const usados = Array.from({ length: abertos }, (_, i) => i);
   // palco: chega com a 4ª loja e fica sempre depois do último quiosque aberto (ponta esquerda); cresce na 6ª e na 10ª
-  const fasePalco = (n: number): FasePalco | 0 => (n >= 10 ? 3 : n >= 6 ? 2 : n >= 4 ? 1 : 0);
+  const fasePalco = (n: number): FasePalco | 0 => (!PALCO_ATIVO ? 0 : n >= 10 ? 3 : n >= 6 ? 2 : n >= 4 ? 1 : 0);
   const ultimoEsq = (n: number) => (n % 2 === 0 ? n - 1 : n - 2);
   // o palco fica virado para o comprido da praça, de frente para os quiosques, com a plateia no meio
   const fase = fasePalco(abertos), xUlt = fase ? pos[ultimoEsq(abertos)] : 0;

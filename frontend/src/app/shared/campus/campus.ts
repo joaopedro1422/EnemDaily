@@ -2,7 +2,7 @@ import { ChaveMarco, ExtrasCampus, MARCOS, ROTULO_METRICA, desenharHospital, des
 import { DefEstrutura, ESPECIAIS, ESTRUTURAS, TEXTO_LOJAS, estruturaDaPeca } from './estruturas';
 import { TRILHAS, Peca, Trilha, BASE_GERAL, portaoSimples } from './pecas';
 import { NIVEIS_ACABAMENTO, pecasDeAcabamento } from './acabamentos';
-import { ACERTOS_ABRE_PRACA, ACERTOS_POR_NEGOCIO, NEGOCIOS, desenharPraca, negociosAbertos } from './alimentacao';
+import { ACERTOS_ABRE_PRACA, ACERTOS_POR_NEGOCIO, NEGOCIOS, PALCO_ATIVO, desenharPraca, negociosAbertos } from './alimentacao';
 import { desenharMetro } from './metro';
 import { desenharOnibus, FUNDO_PONTO } from './onibus';
 import { Paleta, DIA, NOITE, box, grama, iso, f1, U, shade, topo, linha3, caminho, floresDosCaminhos } from './motor';
@@ -330,7 +330,7 @@ export function renderizarCampus(prog: Progresso, P: Paleta, o: OpcoesCena = {})
   for (const k of especiais) fichas[k] = fichaEspecial(k, marcos, o.extras ?? null);
   if (praca) {
     for (let i = 0; i < negAgora; i++) fichas['loja-' + i] = fichaLoja(i);
-    if (negAgora >= 4) fichas['palco'] = fichaPalco(negAgora, o.extras?.acertos ?? 0);
+    if (PALCO_ATIVO && negAgora >= 4) fichas['palco'] = fichaPalco(negAgora, o.extras?.acertos ?? 0);
   }
   return { svg, caixa, ceu: visiveis.some(p => p.ceu), novas, terreno: caixaTerreno, destaques, fichas };
 }
