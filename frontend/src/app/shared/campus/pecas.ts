@@ -456,7 +456,7 @@ function trilhaLinguagens(): Peca[] {
   add('Estudante lendo', 8.75, 9.5, P => pessoa(8.75, 9.5, P, P.lc, 0), {});
   add('Canteiro', 9.6, 6.1, P => canteiro(9.42, 4.95, .42, 2.3, P, 31), {});
   add('Biblioteca · letreiro simples', 7.5, 6.1, P => bibliotecaTelhadoSimples(BI, P, true), { chave: k(BI) + .002, grupo: 'bib-topo', nivel: 2, anim: 'cresce' });
-  add('Árvore florida', 8.7, 9.4, P => arvore(8.7, 9.4, P, .85, 'florida'), {});
+  add('Árvore florida', 6.75, 8.85, P => arvore(6.75, 8.85, P, .85, 'florida'), {});
   add('Arbusto da calçada', 6.0, 8.3, P => arvore(6.0, 8.3, P, .5, 'arbusto'), {});
   add('Banco colorido', 5.6, 9.4, P => banco(5.2, 9.3, P, 'x', P.lc), {});
   add('Estudantes conversando', 6.5, 9.5, P => pessoas(P, [[6.3, 9.5, 'humanas', 1], [6.7, 9.55, 'exatas', 2]]), {});

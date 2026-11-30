@@ -1,0 +1,59 @@
+<div class="gc-topo"><div class="gc-abas" role="tablist">
+  @for (a of abas; track a.id) {
+    <button type="button" role="tab" [attr.aria-selected]="aba === a.id" [class.ativa]="aba === a.id" [attr.tabindex]="estatico ? -1 : null" (click)="aba = a.id">{{ a.nome }}</button>
+  }
+</div></div>
+
+<div class="gc-paineis">
+  <section class="gc-painel" role="tabpanel" [class.ativo]="aba === 'entenda'" [attr.aria-hidden]="aba !== 'entenda'">
+    <p class="gc-lead">{{ info.avaliado }}</p>
+    <ol class="gc-escada">
+      @for (n of pontos; track n) {
+        <li [class.atual]="nivel === n" [class.proximo]="nivel !== null && nivel + 1 === n">
+          <span class="gc-pts">{{ n * 40 }}</span>
+          <p>{{ info.niveis[n] }}</p>
+          @if (nivel === n) { <span class="gc-tag">Você</span> }
+          @else if (nivel !== null && nivel + 1 === n) { <span class="gc-tag meta">Próximo</span> }
+        </li>
+      }
+    </ol>
+  </section>
+
+  <section class="gc-painel" role="tabpanel" [class.ativo]="aba === 'evite'" [attr.aria-hidden]="aba !== 'evite'">
+    <div class="gc-alerta"><ed-icone nome="triangle-alert" [tamanho]="17" /><p>{{ info.alerta }}</p></div>
+    <ul class="gc-erros">
+      @for (e of info.erros; track e.t) {
+        <li>
+          <span class="gc-x"><ed-icone nome="x" [tamanho]="12" /></span>
+          <div><b>{{ e.t }}</b>@if (e.ex) { <small>{{ e.ex }}</small> }</div>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="gc-painel" role="tabpanel" [class.ativo]="aba === 'pratique'" [attr.aria-hidden]="aba !== 'pratique'">
+    <div class="gc-exemplo">
+      <div class="gc-ex evite"><span>Evite</span><p>{{ info.exemplo.evite }}</p></div>
+      <div class="gc-ex prefira">
+        <span>Prefira</span>
+        <p>@for (p of info.exemplo.prefira; track $index) {@if (p.r) {<mark>{{ p.t }}<small>{{ p.r }}</small></mark>} @else {<span>{{ p.t }}</span>}}</p>
+      </div>
+    </div>
+
+    <h3>Antes de entregar</h3>
+    <ul class="gc-check">
+      @for (r of info.revisar; track r; let i = $index) {
+        <li>
+          <button type="button" [class.feito]="feitos.has(i)" [attr.aria-pressed]="feitos.has(i)" [attr.tabindex]="estatico ? -1 : null" (click)="alternar(i)">
+            <span class="gc-caixa"><ed-icone nome="check" [tamanho]="13" /></span>{{ r }}
+          </button>
+        </li>
+      }
+    </ul>
+
+    <h3>Como treinar</h3>
+    <ol class="gc-treino">
+      @for (t of info.treinar; track t) { <li>{{ t }}</li> }
+    </ol>
+  </section>
+</div>

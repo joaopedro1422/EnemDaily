@@ -136,11 +136,7 @@
         <span class="niveis grandes">@for (n of [1, 2, 3, 4, 5]; track n) { <i [class.cheio]="n <= d.nivel"></i> }</span>
         <span class="dt-status" [class.ok]="d.media >= 180" [class.foco]="d.media < 160">{{ d.media >= 180 ? 'Muito bom' : d.media >= 160 ? 'No caminho' : 'Precisa de atenção' }}</span>
       </div>
-      <div class="dt-blocos">
-        <div class="dt-bloco"><span class="dt-ico"><ed-icone nome="target" [tamanho]="16" /></span><div><b>O que é avaliado</b><p>{{ d.info.avaliado }}</p></div></div>
-        <div class="dt-bloco"><span class="dt-ico ok"><ed-icone nome="book-open" [tamanho]="16" /></span><div><b>O que estudar</b><p>{{ d.info.estudar }}</p></div></div>
-        <div class="dt-bloco"><span class="dt-ico mal"><ed-icone nome="circle-x" [tamanho]="16" /></span><div><b>Onde se perde ponto</b><p>{{ d.info.perde }}</p></div></div>
-      </div>
+      <ed-guia-competencia [info]="d.info" [media]="d.media" [qtd]="1" [estatico]="true" />
     </section>
   </div>
 }

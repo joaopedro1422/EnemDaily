@@ -1,7 +1,7 @@
 import { SomService } from '../som/som.service';
 import { ExtrasCampus } from './especiais';
-import { ChangeDetectorRef, Component, inject, ElementRef, EventEmitter, Input, NgZone, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild, ViewEncapsulation } from '@angular/core';
-import { Caixa, Destaque, Peca, Progresso, Trilha, caixaDaRegiao, caixaEm, paletaDe, regiao, renderizarCampus } from './campus';
+import { ChangeDetectorRef, Component, inject, ElementRef, EventEmitter, HostListener, Input, NgZone, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild, ViewEncapsulation } from '@angular/core';
+import { Caixa, Destaque, FichaEstrutura, Peca, Progresso, Trilha, caixaDaRegiao, caixaEm, paletaDe, regiao, renderizarCampus } from './campus';
 
 const NUVENS: [number, number, number, number][] = [[8, 6, 58, 70], [52, 14, 46, 95], [28, 24, 36, 120]];
 
@@ -10,7 +10,7 @@ const NUVENS: [number, number, number, number][] = [[8, 6, 58, 70], [52, 14, 46,
   standalone: true,
   encapsulation: ViewEncapsulation.None,
   template: `
-    <div class="cv-palco ed-campus-palco" [class.cv-noite]="noite" [class.cv-interativo]="interativo">
+    <div class="cv-palco ed-campus-palco" [class.cv-noite]="noite" [class.cv-interativo]="interativo" [class.com-ficha]="!!ficha">
       <div class="cv-ceu" aria-hidden="true">
         @if (!noite) {
           @for (n of nuvens; track $index) {
@@ -30,6 +30,27 @@ const NUVENS: [number, number, number, number][] = [[8, 6, 58, 70], [52, 14, 46,
           <button type="button" (click)="zoom(1.25)" aria-label="Afastar">−</button>
           <button type="button" (click)="enquadrar()" aria-label="Ver o campus inteiro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
         </div>
+      }
+      @if (ficha) {
+        <aside class="ed-campus-ficha" [class.largo]="fichaLarga" [class.sai]="fechandoFicha" [style.--c]="ficha.cor" role="dialog" [attr.aria-label]="ficha.nome">
+          <button type="button" class="ef-fechar" (click)="fecharFicha()" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          <span class="ef-area"><i></i>{{ ficha.area }}</span>
+          <h3>{{ ficha.nome }}</h3>
+          <p class="ef-texto">{{ ficha.texto }}</p>
+          @if (ficha.etapas) {
+            <div class="ef-etapas"><span>Etapa {{ ficha.etapas[0] }} de {{ ficha.etapas[1] }}</span><b><i [style.width.%]="(ficha.etapas[0] / ficha.etapas[1]) * 100"></i></b></div>
+          }
+          <ul class="ef-conquistas">
+            @for (c of ficha.conquistas; track c) {
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>{{ c }}</li>
+            }
+          </ul>
+          @if (ficha.proxima) {
+            <div class="ef-proxima"><small>Próxima etapa</small><b>{{ ficha.proxima.titulo }}</b><span>{{ ficha.proxima.quando }}</span></div>
+          } @else if (ficha.etapas && ficha.etapas[0] === ficha.etapas[1]) {
+            <div class="ef-completo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Completo</div>
+          }
+        </aside>
       }
       @if (avisos) {
         <div class="ed-campus-aviso" [class.mostra]="!!aviso" aria-live="polite">
@@ -52,6 +73,34 @@ const NUVENS: [number, number, number, number][] = [[8, 6, 58, 70], [52, 14, 46,
     .ed-campus-aviso i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
     .ed-campus-aviso small { display: block; font-size: 11px; font-weight: 600; color: rgba(255,255,255,.7); }
     .ed-campus-aviso b { display: block; font-size: 13.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+    .com-ficha .ed-campus-aviso { display: none; }
+    .com-ficha .ed-campus-zoom { opacity: 0; pointer-events: none; }
+    .ed-campus-ficha { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 4; max-height: calc(100% - 24px); overflow-y: auto; padding: 16px 16px 14px; border-radius: 20px; background: var(--ed-folha, #FFFFFF); color: var(--ed-tinta, #121A33); border-top: 4px solid var(--c); box-shadow: 0 18px 44px -18px rgba(5, 10, 30, .55); font-family: var(--ed-fonte); animation: ef-sobe 340ms cubic-bezier(.2, .9, .25, 1) both; }
+    .ed-campus-ficha.largo { left: auto; right: 16px; top: 16px; bottom: auto; width: 320px; max-height: calc(100% - 32px); animation-name: ef-entra; }
+    .ed-campus-ficha.sai { opacity: 0; transform: translateY(18px); transition: opacity 200ms ease, transform 200ms ease; }
+    .ed-campus-ficha.largo.sai { transform: translateX(18px); }
+    @keyframes ef-sobe { from { opacity: 0; transform: translateY(28px); } }
+    @keyframes ef-entra { from { opacity: 0; transform: translateX(24px); } }
+    .ef-fechar { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--ed-fundo-2, #EEF1F7); color: var(--ed-tinta-2, #4A536B); cursor: pointer; }
+    .ef-fechar svg { width: 15px; height: 15px; }
+    .ef-area { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; border-radius: 999px; background: color-mix(in srgb, var(--c) 13%, transparent); color: var(--c); font-size: 11.5px; font-weight: 800; letter-spacing: .02em; }
+    .ef-area i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+    .ed-campus-ficha h3 { margin: 8px 40px 0 0; font-size: 20px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+    .ef-texto { margin-top: 6px; font-family: var(--ed-fonte-leitura, var(--ed-fonte)); font-size: 14px; line-height: 1.5; color: var(--ed-tinta-2, #4A536B); }
+    .ef-etapas { margin-top: 12px; display: grid; gap: 6px; }
+    .ef-etapas span { font-size: 12px; font-weight: 700; color: var(--ed-tinta-3, #626A80); }
+    .ef-etapas b { display: block; height: 7px; border-radius: 4px; background: var(--ed-fundo-2, #EEF1F7); overflow: hidden; }
+    .ef-etapas b i { display: block; height: 100%; border-radius: 4px; background: var(--c); animation: ef-barra 700ms cubic-bezier(.2, .9, .25, 1) 120ms both; }
+    @keyframes ef-barra { from { width: 0; } }
+    .ef-conquistas { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 7px; }
+    .ef-conquistas li { display: flex; align-items: flex-start; gap: 8px; font-size: 13.5px; font-weight: 600; line-height: 1.35; }
+    .ef-conquistas svg { width: 16px; height: 16px; flex: none; margin-top: 1px; color: #D9A21B; }
+    .ef-proxima { margin-top: 12px; display: grid; gap: 1px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--c) 8%, var(--ed-fundo-2, #EEF1F7)); }
+    .ef-proxima small { font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ed-tinta-3, #626A80); }
+    .ef-proxima b { font-size: 14px; font-weight: 800; }
+    .ef-proxima span { font-size: 12.5px; font-weight: 600; color: var(--ed-tinta-2, #4A536B); }
+    .ef-completo { margin-top: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; background: var(--ed-ok-suave, #E3F6EC); color: var(--ed-ok, #1E8E5A); font-size: 12.5px; font-weight: 800; }
+    .ef-completo svg { width: 14px; height: 14px; }
   `]
 })
 export class CampusComponent implements OnChanges, OnInit, OnDestroy {
@@ -69,12 +118,17 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
   @Input() passeio = true;
   @Input() acesas: Partial<Record<Trilha, boolean>> | null = null;
   @Output() novas = new EventEmitter<Peca[]>();
+  /** Avisa a página quando o cartão de uma estrutura abre ou fecha (para esconder os controles por cima). */
+  @Output() fichaAberta = new EventEmitter<boolean>();
   @ViewChild('cena', { static: true }) cenaRef!: ElementRef<HTMLDivElement>;
 
   readonly nuvens = NUVENS;
   noite = false;
   ceu = false;
   aviso: { rotulo: string; nome: string; cor: string } | null = null;
+  ficha: FichaEstrutura | null = null;
+  fechandoFicha = false;
+  fichaLarga = false;
 
   private iniciado = false;
   private ultimo: Progresso | null = null;
@@ -86,6 +140,11 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
   private arraste: { x: number; y: number; vb: Caixa; id: number } | null = null;
   private dedos = new Map<number, { x: number; y: number }>();
   private pinca: { dist: number; mx: number; my: number; vb: Caixa } | null = null;
+  private fichas: Record<string, FichaEstrutura> = {};
+  private vbAntesDaFicha: Caixa | null = null;
+  private toque: { x: number; y: number; t: number; id: number } | null = null;
+  private quadroPairar = 0;
+  private readonly idFoco = 'cv-foco-' + Math.random().toString(36).slice(2, 8);
 
   constructor(private zone: NgZone, private cdr: ChangeDetectorRef) {}
 
@@ -102,6 +161,7 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     cancelAnimationFrame(this.quadro);
+    cancelAnimationFrame(this.quadroPairar);
     this.timers.forEach(clearTimeout);
   }
 
@@ -143,6 +203,10 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
     const terrenoAnterior = this.terreno;
     this.terreno = cena.terreno;
     this.cenaRef.nativeElement.innerHTML = cena.svg;
+    this.fichas = cena.fichas;
+    if (this.ficha) this.fichaAberta.emit(false);
+    this.ficha = null;
+    this.vbAntesDaFicha = null;
 
     const alvo = this.alvoCamera();
     const cresceu = !!terrenoAnterior && (terrenoAnterior[2] !== cena.terreno[2] || terrenoAnterior[3] !== cena.terreno[3]);
@@ -230,6 +294,7 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
 
   enquadrar() {
     if (!this.interativo || !this.terreno) return;
+    if (this.ficha) { this.fecharFicha(); return; }
     this.animarCamera(this.alvoCamera(), 600);
   }
 
@@ -253,8 +318,9 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
     cancelAnimationFrame(this.quadro);
     this.dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
     this.cenaRef.nativeElement.setPointerCapture(e.pointerId);
-    if (this.dedos.size === 2) { this.arraste = null; this.iniciarPinca(); return; }
+    if (this.dedos.size === 2) { this.arraste = null; this.toque = null; this.iniciarPinca(); return; }
     if (this.dedos.size > 2) return;
+    this.toque = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId };
     this.arraste = { x: e.clientX, y: e.clientY, vb: [...this.vb] as Caixa, id: e.pointerId };
     this.cenaRef.nativeElement.classList.add('cv-arrastando');
   }
@@ -262,6 +328,8 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
   arrastar(e: PointerEvent) {
     if (this.dedos.has(e.pointerId)) this.dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (this.pinca) { this.moverPinca(); return; }
+    if (this.toque && Math.hypot(e.clientX - this.toque.x, e.clientY - this.toque.y) > 8) this.toque = null;
+    if (!this.arraste && e.pointerType === 'mouse' && this.interativo) this.pairar(e.clientX, e.clientY);
     if (!this.arraste || e.pointerId !== this.arraste.id) return;
     const r = this.cenaRef.nativeElement.getBoundingClientRect();
     const [x, y, w, h] = this.arraste.vb;
@@ -270,6 +338,10 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   soltar(e: PointerEvent) {
+    const t = this.toque;
+    this.toque = null;
+    const foiToque = !!t && t.id === e.pointerId && !this.pinca && e.type === 'pointerup' && performance.now() - t.t < 600 && Math.hypot(e.clientX - t.x, e.clientY - t.y) <= 8;
+    if (foiToque) this.tocar(e.clientX, e.clientY);
     this.dedos.delete(e.pointerId);
     this.cenaRef.nativeElement.releasePointerCapture?.(e.pointerId);
     if (this.pinca) {
@@ -307,5 +379,113 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
     const wx = x + w / 2 + px * e0, wy = y + h / 2 + py * e0;
     const qx = agora.mx - r.left - r.width / 2, qy = agora.my - r.top - r.height / 2;
     this.definirViewBox([wx - qx * e1 - nw / 2, wy - qy * e1 - nh / 2, nw, nh]);
+  }
+
+  // ───────────── toque nas estruturas: zoom, destaque e cartão ─────────────
+
+  /** Estrutura desenhada sob o ponto da tela (ignora árvores e enfeites na frente dela). */
+  private estruturaEm(x: number, y: number): string | null {
+    const svg = this.cenaRef.nativeElement.querySelector('svg');
+    if (!svg) return null;
+    for (const el of document.elementsFromPoint(x, y)) {
+      if (!svg.contains(el)) continue;
+      const g = el.closest('[data-est]');
+      if (g && !g.closest('.cv-foco')) { const id = g.getAttribute('data-est'); if (id && this.fichas[id]) return id; }
+    }
+    return null;
+  }
+
+  private pairar(x: number, y: number) {
+    cancelAnimationFrame(this.quadroPairar);
+    this.quadroPairar = requestAnimationFrame(() => { this.cenaRef.nativeElement.style.cursor = this.estruturaEm(x, y) ? 'pointer' : ''; });
+  }
+
+  private tocar(x: number, y: number) {
+    if (!this.interativo) return;
+    const id = this.estruturaEm(x, y);
+    if (id) this.zone.run(() => this.selecionar(id, x, y));
+    else if (this.ficha) this.zone.run(() => this.fecharFicha());
+  }
+
+  private selecionar(id: string, x: number, y: number) {
+    const svg = this.cenaRef.nativeElement.querySelector('svg');
+    if (!svg || !this.vb) return;
+    const grupos = [...svg.querySelectorAll<SVGGraphicsElement>(`[data-est="${id}"]`)].filter(g => !g.closest('.cv-foco'));
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const g of grupos) {
+      const b = g.getBBox();
+      if (!b.width && !b.height) continue;
+      x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.width); y1 = Math.max(y1, b.y + b.height);
+    }
+    if (!isFinite(x0)) return;
+    // estruturas muito compridas (trilhos, avenida) enquadram só o trecho em volta do toque
+    const m = svg.getScreenCTM()?.inverse(), ponto = m ? new DOMPoint(x, y).matrixTransform(m) : null;
+    if (ponto && this.terreno && x1 - x0 > this.terreno[2] * .45) {
+      const mw = this.terreno[2] * .16, mh = mw * .6;
+      x0 = ponto.x - mw; x1 = ponto.x + mw; y0 = ponto.y - mh; y1 = ponto.y + mh;
+    }
+    if (!this.ficha) { this.vbAntesDaFicha = [...this.vb] as Caixa; this.fichaAberta.emit(true); }
+    const r = this.cenaRef.nativeElement.getBoundingClientRect();
+    this.fichaLarga = r.width >= 720;
+    this.ficha = this.fichas[id];
+    this.fechandoFicha = false;
+    this.montarFoco(svg, grupos, [x0, y0, x1 - x0, y1 - y0]);
+    this.animarCamera(this.caixaDaFicha([x0, y0, x1 - x0, y1 - y0], r), 750);
+    if (this.sons) this.som.pop();
+    this.cdr.markForCheck();
+  }
+
+  /** Câmera que encaixa a estrutura na parte da tela que o cartão não cobre. */
+  private caixaDaFicha(b: Caixa, r: DOMRect): Caixa {
+    const livre = this.fichaLarga ? { x: 0, y: 0, w: r.width - 352, h: r.height } : { x: 0, y: 0, w: r.width, h: r.height * .52 };
+    const bw = b[2] * 1.3 + 40, bh = b[3] * 1.3 + 40;
+    const minimo = this.terreno ? this.terreno[2] / 9 : 200;
+    const maximo = this.terreno ? this.terreno[2] * 1.2 : Infinity;
+    const s = Math.min(maximo / r.width, Math.max(bw / livre.w, bh / livre.h, minimo / r.width));
+    const cx = b[0] + b[2] / 2, cy = b[1] + b[3] / 2;
+    return [cx - (livre.x + livre.w / 2) * s, cy - (livre.y + livre.h / 2) * s, r.width * s, r.height * s];
+  }
+
+  /** Véu escuro sobre o campus, a estrutura repetida por cima com contorno claro e um anel pulsando no chão. */
+  private montarFoco(svg: SVGSVGElement, grupos: SVGGraphicsElement[], b: Caixa) {
+    this.removerFoco(true);
+    const NS = 'http://www.w3.org/2000/svg', fid = this.idFoco + '-contorno';
+    const foco = document.createElementNS(NS, 'g');
+    foco.setAttribute('class', 'cv-foco');
+    const rx = Math.max(18, b[2] * .5), ry = rx * .36;
+    foco.innerHTML = `<defs><filter id="${fid}" x="-8%" y="-8%" width="116%" height="116%"><feMorphology in="SourceAlpha" operator="dilate" radius="2.2" result="d"/><feFlood flood-color="#FFFFFF"/><feComposite in2="d" operator="in" result="c"/><feGaussianBlur in="c" stdDeviation=".7" result="cb"/><feMerge><feMergeNode in="cb"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>` +
+      `<rect class="cv-foco-veu" x="-50000" y="-50000" width="100000" height="100000"/>` +
+      `<ellipse class="cv-foco-anel" cx="${(b[0] + b[2] / 2).toFixed(1)}" cy="${(b[1] + b[3] - ry * .6).toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}"/>`;
+    const alvo = document.createElementNS(NS, 'g');
+    alvo.setAttribute('class', 'cv-foco-alvo');
+    alvo.setAttribute('filter', `url(#${fid})`);
+    for (const g of grupos) alvo.appendChild(g.cloneNode(true));
+    foco.appendChild(alvo);
+    svg.appendChild(foco);
+  }
+
+  private removerFoco(agora: boolean) {
+    const svg = this.cenaRef.nativeElement.querySelector('svg');
+    svg?.querySelectorAll('.cv-foco').forEach(f => {
+      if (agora) { f.remove(); return; }
+      f.classList.add('sai');
+      setTimeout(() => f.remove(), 240);
+    });
+  }
+
+  @HostListener('document:keydown.escape')
+  fecharFicha() {
+    if (!this.ficha || this.fechandoFicha) return;
+    this.fechandoFicha = true;
+    this.removerFoco(false);
+    if (this.vbAntesDaFicha) this.animarCamera(this.vbAntesDaFicha, 650);
+    this.timers.push(setTimeout(() => this.zone.run(() => {
+      this.ficha = null;
+      this.fechandoFicha = false;
+      this.vbAntesDaFicha = null;
+      this.fichaAberta.emit(false);
+      this.cdr.markForCheck();
+    }), 210));
+    this.cdr.markForCheck();
   }
 }

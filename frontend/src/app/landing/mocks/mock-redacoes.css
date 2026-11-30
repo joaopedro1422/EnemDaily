@@ -227,3 +227,4 @@ ed-icone.virado { transform: rotate(180deg); }
 .dt { position: absolute; }
 .fab { position: sticky; bottom: 18px; right: auto; justify-self: end; margin: -40px 0 0; }
 .dt { position: absolute; inset: 0; z-index: 3; }
+.dt .dt-folha { max-height: 92%; scrollbar-width: none; }

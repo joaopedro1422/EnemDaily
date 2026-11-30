@@ -15,6 +15,7 @@ import { NovaRedacaoModalComponent } from '../modal/nova-redacao-modal/nova-reda
 import { EstruturasPremiumService } from '../services/estruturas-premium.service';
 import { IconeComponent } from '../shared/icone/icone.component';
 import { COMPETENCIAS, InfoCompetencia } from './competencias';
+import { GuiaCompetenciaComponent } from './guia-competencia.component';
 import { FAVORITAR_PAGINAS } from '../shared/dia';
 
 Chart.register(...registerables);
@@ -47,7 +48,7 @@ const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'o
 
 @Component({
   selector: 'app-home-redacoes',
-  imports: [NovaRedacaoModalComponent, AnexosRedacaoComponent, IconeComponent, CarregandoComponent],
+  imports: [NovaRedacaoModalComponent, AnexosRedacaoComponent, IconeComponent, CarregandoComponent, GuiaCompetenciaComponent],
   templateUrl: './home-redacoes.component.html',
   styleUrl: './home-redacoes.component.css'
 })

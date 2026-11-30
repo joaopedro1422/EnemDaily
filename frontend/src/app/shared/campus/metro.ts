@@ -80,7 +80,9 @@ export function desenharMetro(xa: number, xb: number, yRua: number, P: Paleta, n
 export function miniaturaMetro(P: Paleta, antigo = false): string {
   const m = desenharMetro(7, 19, 0, P, false, 0, antigo);
   const c = iso(13, 1.3, .8), w = 7.6 * 2 * .866 * U, h = w * .7;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f1(c[0] - w / 2)} ${f1(c[1] - h / 2)} ${f1(w)} ${f1(h)}" preserveAspectRatio="xMidYMid meet" role="img">${m.svg}</svg>`;
+  // na miniatura o trem fica parado na estação (a animação some com ele a maior parte do tempo)
+  const parado = m.svg.replace('class="cv-metro"', 'class="cv-metro-parado"').replace(/style="--ex:([-\d.]+)px;--ey:([-\d.]+)px[^"]*"/, 'transform="translate($1 $2)"');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f1(c[0] - w / 2)} ${f1(c[1] - h / 2)} ${f1(w)} ${f1(h)}" preserveAspectRatio="xMidYMid meet" role="img">${parado}</svg>`;
 }
 
 // ───── versão antiga: maria-fumaça, dormentes de madeira e estaçãozinha de tijolos ─────

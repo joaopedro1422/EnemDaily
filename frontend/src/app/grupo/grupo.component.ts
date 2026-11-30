@@ -446,8 +446,14 @@ export class GrupoComponent implements OnInit, OnDestroy {
     this.pausado = document.hidden;
   }
 
+  /** /convite/:id gera a prévia do link (nome, foto e quem convidou) e leva para a tela do grupo. */
+  private linkConvite(): string {
+    const de = this.usuario?.usuario ? `?de=${encodeURIComponent(this.usuario.usuario)}` : '';
+    return `${location.origin}/convite/${this.idGrupo}${de}`;
+  }
+
   async copiarConvite() {
-    const link = `${location.origin}/grupo/${this.idGrupo}?convite`;
+    const link = this.linkConvite();
     try {
       await navigator.clipboard.writeText(link);
     } catch {
@@ -465,8 +471,15 @@ export class GrupoComponent implements OnInit, OnDestroy {
   }
 
   compartilharWhatsApp() {
-    const link = `${location.origin}/grupo/${this.idGrupo}?convite`;
-    const msg = `Bora competir no desafio diário do ENEM? 🎓\n\nEntra no meu grupo no enem.daily: ${link}`;
+    const nome = this.grupo?.nome?.trim();
+    const msg = [
+      `Oi! Te convidei para o grupo${nome ? ` *${nome}*` : ''} no enem.daily 🎓`,
+      '',
+      `Todo dia são 4 questões do ENEM, uma de cada área, e o grupo tem um ranking com a pontuação de cada um.${this.qntMembros > 1 ? ` Já somos ${this.qntMembros}.` : ''}`,
+      '',
+      'Para entrar, é só abrir o link:',
+      this.linkConvite()
+    ].join('\n');
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
   }
 

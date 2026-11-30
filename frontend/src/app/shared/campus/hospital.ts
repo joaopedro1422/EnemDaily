@@ -190,6 +190,7 @@ export function postoDeSaude(xh0: number, xh1: number, y0: number, y1: number, y
   const X = B.x + B.w, Y = B.y + B.d, topoZ = B.z0 + 3 * B.h;
   let o = topo(B.x - .5, B.y - .5, xh1 - .9, Y + .8, .008, P.noite ? '#3F4770' : '#E6E9F0');
   o += topo(X + .3, yPonte - .4, xh1 + .05, yPonte + .4, .013, P.caminho);
+  const ini = o.length;
   o += box(B.x - .14, B.y - .14, 0, B.w + .28, B.d + .28, B.z0, P.concreto);
   for (let i = 0; i < 3; i++) {
     o += andar(B, i, P, { passo: .7, parede: paredeH(P) });
@@ -202,6 +203,7 @@ export function postoDeSaude(xh0: number, xh1: number, y0: number, y1: number, y
   o += box(X - .25, ym - meia + .15, z, .05, .05, .12, P.ferro) + box(X - .25, ym + meia - .2, z, .05, .05, .12, P.ferro);
   o += faceX(X - .22, ym - meia, ym + meia, z + .1, z + .42, VERMELHO, ` stroke="${shade(VERMELHO, .7)}" stroke-width=".7"`) + textoX(X - .219, ym, z + .26, 'POSTO DE SAÚDE', '#FFFFFF', 5.2);
   o += ambulancia(X + .45, yPonte + .9, P);
+  o = o.slice(0, ini) + `<g data-est="posto">${o.slice(ini)}</g>`;
   o += arvore(xh1 - .45, B.y - .3, P, .62) + arvore(xh1 - .45, Y + .9, P, .62) + arvore(bx + .2, Y + 1.0, P, .7, 'florida');
   return o;
 }
@@ -233,18 +235,20 @@ export function complexoHospital(xh0: number, xh1: number, y0: number, y1: numbe
   o += topo(bx - .1, E.y + E.d + .2, xh1 - 1.0, y1 - .35, .011, P.noite ? '#4A5378' : '#F1F3F8');
   // clínica de odontologia no fundo, com a escova gigante na esquina
   if (odonto) {
-    fundo += clinicaOdonto(S, P) + escovaGigante(S.x + S.w + .42, S.y + S.d + .22, P, P.noite ? '#1F8C82' : '#2BB5A8');
+    fundo += `<g data-est="odonto">${clinicaOdonto(S, P) + escovaGigante(S.x + S.w + .42, S.y + S.d + .22, P, P.noite ? '#1F8C82' : '#2BB5A8')}</g>`;
     o += odontoNovo ? `<g class="cv-peca cv-nova cv-nova-cresce" style="animation-delay:${atraso}ms">${fundo}</g>` : fundo;
   } else {
     const pts = [iso(bx - .1, S.y - .1, .02), iso(xh1 - 1.1, S.y - .1, .02), iso(xh1 - 1.1, p1, .02), iso(bx - .1, p1, .02)];
     o += `<polygon points="${pts.map(q => f1(q[0]) + ',' + f1(q[1])).join(' ')}" fill="${shade(P.grama, .95)}" stroke="${P.noite ? '#8EA0D8' : '#FFFFFF'}" stroke-width="1.6" stroke-dasharray="6 5" opacity=".9"/>`;
   }
   // torre, passarela e ala clínica
+  const ih = o.length;
   o += torre(T, 7, P) + entradaLateral(T, P, yPonte, VERMELHO);
   o += box(T.x + 1.2, T.y + T.d, C.z0 + 1.0, 1.4, .9, .7, P.noite ? '#FFE3A0' : '#A9D6F5', { r: P.noite ? '#E8C98A' : '#8EBFE3', t: paredeH(P) });
   o += alaClinica(C, 4, P);
   o += pavilhao(E, P);
   o += ambulancia(E.x + E.w + .25, E.y + .35, P) + (E.d > 2.4 ? ambulancia(E.x + E.w + .25, E.y + 1.55, P) : '') + emergencia(E, P);
+  o = o.slice(0, ih) + `<g data-est="hospital">${o.slice(ih)}</g>`;
   // árvores na beira do rio e na praça da frente
   for (let y = y0 + 1.2; y < E.y - .6; y += 1.7) if (Math.abs(y - yPonte) > .9) o += arvore(xh1 - .45, y, P, .62);
   o += arvore(bx + .4, y1 - .75, P, .7, 'florida') + arvore(bx + 3.2, y1 - .75, P, .7, 'florida');

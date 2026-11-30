@@ -42,7 +42,7 @@ export const MARCOS: Marco[] = [
   { chave: 'onibus', grupo: 'distrito', nome: 'Ônibus', descricao: 'A van dá lugar a um ônibus, que para no mesmo ponto.', metrica: 'dias', meta: 30, icone: 'calendar-check' },
   { chave: 'trem', grupo: 'distrito', nome: 'Estação de trem', descricao: 'Do outro lado da avenida: trilhos sobre dormentes de madeira, uma estaçãozinha de tijolos e uma maria-fumaça que para a cada volta.', metrica: 'dias', meta: 40, icone: 'calendar-check' },
   { chave: 'metro', grupo: 'distrito', nome: 'Estação de metrô', descricao: 'A estação de trem vira metrô: trilho moderno, estação de vidro na frente do portal e um trem elétrico.', metrica: 'dias', meta: 100, icone: 'calendar-check' },
-  { chave: 'alimentacao', grupo: 'distrito', nome: 'Praça de alimentação', descricao: 'Nos fundos do campus: abre com 15 acertos já com a pizzaria e ganha um negócio novo a cada 30 acertos, até 285. Na 6ª loja chega o deque de madeira para as mesas.', metrica: 'acertos', meta: 15, icone: 'sparkles' },
+  { chave: 'alimentacao', grupo: 'distrito', nome: 'Praça de alimentação', descricao: 'Nos fundos do campus: abre com 15 acertos já com a pizzaria e ganha um negócio novo a cada 30 acertos, até 285. Na 4ª loja chega um palco no fim da praça, que ganha cobertura na 6ª (junto com o deque das mesas) e vira concha acústica na 10ª.', metrica: 'acertos', meta: 15, icone: 'sparkles' },
 ];
 
 export const ROTULO_METRICA: Record<Metrica, string> = { acertos: 'acertos', simulados: 'simulados', redacoes: 'redações', estudos: 'simulados ou redações', sequencia: 'dias seguidos', dias: 'dias ativos', xp: 'XP' };
@@ -188,6 +188,8 @@ export function marcoDaPeca(p: Peca): ChaveMarco | null {
 
 
 const RIO = 1.4;
+/** O rio entre o campus e o hospital é mais largo, para a vista respirar. */
+const RIO_HOSP = 2.0;
 
 interface Area { x0: number; x1: number; y0: number; y1: number; }
 
@@ -432,13 +434,15 @@ export function desenharDistrito(xCampus: number, y0: number, y1: number, marcos
   const terreno = box(dm.x0, y0, -.9, dm.x1 - dm.x0, y1 - y0, .9, P.grama, { l: P.placaL, r: P.placaR }) + caminho(dm.x0, dm.ponte - .25, dm.x1 - .3, dm.ponte + .25, P) +
     (yb !== dm.ponte ? caminho(dm.x0, Math.min(yb, dm.ponte) - .25, dm.x0 + .45, Math.max(yb, dm.ponte) + .25, P) : '');
 
+  // cada estrutura vai num grupo marcado, para o toque no campus saber o que foi tocado
+  const est = (id: string, s: string) => `<g data-est="${id}">${s}</g>`;
   let svg = agua + terreno + ponte;
-  if (marcos.has('campo')) svg += anim('campo', arquibancadaEBosque(dm, P, 'fundo'), 'brota') + anim('campo', campoFutebol(dm.campo, P), 'surge');
-  else svg += anim('terra', campoTerra(dm.campo, P), 'surge');
-  svg += marcos.has('quadras') ? anim('quadras', quadras(dm.quadras, P), 'surge') : lazerReservado(dm.quadras, P);
-  svg += marcos.has('pista') ? anim('pista', pistaOlimpica(dm.pista, P), 'surge') : marcos.has('trilha') ? anim('trilha', trilhaCorrida(dm.pista, P), 'surge') : dm.pista.y1 - dm.pista.y0 > 2.5 ? lazerReservado(dm.pista, P) : '';
-  svg += marcos.has('piscina') ? anim('piscina', piscina(dm.piscina, P), 'surge') : lazerReservado(dm.piscina, P);
-  svg += marcos.has('campo') ? anim('campo', arquibancadaEBosque(dm, P, 'frente'), 'brota') : anim('terra', [0, 1, 2].map(i => arvore(dm.x1 - .3, dm.y0 + 1.4 + i * 2.2, P, .65)).join(''), 'brota');
+  if (marcos.has('campo')) svg += est('campo', anim('campo', arquibancadaEBosque(dm, P, 'fundo'), 'brota') + anim('campo', campoFutebol(dm.campo, P), 'surge'));
+  else svg += est('terra', anim('terra', campoTerra(dm.campo, P), 'surge'));
+  svg += marcos.has('quadras') ? est('quadras', anim('quadras', quadras(dm.quadras, P), 'surge')) : lazerReservado(dm.quadras, P);
+  svg += marcos.has('pista') ? est('pista', anim('pista', pistaOlimpica(dm.pista, P), 'surge')) : marcos.has('trilha') ? est('trilha', anim('trilha', trilhaCorrida(dm.pista, P), 'surge')) : dm.pista.y1 - dm.pista.y0 > 2.5 ? lazerReservado(dm.pista, P) : '';
+  svg += marcos.has('piscina') ? est('piscina', anim('piscina', piscina(dm.piscina, P), 'surge')) : lazerReservado(dm.piscina, P);
+  svg += marcos.has('campo') ? est('campo', anim('campo', arquibancadaEBosque(dm, P, 'frente'), 'brota')) : anim('terra', [0, 1, 2].map(i => arvore(dm.x1 - .3, dm.y0 + 1.4 + i * 2.2, P, .65)).join(''), 'brota');
   if (loteNovo) svg = `<g class="cv-peca cv-nova cv-nova-lote" style="animation-delay:${atraso}ms">${svg}</g>`;
   return { svg, x0: xCampus, x1: dm.x1, y0: y0 - .4, y1: y1 + .4 };
 }
@@ -448,11 +452,11 @@ const LARG_HOSP = 6.5;
 export interface Hospital { svg: string; x0: number; }
 
 export function desenharHospital(xCampus: number, y0: number, y1: number, P: Paleta, novo = false, atraso = 0, odonto = false, odontoNovo = false, atrasoOdonto = 0, posto = false, evoluiu = false): Hospital {
-  const xh1 = xCampus - RIO, xh0 = xh1 - LARG_HOSP;
+  const xh1 = xCampus - RIO_HOSP, xh0 = xh1 - LARG_HOSP;
   const agua = topo(xh1 + .1, y0 - .4, xCampus - .1, y1 + .4, -.25, P.agua) +
     [0, 1, 2, 3].map(i => topo(xh1 + .3 + (i % 2) * .4, y0 + .4 + i * ((y1 - y0) / 4), xh1 + .5 + (i % 2) * .4, y0 + 1.6 + i * ((y1 - y0) / 4), -.24, P.aguaLuz, ' class="cv-agua"')).join('');
   const yb = (y0 + y1) / 2;
-  const ponte = P.decorado ? ponteDePedra(xh1 - .15, xCampus + .15, yb, .72, 'x', P) : box(xh1 - .1, yb - .3, 0, RIO + .2, .6, .1, P.madeira) +
+  const ponte = P.decorado ? ponteDePedra(xh1 - .15, xCampus + .15, yb, .72, 'x', P) : box(xh1 - .1, yb - .3, 0, RIO_HOSP + .2, .6, .1, P.madeira) +
     linha3([[xh1 - .1, yb - .28, .45], [xCampus + .1, yb - .28, .45]], shade(P.madeira, .7), 1.6) + linha3([[xh1 - .1, yb + .28, .45], [xCampus + .1, yb + .28, .45]], shade(P.madeira, .7), 1.6);
   const terreno = box(xh0, y0, -.9, LARG_HOSP, y1 - y0, .9, P.grama, { l: P.placaL, r: P.placaR });
   let corpo = posto ? postoDeSaude(xh0, xh1, y0, y1, yb, P) : complexoHospital(xh0, xh1, y0, y1, yb, P, odonto, odontoNovo && !novo, atrasoOdonto);

@@ -202,6 +202,27 @@ public class GrupoService {
                 , g.isHumanas(), g.isLinguagens(), g.isExatas())).toList();
         return gruposReponse;
     }
+    /** O mínimo para montar a prévia do link de convite (WhatsApp e afins), sem as estatísticas dos membros. */
+    public record ConviteGrupo(String nome, String img, int membros, String convidadoPor, List<String> areas) {}
+
+    /** de: @ de quem convidou; só aparece na prévia se for membro do grupo. */
+    public Optional<ConviteGrupo> dadosConvite(UUID id, String de) {
+        return grupoRepository.findById(id).map(g -> {
+            List<GrupoUsuario> membros = grupoUsuarioRepository.findAllByGrupo(g);
+            String alvo = de == null ? "" : de.trim().replaceFirst("^@", "");
+            String convidadoPor = alvo.isEmpty() ? null : membros.stream().map(GrupoUsuario::getUsuario)
+                    .filter(u -> alvo.equalsIgnoreCase(u.getUsuario()))
+                    .map(u -> u.getNome() != null && !u.getNome().isBlank() ? u.getNome().trim().split("\\s+")[0] : "@" + u.getUsuario())
+                    .findFirst().orElse(null);
+            List<String> areas = new java.util.ArrayList<>();
+            if (g.isLinguagens()) areas.add("Linguagens");
+            if (g.isHumanas()) areas.add("Humanas");
+            if (g.isNaturezas()) areas.add("Natureza");
+            if (g.isExatas()) areas.add("Matemática");
+            return new ConviteGrupo(g.getNome(), g.getImg(), membros.size(), convidadoPor, areas);
+        });
+    }
+
     public GrupoResponseDTO getGrupo(UUID id){
         Grupo grupo = grupoRepository.findById(id)  .orElseThrow(() -> new RuntimeException("grupo não encontrado"));
         List<GrupoUsuario> usuariosGrupo = grupoUsuarioRepository.findAllByGrupo(grupo);

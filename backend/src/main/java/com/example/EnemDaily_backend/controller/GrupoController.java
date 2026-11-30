@@ -61,6 +61,12 @@ public class GrupoController {
     }
 
     /** Destaque do grupo no dia anterior; 204 quando ninguém pontuou ontem. */
+    /** Prévia do link de convite. Público: quem recebe o link ainda não está logado. */
+    @GetMapping("/{id}/convite")
+    public ResponseEntity<?> getConvite(@PathVariable("id") UUID id, @RequestParam(value = "de", required = false) String de){
+        return grupoService.dadosConvite(id, de).<ResponseEntity<?>>map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
     @GetMapping("/{id}/destaque-ontem")
     public ResponseEntity<?> getDestaqueOntem(@PathVariable("id") UUID id){
         try{

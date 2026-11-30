@@ -2,6 +2,7 @@
   "buildCommand": "npm run build:vercel",
   "outputDirectory": "dist/enem-daily/browser",
   "rewrites": [
+    { "source": "/convite/:id", "destination": "/api/convite?id=:id" },
     { "source": "/((?!.*\\.).*)", "destination": "/index.html" }
   ],
   "headers": [

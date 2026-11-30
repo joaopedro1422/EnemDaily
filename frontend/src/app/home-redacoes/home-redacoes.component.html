@@ -218,11 +218,7 @@
         </span>
       </div>
 
-      <div class="dt-blocos">
-        <div class="dt-bloco"><span class="dt-ico"><ed-icone nome="target" [tamanho]="16" /></span><div><b>O que é avaliado</b><p>{{ d.info.avaliado }}</p></div></div>
-        <div class="dt-bloco"><span class="dt-ico ok"><ed-icone nome="book-open" [tamanho]="16" /></span><div><b>O que estudar</b><p>{{ d.info.estudar }}</p></div></div>
-        <div class="dt-bloco"><span class="dt-ico mal"><ed-icone nome="circle-x" [tamanho]="16" /></span><div><b>Onde se perde ponto</b><p>{{ d.info.perde }}</p></div></div>
-      </div>
+      <ed-guia-competencia [info]="d.info" [media]="d.media" [qtd]="d.qtd" />
     </section>
   </div>
 }

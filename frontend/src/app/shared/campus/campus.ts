@@ -1,7 +1,8 @@
-import { ChaveMarco, ExtrasCampus, MARCOS, desenharHospital, desenharDistrito, desenhoComMarcos, marcoDaPeca, marcosAtingidos } from './especiais';
+import { ChaveMarco, ExtrasCampus, MARCOS, ROTULO_METRICA, desenharHospital, desenharDistrito, desenhoComMarcos, marcoDaPeca, marcosAtingidos, valorMetrica } from './especiais';
+import { DefEstrutura, ESPECIAIS, ESTRUTURAS, TEXTO_LOJAS, estruturaDaPeca } from './estruturas';
 import { TRILHAS, Peca, Trilha, BASE_GERAL, portaoSimples } from './pecas';
 import { NIVEIS_ACABAMENTO, pecasDeAcabamento } from './acabamentos';
-import { NEGOCIOS, desenharPraca, negociosAbertos } from './alimentacao';
+import { ACERTOS_ABRE_PRACA, ACERTOS_POR_NEGOCIO, NEGOCIOS, desenharPraca, negociosAbertos } from './alimentacao';
 import { desenharMetro } from './metro';
 import { desenharOnibus, FUNDO_PONTO } from './onibus';
 import { Paleta, DIA, NOITE, box, grama, iso, f1, U, shade, topo, linha3, caminho, floresDosCaminhos } from './motor';
@@ -119,7 +120,14 @@ export function caixaEm(x: number, y: number, larguraMundo = 9, proporcao = .78)
 }
 
 export interface Destaque { rotulo: string; nome: string; cor: string; x: number; y: number; terreno: boolean; atraso: number; }
-export interface Cena { svg: string; caixa: Caixa; ceu: boolean; novas: Peca[]; terreno: Caixa; destaques: Destaque[]; }
+/** O que o cartão mostra ao tocar numa estrutura do campus. */
+export interface FichaEstrutura {
+  id: string; nome: string; area: string; cor: string; texto: string;
+  conquistas: string[];
+  proxima: { titulo: string; quando: string } | null;
+  etapas: [number, number] | null;
+}
+export interface Cena { svg: string; caixa: Caixa; ceu: boolean; novas: Peca[]; terreno: Caixa; destaques: Destaque[]; fichas: Record<string, FichaEstrutura>; }
 export interface OpcoesCena { acesas?: Partial<Record<Trilha, boolean>> | null; novasDesde?: Progresso | null; atrasoInicial?: number; intervalo?: number; camera?: Caixa; extras?: ExtrasCampus | null; extrasAntes?: ExtrasCampus | null; }
 
 const BASE_PORTAL: Record<string, number> = { 'Portal de tijolos': 16, 'Portal de concreto': 26, 'Portal com arco': 26 };
@@ -226,7 +234,8 @@ export function renderizarCampus(prog: Progresso, P: Paleta, o: OpcoesCena = {})
     const dy = desloc(p), base0 = iso(0, 0, 0), base1 = iso(0, dy, 0);
     const apagada = P.noite && !!o.acesas && p.trilha !== 'geral' && o.acesas[p.trilha] === false;
     const arte0 = (variante ?? p.desenho)(Pc), arte = apagada ? apagarLuzes(arte0) : arte0;
-    const desenho = dy ? `<g transform="translate(${f1(base1[0] - base0[0])} ${f1(base1[1] - base0[1])})">${arte}</g>` : arte;
+    const desenho0 = dy ? `<g transform="translate(${f1(base1[0] - base0[0])} ${f1(base1[1] - base0[1])})">${arte}</g>` : arte;
+    const est = estruturaDaPeca(p.trilha, p.nome), desenho = est ? `<g data-est="${est.id}">${desenho0}</g>` : desenho0;
     corpo += upgrade
       ? `<g class="cv-peca cv-nova cv-nova-surge" style="animation-delay:${atrasoMarcos}ms">${desenho}</g>`
       : `<g class="cv-peca${nova ? ' cv-nova cv-nova-' + p.anim : ''}"${nova ? ` style="animation-delay:${d}ms"` : ''}>${desenho}</g>`;
@@ -260,7 +269,8 @@ export function renderizarCampus(prog: Progresso, P: Paleta, o: OpcoesCena = {})
   const aOdonto = novosMarcos.has('odonto') && !novosMarcos.has('hospital') ? turno(2200) : aHospital + 900;
   const temHospital = marcos.has('posto') || marcos.has('hospital'), terrenoNovo = novosMarcos.has('posto') || (novosMarcos.has('hospital') && !marcos.has('posto'));
   const hospital = temHospital ? desenharHospital(x0, y0, y1, P, terrenoNovo, aHospital, marcos.has('hospital') && marcos.has('odonto'), novosMarcos.has('odonto'), aOdonto, !marcos.has('hospital'), novosMarcos.has('hospital') && !terrenoNovo) : null;
-  const praca = desenharPraca(x0, x1, y0, o.extras?.acertos ?? 0, P, o.extrasAntes ? o.extrasAntes.acertos ?? 0 : null, aPraca);
+  // a praça cobre o fundo inteiro (do hospital ao lazer), assim os rios laterais desembocam no rio dela sem degrau
+  const praca = desenharPraca(hospital ? hospital.x0 : x0, distrito ? distrito.x1 : x1, y0, o.extras?.acertos ?? 0, P, o.extrasAntes ? o.extrasAntes.acertos ?? 0 : null, aPraca);
   const ligaPraca = praca && y0 < 6.3 ? caminho(12.5, y0, 13.5, 6.3, Pc) : '';
   const xIni = Math.min(hospital ? hospital.x0 : x0, praca?.x0 ?? x0);
   const xFim = Math.max(distrito ? distrito.x1 : x1, praca?.x1 ?? x1);
@@ -269,13 +279,15 @@ export function renderizarCampus(prog: Progresso, P: Paleta, o: OpcoesCena = {})
   const onibus = marcos.has('van') || marcos.has('onibus')
     ? desenharOnibus(xIni, xFim, y1 + 1.15, P, !temTrilho, marcos.has('onibus') ? 'onibus' : 'van', novosMarcos.has('van') || novosMarcos.has('onibus'), novosMarcos.has('van') || novosMarcos.has('onibus'), aOnibus)
     : null;
+  const idPonto = marcos.has('onibus') ? 'onibus' : 'van', idEstacao = marcos.has('metro') ? 'metro' : 'trem';
+  if (onibus) { onibus.ponto = `<g data-est="${idPonto}">${onibus.ponto}</g>`; onibus.onibus = `<g data-est="${idPonto}">${onibus.onibus}</g>`; }
   const metro = marcos.has('trem') || marcos.has('metro') ? desenharMetro(xIni, xFim, y1 + 1.15, P, novosMarcos.has('trem') || (novosMarcos.has('metro') && !marcos.has('trem')), aMetro, !marcos.has('metro'), novosMarcos.has('metro') && !novosMarcos.has('trem'), onibus?.ponto ?? '') : null;
   const caixaTerreno = caixaDoTerreno(xIni, praca ? praca.y0 : distrito || hospital ? y0 - .4 : y0, xFim, y1 + 1.15 + (metro ? metro.fundo : onibus ? FUNDO_PONTO : 0));
   const caixa = o.camera ?? caixaTerreno;
   if (!floresPostas) corpo += '%%FLORES%%';
   const flores = Pc.registro ? floresDosCaminhos(Pc.registro, Pc, [[10.4, 10.4, 15.6, 15.6]]) : '';
   corpo = corpo.replace('%%FLORES%%', flores && novosMarcos.has('decoracao') ? `<g class="cv-peca cv-nova cv-nova-surge" style="animation-delay:${atrasoMarcos}ms">${flores}</g>` : flores);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${caixa.map(f1).join(' ')}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Campus com ${totalDePecas(prog)} peças construídas">${praca?.svg ?? ''}${hospital?.svg ?? ''}<g class="cv-terreno">${terreno}${acesso}${ligaLazer}${ligaPraca}</g>${corpo}${distrito?.svg ?? ''}<g class="cv-estrada">${rua}</g>${onibus?.onibus ?? ''}${metro?.svg ?? ''}${!metro ? onibus?.ponto ?? '' : ''}<g>${marcas}</g></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${caixa.map(f1).join(' ')}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Campus com ${totalDePecas(prog)} peças construídas">${praca?.svg ?? ''}${hospital?.svg ?? ''}<g class="cv-terreno">${terreno}${acesso}${ligaLazer}${ligaPraca}</g>${corpo}${distrito?.svg ?? ''}<g class="cv-estrada">${rua}</g>${onibus?.onibus ?? ''}${metro ? `<g data-est="${idEstacao}">${metro.svg}</g>` : ''}${!metro ? onibus?.ponto ?? '' : ''}<g>${marcas}</g></svg>`;
   const destaques: Destaque[] = [];
   const meioY = (y0 + y1) / 2;
   upgradesCentro.forEach(m => {
@@ -301,7 +313,26 @@ export function renderizarCampus(prog: Progresso, P: Paleta, o: OpcoesCena = {})
       ? { rotulo: 'Novo terreno liberado', nome: 'Praça de alimentação · ' + NEGOCIOS[0].nome, cor: '#E5484D', x: 13, y: yPraca, terreno: true, atraso: aPraca }
       : { rotulo: 'Novo na praça de alimentação', nome: NEGOCIOS[negAgora - 1].nome, cor: NEGOCIOS[negAgora - 1].cor, x: 13, y: yPraca, terreno: false, atraso: aPraca });
   }
-  return { svg, caixa, ceu: visiveis.some(p => p.ceu), novas, terreno: caixaTerreno, destaques };
+  // fichas do que dá para tocar
+  const fichas: Record<string, FichaEstrutura> = {};
+  for (const def of ESTRUTURAS) { const f = fichaDaTrilha(def, prog, marcos, o.extras ?? null); if (f) fichas[def.id] = f; }
+  const especiais: string[] = [];
+  if (hospital) especiais.push(marcos.has('hospital') ? 'hospital' : 'posto');
+  if (hospital && marcos.has('hospital') && marcos.has('odonto')) especiais.push('odonto');
+  if (distrito) {
+    especiais.push(marcos.has('campo') ? 'campo' : 'terra');
+    if (marcos.has('quadras')) especiais.push('quadras');
+    if (marcos.has('piscina')) especiais.push('piscina');
+    if (marcos.has('pista')) especiais.push('pista'); else if (marcos.has('trilha')) especiais.push('trilha');
+  }
+  if (metro) especiais.push(idEstacao);
+  if (onibus) especiais.push(idPonto);
+  for (const k of especiais) fichas[k] = fichaEspecial(k, marcos, o.extras ?? null);
+  if (praca) {
+    for (let i = 0; i < negAgora; i++) fichas['loja-' + i] = fichaLoja(i);
+    if (negAgora >= 4) fichas['palco'] = fichaPalco(negAgora, o.extras?.acertos ?? 0);
+  }
+  return { svg, caixa, ceu: visiveis.some(p => p.ceu), novas, terreno: caixaTerreno, destaques, fichas };
 }
 
 export function caixaDaRegiao(t: Trilha, prog: Progresso): Caixa | null {
@@ -320,3 +351,74 @@ const LUZ_APAGADA: Record<string, string> = {
   '#f0b259': '#38344f', '#fff6c8': '#363f6a', '#ffb84d': '#38344f', '#ffd27a33': '#2e366033'
 };
 export const apagarLuzes = (svg: string) => svg.replace(/#(?:ffd66b|f2c55a|ffe3a0|ffd27a|ffe9a8|fff3c8|ffe1a0|ffc566|ffe27a|fff1b8|e9a94e|ffe2a0|f0b259|fff6c8|ffb84d)/gi, c => LUZ_APAGADA[c.toLowerCase()] ?? c);
+
+// ───────────── fichas das estruturas (cartão ao tocar) ─────────────
+
+const AREA_NOME: Record<Trilha, string> = { geral: 'Universidade', linguagens: 'Linguagens', humanas: 'Humanas', naturezas: 'Natureza', exatas: 'Matemática' };
+const fmt = (n: number) => n.toLocaleString('pt-BR');
+const pl = (n: number, um: string, varios: string) => `${fmt(n)} ${n === 1 ? um : varios}`;
+/** Com quantos acertos na área a peça aparece. */
+const acertoDaPeca = (t: Trilha, ordem: number) => { let n = 0; while (pecasDaEtapa(t, n) <= ordem && n < 2000) n++; return n; };
+const acertosAtuais = (t: Trilha, prog: Progresso) => { let n = 0; while (pecasDaEtapa(t, n) < prog[t] && n < 2000) n++; return n; };
+const nomeDaEtapa = (nome: string) => { const e = nome.includes(' · ') ? nome.split(' · ').slice(1).join(' · ') : nome; return e.charAt(0).toUpperCase() + e.slice(1); };
+
+function quandoMarco(chave: string, extras: ExtrasCampus | null): string {
+  const m = MARCOS.find(x => x.chave === chave);
+  if (!m) return '';
+  const falta = extras ? Math.max(0, m.meta - valorMetrica(extras, m.metrica)) : null;
+  return `Com ${fmt(m.meta)} ${ROTULO_METRICA[m.metrica]}${falta ? ` · faltam ${fmt(falta)}` : ''}`;
+}
+
+function fichaDaTrilha(def: DefEstrutura, prog: Progresso, marcos: Set<ChaveMarco>, extras: ExtrasCampus | null): FichaEstrutura | null {
+  const t = def.trilha as Trilha;
+  const pecas = TRILHAS[t].filter(p => def.re.test(p.nome)).sort((a, b) => a.ordem - b.ordem);
+  const vis = pecas.filter(p => p.ordem < prog[t]);
+  if (!vis.length) return null;
+  const r = regiao(t), conquistas: string[] = [];
+  const prox = pecas.find(p => p.ordem >= prog[t]);
+  let proxima: FichaEstrutura['proxima'] = null;
+  if (t === 'geral') {
+    const dia = Math.max(0, vis[0].ordem - BASE_GERAL + 1), hoje = Math.max(0, prog.geral - BASE_GERAL);
+    conquistas.push(dia <= 1 ? 'Está no campus desde o primeiro dia ativo' : `Chegou no ${dia}º dia ativo`);
+    if (prox) proxima = { titulo: nomeDaEtapa(prox.nome), quando: `Com mais ${pl(Math.max(1, prox.ordem - BASE_GERAL + 1 - hoje), 'dia ativo', 'dias ativos')}` };
+  } else {
+    conquistas.push(`Começou com o ${acertoDaPeca(t, vis[0].ordem)}º acerto em ${AREA_NOME[t]}`);
+    if (prox) proxima = { titulo: nomeDaEtapa(prox.nome), quando: `Com mais ${pl(Math.max(1, acertoDaPeca(t, prox.ordem) - acertosAtuais(t, prog)), 'acerto', 'acertos')} em ${AREA_NOME[t]}` };
+  }
+  const m = def.marco ? MARCOS.find(x => x.chave === def.marco) : null;
+  if (m && marcos.has(m.chave)) conquistas.push(`Virou ${m.nome} com ${fmt(m.meta)} ${ROTULO_METRICA[m.metrica]}`);
+  else if (m && !proxima) proxima = { titulo: m.nome, quando: quandoMarco(m.chave, extras) };
+  return { id: def.id, nome: def.nome, area: AREA_NOME[t], cor: r.cor, texto: def.texto, conquistas, proxima, etapas: pecas.length > 1 ? [vis.length, pecas.length] : null };
+}
+
+function fichaEspecial(chave: string, marcos: Set<ChaveMarco>, extras: ExtrasCampus | null): FichaEstrutura {
+  const d = ESPECIAIS[chave], m = MARCOS.find(x => x.chave === d.marco)!;
+  const anterior = Object.values(ESPECIAIS).find(e => e.proximo === chave);
+  const conquistas: string[] = [];
+  if (anterior) {
+    const ma = MARCOS.find(x => x.chave === anterior.marco)!;
+    conquistas.push(`Começou como ${anterior.nome.toLowerCase()} com ${fmt(ma.meta)} ${ROTULO_METRICA[ma.metrica]}`);
+    conquistas.push(`Virou ${d.nome} com ${fmt(m.meta)} ${ROTULO_METRICA[m.metrica]}`);
+  } else conquistas.push(`Liberado com ${fmt(m.meta)} ${ROTULO_METRICA[m.metrica]}`);
+  const proxima = d.proximo && !marcos.has(d.proximo as ChaveMarco) ? { titulo: ESPECIAIS[d.proximo].nome, quando: quandoMarco(ESPECIAIS[d.proximo].marco, extras) } : null;
+  return { id: chave, nome: d.nome, area: d.area, cor: d.cor, texto: d.texto, conquistas, proxima, etapas: null };
+}
+
+function fichaLoja(i: number): FichaEstrutura {
+  const n = NEGOCIOS[i];
+  return { id: 'loja-' + i, nome: n.nome, area: 'Praça de alimentação', cor: n.cor, texto: TEXTO_LOJAS[i] ?? '', conquistas: [`${i + 1}ª loja da praça · abriu com ${fmt(ACERTOS_ABRE_PRACA + i * ACERTOS_POR_NEGOCIO)} acertos`], proxima: null, etapas: null };
+}
+
+function fichaPalco(lojas: number, acertos: number): FichaEstrutura {
+  const meta = (k: number) => ACERTOS_ABRE_PRACA + (k - 1) * ACERTOS_POR_NEGOCIO;
+  const fase = lojas >= 10 ? 3 : lojas >= 6 ? 2 : 1;
+  const conquistas = [`Chegou com a 4ª loja da praça (${fmt(meta(4))} acertos)`];
+  if (fase >= 2) conquistas.push(`Ganhou a tenda com a 6ª loja (${fmt(meta(6))} acertos)`);
+  if (fase >= 3) conquistas.push(`Virou concha acústica com a 10ª loja (${fmt(meta(10))} acertos)`);
+  const alvo = fase === 1 ? 6 : 10, falta = Math.max(0, meta(alvo) - acertos);
+  return {
+    id: 'palco', nome: fase === 3 ? 'Concha acústica' : fase === 2 ? 'Palco coberto' : 'Palco do sarau', area: 'Praça de alimentação', cor: '#8C7BFF',
+    texto: 'O palco da praça: sarau toda sexta, shows à noite e a mensagem da época no telão.',
+    conquistas, proxima: fase < 3 ? { titulo: fase === 1 ? 'Palco coberto' : 'Concha acústica', quando: `Com ${fmt(meta(alvo))} acertos${falta ? ` · faltam ${fmt(falta)}` : ''}` } : null, etapas: [fase, 3]
+  };
+}

@@ -72,3 +72,8 @@
 @media (min-width: 640px) { .cp-premium { padding: 0 24px; } }
 
 .premium-cena.bloq ::ng-deep svg { filter: saturate(.35) brightness(.95); opacity: .75; }
+
+/* com o cartão de uma estrutura aberto, os controles por cima do campus saem da frente */
+.cp-sobre, .cp-descer { transition: opacity 200ms ease; }
+.cp-palco.com-ficha .cp-sobre, .cp-palco.com-ficha .cp-descer { opacity: 0; pointer-events: none; }
+.cp-palco.com-ficha .cp-sobre * { pointer-events: none; }

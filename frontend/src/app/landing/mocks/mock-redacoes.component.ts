@@ -2,13 +2,14 @@ import { AfterViewInit, Component, ElementRef, Input, OnDestroy, ViewChild } fro
 import { Chart } from 'chart.js';
 import { IconeComponent } from '../../shared/icone/icone.component';
 import { COMPETENCIAS } from '../../home-redacoes/competencias';
+import { GuiaCompetenciaComponent } from '../../home-redacoes/guia-competencia.component';
 import { RED } from './dados';
 import { graficoDeLinhas } from './grafico-mock';
 
 @Component({
   selector: 'ld-mock-redacoes',
   standalone: true,
-  imports: [IconeComponent],
+  imports: [IconeComponent, GuiaCompetenciaComponent],
   templateUrl: './mock-redacoes.component.html',
   styleUrls: ['./mock-redacoes.css']
 })

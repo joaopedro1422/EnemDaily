@@ -8,6 +8,7 @@ export const routes: Routes = [
   { path: 'desafioHome', redirectTo: 'Home' },
   { path: 'desafio/:area', loadComponent: () => import('./desafio/desafio.component').then(m => m.DesafioComponent) },
   { path: 'homeGrupos', loadComponent: () => import('./home-grupos/home-grupos.component').then(m => m.HomeGruposComponent) },
+  { path: 'convite/:id', redirectTo: ({ params }) => `/grupo/${params['id']}?convite` },
   { path: 'grupo/:id', loadComponent: () => import('./grupo/grupo.component').then(m => m.GrupoComponent) },
   { path: 'progresso', loadComponent: () => import('./university/university.component').then(m => m.UniversityComponent) },
   { path: 'estatisticas', loadComponent: () => import('./estatisticas-page/estatisticas-page.component').then(m => m.EstatisticasPageComponent) },

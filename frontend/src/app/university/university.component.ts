@@ -55,6 +55,7 @@ export class UniversityComponent implements OnInit, OnDestroy {
   modo: 'dia' | 'noite' = (new Date().getHours() >= 18 || new Date().getHours() < 6) ? 'noite' : 'dia';
   private sub?: Subscription;
   extras: ExtrasCampus | null = null;
+  fichaAberta = false;
   upgrades: CartaoPremium[] = [];
   distrito: CartaoPremium[] = [];
   acesas: Partial<Record<Trilha, boolean>> | null = null;

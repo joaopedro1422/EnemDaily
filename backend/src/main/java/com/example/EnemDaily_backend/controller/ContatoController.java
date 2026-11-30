@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -21,7 +22,9 @@ public class ContatoController {
     }
 
     @PostMapping
-    public ResponseEntity<?> enviar(@RequestBody ContatoService.Mensagem m, HttpServletRequest req, Authentication auth) {
+    public ResponseEntity<?> enviar(@RequestBody ContatoService.Mensagem m, HttpServletRequest req) {
+        // sem parâmetro Authentication: o ExigeLoginInterceptor barraria quem não está logado
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String usuario = auth != null && auth.getPrincipal() instanceof Usuario u ? u.getUsuario() : null;
         try {
             contato.enviar(m, ip(req), usuario);

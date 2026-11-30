@@ -42,6 +42,10 @@
 .cv-gota { animation: cv-gotejar .9s linear infinite; }
 @keyframes cv-gotejar { from { transform: translate(0, 0); opacity: 1; } to { transform: translate(-2px, 9px); opacity: 0; } }
 .cv-pisca { animation: cv-piscar 2.4s ease-in-out infinite; }
+.cv-eq { transform-box: fill-box; transform-origin: bottom; animation: cv-eq .9s ease-in-out infinite alternate; }
+@keyframes cv-eq { from { transform: scaleY(.3); } to { transform: scaleY(1); } }
+.cv-facho { animation: cv-facho 3.2s ease-in-out infinite; }
+@keyframes cv-facho { 50% { opacity: .35; } }
 @keyframes cv-piscar { 50% { opacity: .45; } }
 .cv-gira { animation: cv-girar 6s linear infinite; }
 @keyframes cv-girar { to { transform: rotate(360deg); } }
@@ -61,17 +65,18 @@
 .cv-modal-chip i { width: 9px; height: 9px; border-radius: 50%; }
 .cv-modal-botao { background: var(--ed-caneta) !important; color: var(--ed-sobre-caneta) !important; border-radius: 12px !important; font: 700 15px var(--ed-fonte) !important; padding: 12px 22px !important; margin: 4px 0 18px !important; }
 
-.cv-metro { animation: cv-metro 22s linear infinite; }
+/* Trem/metrô: a viagem (entra, para na estação e segue) dura uns 17 s e ele volta a cada 40 s; a primeira passagem espera 6 s. */
+.cv-metro { opacity: 0; animation: cv-metro 40s linear infinite; animation-delay: 6s; }
 @keyframes cv-metro {
   0% { transform: translate(0, 0); opacity: 0; animation-timing-function: linear; }
-  2.5% { transform: translate(0, 0); opacity: 1; animation-timing-function: cubic-bezier(.25, .6, .35, 1); }
-  31% { transform: translate(var(--ex), var(--ey)); opacity: 1; animation-timing-function: linear; }
-  49% { transform: translate(var(--ex), var(--ey)); opacity: 1; animation-timing-function: cubic-bezier(.6, 0, .75, .4); }
-  77% { transform: translate(var(--fx), var(--fy)); opacity: 1; }
-  79.5%, 100% { transform: translate(var(--fx), var(--fy)); opacity: 0; }
+  1.4% { transform: translate(0, 0); opacity: 1; animation-timing-function: cubic-bezier(.25, .6, .35, 1); }
+  17% { transform: translate(var(--ex), var(--ey)); opacity: 1; animation-timing-function: linear; }
+  27% { transform: translate(var(--ex), var(--ey)); opacity: 1; animation-timing-function: cubic-bezier(.6, 0, .75, .4); }
+  42.4% { transform: translate(var(--fx), var(--fy)); opacity: 1; }
+  43.8%, 100% { transform: translate(var(--fx), var(--fy)); opacity: 0; }
 }
 
-/* Ônibus: passa a cada 60 s (o trem passa a cada 22 s), para no ponto por uns 5 s e segue. */
+/* Ônibus: passa a cada 60 s (o trem passa a cada 40 s), para no ponto por uns 5 s e segue. */
 .cv-onibus { opacity: 0; animation: cv-onibus 60s linear infinite; animation-delay: 4s; }
 @keyframes cv-onibus {
   0% { transform: translate(0, 0); opacity: 0; animation-timing-function: linear; }
@@ -84,6 +89,17 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cv-onibus { animation: none !important; opacity: 1; transform: translate(var(--ex), var(--ey)); }
-  .cv-metro { animation: none !important; transform: translate(var(--ex), var(--ey)); }
-  .cv-nova, .cv-sai, .cv-marca, .cv-anda, .cv-passo, .cv-gota, .cv-jato, .cv-bandeira, .cv-pisca, .cv-gira, .cv-fumaca, .cv-agua, .cv-nuvem, .cv-passaros { animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
+  .cv-metro { animation: none !important; opacity: 1; transform: translate(var(--ex), var(--ey)); }
+  .cv-nova, .cv-sai, .cv-marca, .cv-anda, .cv-passo, .cv-gota, .cv-jato, .cv-bandeira, .cv-pisca, .cv-eq, .cv-facho, .cv-gira, .cv-fumaca, .cv-agua, .cv-nuvem, .cv-passaros { animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* Toque numa estrutura: véu escuro, a estrutura em destaque com contorno e um anel pulsando no chão. */
+.cv-foco { pointer-events: none; transition: opacity 220ms ease; }
+.cv-foco.sai { opacity: 0; }
+.cv-foco-veu { fill: rgba(9, 13, 34, .5); animation: cv-foco-entra 320ms ease both; }
+.cv-noite .cv-foco-veu { fill: rgba(2, 4, 14, .58); }
+.cv-foco-alvo { animation: cv-foco-entra 320ms ease both; }
+.cv-foco-anel { fill: none; stroke: #FFFFFF; stroke-width: 2.2; transform-box: fill-box; transform-origin: center; animation: cv-foco-anel 1.9s ease-out infinite; }
+@keyframes cv-foco-entra { from { opacity: 0; } }
+@keyframes cv-foco-anel { from { transform: scale(.72); opacity: .95; } to { transform: scale(1.3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cv-foco-anel { animation: none; opacity: .8; } }
