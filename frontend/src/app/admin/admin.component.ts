@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Subject, Subscription, debounceTime, distinctUntilChanged, switchMap } from 'rxjs';
-import { AdminService, AssuntoAdmin, DetalheDia, DiaAtividade, EstadoGeracao, ResumoAdmin, UsuarioAdmin } from '../services/admin.service';
+import { AdminService, AssuntoAdmin, ControleRedacao, DetalheDia, DiaAtividade, EstadoGeracao, ResumoAdmin, UsuarioAdmin } from '../services/admin.service';
 import { AREAS, InfoArea } from '../shared/dia';
 import { FirebaseServiceService } from '../services/firebase-service.service';
 import { lerAvatar } from '../shared/avatar/avatar';
@@ -13,6 +13,7 @@ import { CarregandoComponent } from '../shared/carregando/carregando.component';
 
 const ENUM_PARA_CHAVE: Record<string, string> = { NATUREZAS: 'naturezas', HUMANAS: 'humanas', EXATAS: 'exatas', LINGUAGENS: 'linguagens' };
 const ORDINAL_PARA_ENUM = ['NATUREZAS', 'HUMANAS', 'EXATAS', 'LINGUAGENS'];
+const INFO_REDACAO: InfoArea = { chave: 'linguagens', sigla: 'RD', nome: 'Redação', icone: 'pen-line', cor: '#E0457B', corTexto: '#B4235A' };
 
 interface CelulaDia { data: string; numero: number; doMes: boolean; hoje: boolean; futuro: boolean; respostas: number; ativos: number; nivel: number; }
 
@@ -100,6 +101,47 @@ export class AdminComponent implements OnInit, OnDestroy {
     this.selecionarDia(this.diaSelecionado);
     this.atualizarGeracao();
     this.carregarAssuntos();
+    this.carregarRedacao();
+  }
+
+  // ───────── Redação de hoje ─────────
+  redacao: ControleRedacao | null = null;
+  salvandoRedacao = false;
+
+  carregarRedacao() {
+    this.api.controleRedacao().subscribe({ next: c => (this.redacao = c), error: () => (this.redacao = null) });
+  }
+
+  /** Liga ou desliga o desafio de redação hoje; ao ligar sem dinâmica escolhida, usa a primeira do banco. */
+  ativarRedacao(ativo: boolean) {
+    if (!this.redacao) return;
+    const dinamica = this.redacao.dinamica ?? this.redacao.dinamicaHoje ?? this.redacao.opcoes[0]?.id ?? null;
+    this.salvarRedacao(ativo, dinamica);
+  }
+
+  escolherDinamica(id: string) {
+    if (!this.redacao) return;
+    this.salvarRedacao(true, id);
+  }
+
+  voltarRegraDaSexta() {
+    this.salvandoRedacao = true;
+    this.api.limparControleRedacao().subscribe({
+      next: c => { this.redacao = c; this.salvandoRedacao = false; },
+      error: e => { this.salvandoRedacao = false; this.falha(e); }
+    });
+  }
+
+  get dinamicaMarcada(): string | null {
+    return this.redacao?.visivelHoje ? this.redacao.dinamicaHoje : null;
+  }
+
+  private salvarRedacao(ativo: boolean, dinamica: string | null) {
+    this.salvandoRedacao = true;
+    this.api.definirControleRedacao(ativo, dinamica).subscribe({
+      next: c => { this.redacao = c; this.salvandoRedacao = false; },
+      error: e => { this.salvandoRedacao = false; this.falha(e); }
+    });
   }
 
   salvarChave() {
@@ -288,10 +330,18 @@ export class AdminComponent implements OnInit, OnDestroy {
       const st = this.status[nome];
       const doDia = st && st.dia === this.dataGeracao ? st : null;
       return { nome, info, questao, status: doDia };
-    });
+    }).concat(this.linhaRedacao());
   }
 
-  get faltando(): number { return this.linhasGeracao.filter(l => !l.questao).length; }
+  /** Sexta da redação: a questão extra aparece na lista quando o dia escolhido é uma sexta. */
+  private linhaRedacao() {
+    if (new Date(this.dataGeracao + 'T12:00:00').getDay() !== 5) return [];
+    const questao = this.questoesDoDiaGeracao.find(q => q.area === null) ?? null;
+    const st = this.status['REDACAO'];
+    return [{ nome: 'REDACAO', info: INFO_REDACAO, questao, status: st && st.dia === this.dataGeracao ? st : null }];
+  }
+
+  get faltando(): number { return this.linhasGeracao.filter(l => !l.questao && l.nome !== 'REDACAO').length; }
 
   gerar(area?: string) {
     this.disparando = true;
@@ -300,7 +350,7 @@ export class AdminComponent implements OnInit, OnDestroy {
       next: r => {
         this.disparando = false;
         this.avisoGeracao = r.iniciadas.length
-          ? `Geração iniciada: ${r.iniciadas.map(a => this.infoAreaEnum(a)?.nome ?? a).join(', ')}. Leva de 1 a 5 minutos por área.`
+          ? `Geração iniciada: ${r.iniciadas.map(a => this.infoAreaEnum(a)?.nome ?? (a === 'REDACAO' ? 'Redação' : a)).join(', ')}. Leva de 1 a 5 minutos por área.`
           : this.substituir ? 'Já existe uma geração em andamento para essas áreas.' : 'Nada a gerar: todas as áreas já têm questão nesse dia.';
         this.atualizarGeracao();
       },

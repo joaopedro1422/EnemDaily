@@ -172,6 +172,40 @@ public class UsuarioService {
         }
         return  getUsuarioResponseDTO(usuario);
     }
+    /**
+     * Sexta da redação: soma o XP ao aluno e a todos os grupos dele. Não pertence a nenhuma área,
+     * então não mexe nos acertos das áreas nem no campus.
+     */
+    public UsuarioResponseDTO registraRedacao(Usuario usuario, Long questaoId, String dinamica, boolean acerto, int xp, int tempo, Integer alternativa, List<Integer> respostas) {
+        usuario.setXpTotal(usuario.getXpTotal() + xp);
+        Map<String, Object> context = new HashMap<>();
+        context.put("xp", xp);
+        context.put("area", "REDACAO");
+        context.put("dinamica", dinamica);
+        context.put("acerto", acerto);
+        context.put("tempoGasto", tempo);
+        context.put("questaoId", questaoId);
+        if (alternativa != null) context.put("alternativa", alternativa);
+        if (respostas != null) context.put("respostas", respostas);
+        Event event = new Event();
+        event.setIdUsuario(usuario.getId());
+        event.setTipo(EventType.RESPOSTA_REDACAO);
+        event.setData(LocalDateTime.now());
+        event.setJsonContext(context);
+        eventRepository.save(event);
+        usuarioRepository.save(usuario);
+        if (acerto && xp > 0) {
+            for (GrupoUsuario gu : grupoUsuarioRepository.findAllByUsuario(usuario)) {
+                Grupo grupo = gu.getGrupo();
+                gu.addXp(xp);
+                grupoUsuarioRepository.save(gu);
+                long seq = streamService.nextSeq(grupo.getId());
+                streamService.publishDelta(grupo.getId(), new RankingDeltaEvent(grupo.getId(), usuario.getUsuario(), xp, seq));
+            }
+        }
+        return getUsuarioResponseDTO(usuario);
+    }
+
     /** Questão bônus: soma o XP ao aluno, à área e aos grupos, sem contar como questão do dia. */
     public UsuarioResponseDTO registraBonus(Usuario usuario, AreaEnum area, Long questaoId, boolean acerto, int xp, int tempo, Integer alternativa, java.time.LocalDate erradaEm) {
         // Vale como uma resposta normal (XP, acertos, sequência de acertos, campus e emblemas),

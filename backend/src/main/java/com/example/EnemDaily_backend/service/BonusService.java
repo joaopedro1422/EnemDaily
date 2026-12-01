@@ -56,21 +56,26 @@ public class BonusService {
         this.mapper = mapper;
     }
 
-    /** Um dia por semana, sorteado pelo número da semana: o mesmo dia para todo mundo e sem padrão fixo. */
+    /** Um dia por semana, sorteado pelo número da semana: o mesmo dia para todo mundo e sem padrão fixo. Nunca na sexta (dia da redação). */
     public static boolean ehDiaDeBonus(LocalDate dia) {
         long semana = dia.with(DayOfWeek.MONDAY).toEpochDay();
         long h = semana * 0x9E3779B97F4A7C15L;
         h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
         h = (h ^ (h >>> 27)) * 0x94D049BB133111EBL;
         h ^= (h >>> 31);
-        return dia.getDayOfWeek().getValue() - 1 == (int) Math.floorMod(h, 7L);
+        int sorteado = (int) Math.floorMod(h, 6L);
+        if (sorteado >= DayOfWeek.FRIDAY.getValue() - 1) sorteado++;
+        return dia.getDayOfWeek().getValue() - 1 == sorteado;
     }
 
     /** Sorteia um dia por semana; com enemdaily.bonus.todo-dia=true fica ligado todo dia. */
     @Value("${enemdaily.bonus.todo-dia:false}")
     private boolean todoDia;
 
-    private boolean hojeTemBonus() { return todoDia || modoTeste || ehDiaDeBonus(LocalDate.now()); }
+    private boolean hojeTemBonus() {
+        LocalDate hoje = LocalDate.now();
+        return hoje.getDayOfWeek() != DayOfWeek.FRIDAY && (todoDia || modoTeste || ehDiaDeBonus(hoje));
+    }
 
     public Status status(Usuario u) {
         if (u == null || u.isDemo() || !hojeTemBonus()) return Status.nenhum();

@@ -8,6 +8,7 @@ import com.example.EnemDaily_backend.repository.AssuntoRepository;
 import com.example.EnemDaily_backend.repository.QuestaoEnemRepository;
 import com.example.EnemDaily_backend.repository.QuestaoGenRepository;
 import com.example.EnemDaily_backend.service.ia.*;
+import com.example.EnemDaily_backend.service.mentor.CatalogoMentor;
 import com.example.EnemDaily_backend.service.ia.ItemElaborado.AlternativaElaborada;
 import com.example.EnemDaily_backend.service.ia.ItemElaborado.Resolucao;
 import com.example.EnemDaily_backend.service.ia.ItemElaborado.Revisao;
@@ -24,6 +25,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -32,6 +34,7 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.DoubleAdder;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -60,6 +63,7 @@ public class ElaboracaoQuestaoService {
     private final ConfigIa config;
     private final StatusGeracao status;
     private final AssuntoRepository assuntoRepository;
+    private final CatalogoMentor catalogo;
     private final QuestaoEnemRepository questaoEnemRepository;
     private final QuestaoGenRepository questaoGenRepository;
     private final TransactionTemplate transacao;
@@ -68,13 +72,14 @@ public class ElaboracaoQuestaoService {
     private final Random sorte = new SecureRandom();
 
     public ElaboracaoQuestaoService(ClienteOpenAi ia, PromptsQuestao prompts, ConfigIa config, StatusGeracao status,
-                                    AssuntoRepository assuntoRepository, QuestaoEnemRepository questaoEnemRepository,
+                                    AssuntoRepository assuntoRepository, CatalogoMentor catalogo, QuestaoEnemRepository questaoEnemRepository,
                                     QuestaoGenRepository questaoGenRepository, TransactionTemplate transacao, ObjectMapper mapper) {
         this.ia = ia;
         this.prompts = prompts;
         this.config = config;
         this.status = status;
         this.assuntoRepository = assuntoRepository;
+        this.catalogo = catalogo;
         this.questaoEnemRepository = questaoEnemRepository;
         this.questaoGenRepository = questaoGenRepository;
         this.transacao = transacao;
@@ -83,83 +88,146 @@ public class ElaboracaoQuestaoService {
                 .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     }
 
+    /** Assuntos com incidência muito baixa ainda aparecem algumas vezes por ano. */
+    private static final double PESO_MINIMO = 0.3;
+
+    /**
+     * Assunto da questão do dia: vence o maior (incidência no ENEM × dias desde a última vez).
+     * Assim cada assunto aparece numa frequência proporcional a quanto ele cai na prova, sem sumir de vez.
+     */
+    private Assunto escolherAssunto(AreaEnum area) {
+        List<Assunto> todos = assuntoRepository.findByArea(area);
+        if (todos.isEmpty()) return null;
+        double padrao = todos.stream().map(a -> catalogo.pesoNoDesafio(area.ordinal(), a.getNomeAssunto()))
+                .filter(OptionalDouble::isPresent).mapToDouble(OptionalDouble::getAsDouble).average().orElse(1);
+        LocalDateTime agora = LocalDateTime.now();
+        return todos.stream().max(Comparator.comparingDouble((Assunto a) -> {
+            double peso = Math.max(PESO_MINIMO, catalogo.pesoNoDesafio(area.ordinal(), a.getNomeAssunto()).orElse(padrao));
+            LocalDateTime ultima = a.getUltimaVezUtilizado() == null ? agora.minusYears(1) : a.getUltimaVezUtilizado();
+            return peso * Math.max(0, Duration.between(ultima, agora).toMinutes() / 1440.0);
+        }).thenComparing(Assunto::getNomeAssunto)).orElse(null);
+    }
+
+    /**
+     * O que muda entre uma questão de área e a da Sexta da redação: instruções, rótulo do status e
+     * checagens automáticas a mais. O resto do processo (elaborar, resolver às cegas, revisar, corrigir) é o mesmo.
+     */
+    private record Perfil(String chave, String cache, String instrucoesElaborador, String instrucoesResolvedor,
+                          String instrucoesRevisor, String nomeArea, Function<ItemElaborado, List<String>> checagensExtras) {}
+
+    private record Producao(Avaliacao escolhida, boolean aprovada) {}
+
+    private Perfil perfilDaArea(AreaEnum area) {
+        return new Perfil(area.name(), chave(area), prompts.instrucoesElaborador(area), prompts.instrucoesResolvedor(area),
+                prompts.instrucoesRevisor(area), PromptsQuestao.AREAS.get(area).nome(), it -> List.of());
+    }
+
     public Resultado gerar(AreaEnum area, LocalDate dia, boolean substituir) {
         DoubleAdder custo = new DoubleAdder();
-        Assunto assunto = assuntoRepository.buscarProximoAssuntoDaFila(area.ordinal());
+        Assunto assunto = escolherAssunto(area);
         if (assunto == null) throw new FalhaGeracao("Nenhum assunto cadastrado para " + area, 0);
         String nomeAssunto = assunto.getNomeAssunto();
-        String instrucoes = prompts.instrucoesElaborador(area);
         String tarefa = prompts.tarefa(area, nomeAssunto, dia, referencias(area, nomeAssunto), recentes(area));
         log.info("[Questões] {} {}: assunto '{}'", area, dia, nomeAssunto);
+        Producao r = produzir(perfilDaArea(area), nomeAssunto, tarefa, custo);
+        QuestaoGen salva = salvar(area, dia, assunto, r.escolhida(), substituir);
+        log.info("[Questões] {} {}: publicada (id {}, gabarito {}, custo ~US$ {})", area, dia, salva.getId(),
+                r.escolhida().montado().letraGabarito(), String.format("%.2f", custo.sum()));
+        return new Resultado(salva, custo.sum(), !r.aprovada());
+    }
 
+    /** Questão da Sexta da redação: a dinâmica da semana define o bloco de instruções. */
+    public Resultado gerarRedacao(LocalDate dia, boolean substituir) {
+        DoubleAdder custo = new DoubleAdder();
+        DinamicasRedacao.Dinamica d = DinamicasRedacao.daSemana(dia);
+        Perfil perfil = new Perfil(StatusGeracao.REDACAO, "redacao-" + d.id(), prompts.instrucoesElaboradorRedacao(d),
+                prompts.instrucoesResolvedorRedacao(), prompts.instrucoesRevisorRedacao(d), "Redação do ENEM",
+                "ache_o_erro".equals(d.id()) ? VerificadorItem::trechosNoTexto : it -> List.of());
+        String tarefa = prompts.tarefaRedacao(d, dia, recentesRedacao());
+        log.info("[Questões] REDACAO {}: dinâmica '{}'", dia, d.id());
+        Producao r = produzir(perfil, d.rotulo(), tarefa, custo);
+        QuestaoGen salva = salvarRedacao(dia, d, r.escolhida(), substituir);
+        log.info("[Questões] REDACAO {}: publicada (id {}, gabarito {}, custo ~US$ {})", dia, salva.getId(),
+                r.escolhida().montado().letraGabarito(), String.format("%.2f", custo.sum()));
+        return new Resultado(salva, custo.sum(), !r.aprovada());
+    }
+
+    private Producao produzir(Perfil p, String rotuloTema, String tarefa, DoubleAdder custo) {
         Avaliacao aprovada = null;
         Avaliacao melhor = null;
         rascunhos:
         for (int rascunho = 1; rascunho <= config.getMaxRascunhos(); rascunho++) {
             try {
-                etapa(area, "Rascunho " + rascunho + ": elaborando (" + nomeAssunto + ")", custo);
-                ItemElaborado item = elaborar(area, instrucoes, tarefa, custo);
+                etapa(p, "Rascunho " + rascunho + ": elaborando (" + rotuloTema + ")", custo);
+                ItemElaborado item = elaborar(p, p.instrucoesElaborador(), tarefa, custo);
                 for (int rodada = 0; ; rodada++) {
                     String rotulo = "Rascunho " + rascunho + (rodada == 0 ? "" : ", revisão " + rodada);
-                    VerificadorItem.Resultado lint = VerificadorItem.verificar(item);
+                    VerificadorItem.Resultado lint = verificar(p, item);
                     ItemMontado apresentado = null;
                     List<String> problemas;
                     if (!lint.aprovado()) {
-                        problemas = lint.bloqueantes().stream().map(p -> "[verificação automática] " + p).toList();
-                        etapa(area, rotulo + ": reprovado na verificação automática (" + String.join(" | ", lint.bloqueantes()) + ")", custo);
+                        problemas = lint.bloqueantes().stream().map(x -> "[verificação automática] " + x).toList();
+                        etapa(p, rotulo + ": reprovado na verificação automática (" + String.join(" | ", lint.bloqueantes()) + ")", custo);
                     } else {
                         apresentado = ItemMontado.montar(item, usoPorPosicao(), sorte);
-                        etapa(area, rotulo + ": resolução cega e revisão em paralelo (gabarito " + apresentado.letraGabarito() + ")", custo);
-                        Avaliacao av = avaliar(area, apresentado, lint, custo);
-                        etapa(area, rotulo + ": resolvedor marcou " + av.resolucao().letraEscolhida()
+                        etapa(p, rotulo + ": resolução cega e revisão em paralelo (gabarito " + apresentado.letraGabarito() + ")", custo);
+                        Avaliacao av = avaliar(p, apresentado, lint, custo);
+                        etapa(p, rotulo + ": resolvedor marcou " + av.resolucao().letraEscolhida()
                                 + " (confiança " + av.resolucao().confianca() + "), revisor: " + av.revisao().veredito()
                                 + ", notas " + av.revisao().notas().values(), custo);
                         if (av.aceitavel() && (melhor == null || av.pontuacao() > melhor.pontuacao())) melhor = av;
                         if (av.aprovado()) { aprovada = av; break rascunhos; }
-                        if (av.descartar()) { etapa(area, rotulo + ": revisor recomendou descartar a ideia", custo); break; }
+                        if (av.descartar()) { etapa(p, rotulo + ": revisor recomendou descartar a ideia", custo); break; }
                         problemas = av.problemas();
-                        problemas.forEach(p -> log.info("[Questões] {}: {} -> {}", area, rotulo, p));
-                        etapa(area, rotulo + ": devolvido. " + resumir(problemas.get(0)), custo);
+                        problemas.forEach(x -> log.info("[Questões] {}: {} -> {}", p.chave(), rotulo, x));
+                        etapa(p, rotulo + ": devolvido. " + resumir(problemas.get(0)), custo);
                     }
                     if (rodada >= config.getMaxRevisoes()) break;
-                    etapa(area, rotulo + ": corrigindo " + problemas.size() + " problema(s)", custo);
-                    item = elaborar(area, instrucoes, prompts.revisao(tarefa, paraJson(item), apresentado, problemas), custo);
+                    etapa(p, rotulo + ": corrigindo " + problemas.size() + " problema(s)", custo);
+                    item = elaborar(p, p.instrucoesElaborador(), prompts.revisao(tarefa, paraJson(item), apresentado, problemas), custo);
                 }
             } catch (RuntimeException e) {
-                log.error("[Questões] {} rascunho {} falhou: {}", area, rascunho, e.getMessage(), e);
-                etapa(area, "Rascunho " + rascunho + " falhou: " + e.getMessage(), custo);
+                log.error("[Questões] {} rascunho {} falhou: {}", p.chave(), rascunho, e.getMessage(), e);
+                etapa(p, "Rascunho " + rascunho + " falhou: " + e.getMessage(), custo);
             }
         }
 
         Avaliacao escolhida = aprovada != null ? aprovada : melhor;
         if (escolhida == null) {
-            throw new FalhaGeracao("Nenhuma versão passou nas verificações de correção para " + area + " (" + nomeAssunto + ")", custo.sum());
+            throw new FalhaGeracao("Nenhuma versão passou nas verificações de correção para " + p.chave() + " (" + rotuloTema + ")", custo.sum());
         }
         if (aprovada == null) {
-            log.warn("[Questões] {}: nenhuma versão foi aprovada sem ressalvas; publicando a melhor que passou nas checagens de correção.", area);
+            log.warn("[Questões] {}: nenhuma versão foi aprovada sem ressalvas; publicando a melhor que passou nas checagens de correção.", p.chave());
         }
-        QuestaoGen salva = salvar(area, dia, assunto, escolhida, substituir);
-        log.info("[Questões] {} {}: publicada (id {}, gabarito {}, custo ~US$ {})", area, dia, salva.getId(),
-                escolhida.montado().letraGabarito(), String.format("%.2f", custo.sum()));
-        return new Resultado(salva, custo.sum(), aprovada == null);
+        return new Producao(escolhida, aprovada != null);
     }
 
-    private ItemElaborado elaborar(AreaEnum area, String instrucoes, String mensagem, DoubleAdder custo) {
-        var r = ia.gerar("item_enem", "elaborar-" + chave(area), config.getEsforcoElaborar(), prompts.esquemaElaborador(), instrucoes, mensagem);
+    /** Checagens automáticas comuns mais as do perfil (ex.: trechos do Ache o erro presentes no parágrafo). */
+    private static VerificadorItem.Resultado verificar(Perfil p, ItemElaborado item) {
+        VerificadorItem.Resultado base = VerificadorItem.verificar(item);
+        List<String> extras = p.checagensExtras().apply(item);
+        if (extras.isEmpty()) return base;
+        List<VerificadorItem.Alerta> todos = new ArrayList<>(base.alertas());
+        extras.forEach(m -> todos.add(new VerificadorItem.Alerta(true, m)));
+        return new VerificadorItem.Resultado(todos, base.valorCalculado());
+    }
+
+    private ItemElaborado elaborar(Perfil p, String instrucoes, String mensagem, DoubleAdder custo) {
+        var r = ia.gerar("item_enem", "elaborar-" + p.cache(), config.getEsforcoElaborar(), prompts.esquemaElaborador(), instrucoes, mensagem);
         custo.add(r.uso().custoUsd());
         return converter(r.json(), ItemElaborado.class);
     }
 
-    private Avaliacao avaliar(AreaEnum area, ItemMontado m, VerificadorItem.Resultado lint, DoubleAdder custo) {
+    private Avaliacao avaliar(Perfil p, ItemMontado m, VerificadorItem.Resultado lint, DoubleAdder custo) {
         CompletableFuture<Resolucao> fr = CompletableFuture.supplyAsync(() -> {
-            var r = ia.gerar("resolucao_cega", "resolver-" + chave(area), config.getEsforcoResolver(), prompts.esquemaResolvedor(),
-                    prompts.instrucoesResolvedor(area), prompts.paraResolver(m));
+            var r = ia.gerar("resolucao_cega", "resolver-" + p.cache(), config.getEsforcoResolver(), prompts.esquemaResolvedor(),
+                    p.instrucoesResolvedor(), prompts.paraResolver(m));
             custo.add(r.uso().custoUsd());
             return converter(r.json(), Resolucao.class);
         }, paralelo);
         CompletableFuture<Revisao> fv = CompletableFuture.supplyAsync(() -> {
-            var r = ia.gerar("revisao_item", "revisar-" + chave(area), config.getEsforcoRevisar(), prompts.esquemaRevisor(),
-                    prompts.instrucoesRevisor(area), prompts.paraRevisar(area, m, lint));
+            var r = ia.gerar("revisao_item", "revisar-" + p.cache(), config.getEsforcoRevisar(), prompts.esquemaRevisor(),
+                    p.instrucoesRevisor(), prompts.paraRevisar(p.nomeArea(), m, lint));
             custo.add(r.uso().custoUsd());
             return converter(r.json(), Revisao.class);
         }, paralelo);
@@ -282,6 +350,64 @@ public class ElaboracaoQuestaoService {
         });
     }
 
+    private QuestaoGen salvarRedacao(LocalDate dia, DinamicasRedacao.Dinamica d, Avaliacao av, boolean substituir) {
+        ItemMontado m = av.montado();
+        ItemElaborado it = m.item();
+        QuestaoGen q = new QuestaoGen();
+        q.setArea(null);
+        q.setDinamica(d.id());
+        q.setDisciplina("Redação");
+        q.setAssunto(d.rotulo());
+        q.setTags(it.conceitoChave());
+        q.setTexto(it.textoBase().paragrafos().stream()
+                .map(par -> HtmlSeguro.limpar(par, HtmlSeguro.ITEM))
+                .filter(par -> !par.isBlank())
+                .collect(Collectors.joining("\n\n")));
+        q.setEnunciado(HtmlSeguro.limpar(it.enunciado(), HtmlSeguro.ITEM));
+        q.setResolucao(HtmlSeguro.limpar(it.resolucao(), HtmlSeguro.PEDAGOGICO));
+        q.setExplicacao(HtmlSeguro.limpar(it.explicacaoAssunto(), HtmlSeguro.PEDAGOGICO));
+        q.setCompetencia(it.competencia());
+        q.setHabilidade(it.habilidade());
+        q.setModeloIa(config.getModelo());
+        q.setData(dia.atStartOfDay());
+        List<AlternativaElaborada> ordem = new ArrayList<>(m.ordem());
+        if ("ache_o_erro".equals(d.id())) {
+            // os trechos ficam dentro do parágrafo: as letras seguem a ordem de leitura
+            String base = VerificadorItem.texto(q.getTexto());
+            ordem.sort(Comparator.comparingInt(a -> Math.max(0, base.indexOf(VerificadorItem.texto(a.texto())))));
+        }
+        for (AlternativaElaborada a : ordem) {
+            Alternativa alt = new Alternativa();
+            alt.setTexto(HtmlSeguro.limpar(a.texto(), HtmlSeguro.ITEM));
+            alt.setCorreta(a.correta());
+            String analise = HtmlSeguro.limpar(a.analise(), HtmlSeguro.PEDAGOGICO);
+            alt.setAnalise(PREFIXO_ANALISE.matcher(analise).replaceFirst(mr -> mr.group(1) == null ? "" : "<p>"));
+            q.adicionarAlternativa(alt);
+        }
+        return transacao.execute(tx -> {
+            List<QuestaoGen> existentes = questaoGenRepository.findByDinamicaIsNotNullAndDataGreaterThanEqualAndDataLessThan(
+                    dia.atStartOfDay(), dia.plusDays(1).atStartOfDay());
+            if (!existentes.isEmpty()) {
+                if (!substituir) {
+                    log.warn("[Questões] REDACAO {}: já existia questão publicada; a nova foi descartada.", dia);
+                    return existentes.get(0);
+                }
+                questaoGenRepository.deleteAll(existentes);
+                questaoGenRepository.flush();
+            }
+            return questaoGenRepository.save(q);
+        });
+    }
+
+    private List<String> recentesRedacao() {
+        return questaoGenRepository.findTop8ByDinamicaIsNotNullOrderByDataDesc().stream()
+                .map(q -> {
+                    String t = VerificadorItem.texto(q.getTexto()).replaceAll("\\s+", " ");
+                    return q.getAssunto() + " | \"" + (t.length() > 160 ? t.substring(0, 160) : t) + "...\"";
+                })
+                .toList();
+    }
+
     private List<PromptsQuestao.Referencia> referencias(AreaEnum area, String assunto) {
         String disciplina = PromptsQuestao.AREAS.get(area).disciplinaEnem();
         String consulta = Arrays.stream(assunto.toLowerCase(Locale.ROOT).split("[^\\p{L}]+"))
@@ -359,9 +485,9 @@ public class ElaboracaoQuestaoService {
         }
     }
 
-    private void etapa(AreaEnum area, String msg, DoubleAdder custo) {
-        log.info("[Questões] {}: {}", area, msg);
-        status.etapa(area, msg, custo.sum());
+    private void etapa(Perfil p, String msg, DoubleAdder custo) {
+        log.info("[Questões] {}: {}", p.chave(), msg);
+        status.etapa(p.chave(), msg, custo.sum());
     }
 
     private static String resumir(String s) {

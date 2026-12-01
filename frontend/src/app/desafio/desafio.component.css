@@ -208,3 +208,39 @@
 @keyframes bonus-brilho { 50% { opacity: .85; transform: scale(1.5); } }
 .capa-bonus > *:not(.bonus-brilhos) { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) { .bonus-presente, .bonus-tampa, .bonus-brilhos i { animation: none !important; } .bonus-brilhos i { opacity: .5; } }
+
+/* Sexta da redação: Ache o erro, com os trechos tocáveis dentro do parágrafo */
+.ache { display: grid; gap: 12px; margin-bottom: 16px; }
+.ache-tema { margin: 0; font-size: 14.5px; font-weight: 700; color: var(--ed-tinta-2); }
+.ache-par { margin: 0; font-family: var(--ed-fonte-leitura); font-size: 17px; line-height: 2.05; color: var(--ed-tinta); }
+.ache-trecho { font: inherit; color: inherit; background: color-mix(in srgb, var(--a) 9%, transparent); border: 0; border-bottom: 2px dashed color-mix(in srgb, var(--a) 55%, transparent); border-radius: 6px 6px 2px 2px; padding: 1px 3px; margin: 0; cursor: pointer; transition: background 160ms ease, border-color 160ms ease; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.ache-trecho sup { font: 800 10px var(--ed-fonte); margin-left: 2px; color: var(--at); vertical-align: super; }
+.ache-trecho:hover:not(:disabled) { background: color-mix(in srgb, var(--a) 16%, transparent); }
+.ache-trecho:focus-visible { outline: 2px solid var(--at); outline-offset: 2px; }
+.ache-trecho:disabled { cursor: default; }
+.ache-trecho.marcada { background: color-mix(in srgb, var(--a) 24%, transparent); border-bottom: 2px solid var(--at); }
+.ache-trecho.certa { background: var(--ed-ok-suave); border-bottom: 2px solid var(--ed-ok); }
+.ache-trecho.certa sup { color: var(--ed-ok); }
+.ache-trecho.errada { background: var(--ed-erro-suave); border-bottom: 2px solid var(--ed-erro); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--ed-erro) 70%, transparent); }
+.ache-trecho.apagada { background: transparent; border-bottom-color: transparent; }
+.ache-trecho.apagada sup { opacity: .5; }
+
+/* Sexta da redação: lacunas para completar tocando nas opções */
+.lac .ache-par { line-height: 2.3; }
+.lac-espaco { font: inherit; font-weight: 700; color: var(--at); display: inline-flex; align-items: baseline; gap: 5px; min-width: 92px; padding: 0 10px; border: 0; border-bottom: 2px solid color-mix(in srgb, var(--a) 60%, transparent); border-radius: 8px 8px 2px 2px; background: color-mix(in srgb, var(--a) 8%, transparent); cursor: pointer; vertical-align: baseline; margin: 0; transition: background 160ms ease; }
+.lac-espaco small { font: 800 10px var(--ed-fonte); color: color-mix(in srgb, var(--at) 70%, transparent); }
+.lac-espaco.livre { cursor: default; }
+.lac-espaco.posta { background: color-mix(in srgb, var(--a) 18%, transparent); animation: lac-entra 220ms ease-out; }
+.lac-espaco:disabled { cursor: default; }
+.lac-espaco.certa { color: var(--ed-ok); background: var(--ed-ok-suave); border-bottom-color: var(--ed-ok); }
+.lac-espaco.certa small { color: var(--ed-ok); }
+.lac-espaco.errada { color: var(--ed-erro); background: var(--ed-erro-suave); border-bottom-color: var(--ed-erro); text-decoration: line-through; }
+.lac-espaco.errada small { color: var(--ed-erro); }
+.lac-certa { font-weight: 700; color: var(--ed-ok); margin: 0 4px 0 2px; }
+.lac-banco { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.lac-opcao { font: 700 15.5px var(--ed-fonte); color: var(--ed-tinta); padding: 10px 16px; border-radius: 12px; border: 1.5px solid var(--ed-pauta-forte); background: var(--ed-folha); box-shadow: 0 3px 0 var(--ed-pauta-forte); cursor: pointer; transition: transform 120ms ease, box-shadow 120ms ease, opacity 160ms ease; }
+.lac-opcao:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--ed-pauta-forte); }
+.lac-opcao.usada { opacity: .35; box-shadow: none; }
+.lac-opcao:focus-visible { outline: 2px solid var(--at); outline-offset: 2px; }
+@keyframes lac-entra { from { transform: scale(.92); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .lac-espaco.posta { animation: none; } }

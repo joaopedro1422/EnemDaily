@@ -1,4 +1,7 @@
 export interface Questao {
+  id?: number;
+  /** Só nas questões da Sexta da redação. */
+  dinamica?: string | null;
   area: 'LINGUAGENS' | 'HUMANAS' | 'EXATAS' | 'NATUREZAS';
   assunto: string;
   texto: string;
@@ -45,6 +48,8 @@ export interface Alternativa {
     texto: string;
     correta?: boolean;
     analise?: string | null;
+    /** Só na dinâmica de lacunas: o espaço em que a opção entra (null nos distratores). */
+    lacuna?: number | null;
 }
 
 export interface AssuntoResumo{
@@ -54,6 +59,19 @@ export interface AssuntoResumo{
   totalAcertos: number;
   porcentagem : number;
 }
+export interface RedacaoStatus {
+  disponivel: boolean;
+  respondida: boolean;
+  dinamica: string | null;
+  rotulo: string | null;
+  xp: number;
+  tempoTotal: number;
+  questao: Questao | null;
+  revisao: Revisao | null;
+  /** Lacunas: a opção que o aluno pôs em cada espaço. */
+  respostas: (number | null)[] | null;
+}
+
 export interface BonusStatus {
   disponivel: boolean;
   respondida: boolean;

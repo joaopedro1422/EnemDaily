@@ -27,7 +27,8 @@ class BonusServiceDiaTest {
         Map<DayOfWeek, Integer> contagem = new HashMap<>();
         LocalDate d = LocalDate.of(2026, 1, 5);
         for (int i = 0; i < 52 * 7 * 4; i++, d = d.plusDays(1)) if (BonusService.ehDiaDeBonus(d)) contagem.merge(d.getDayOfWeek(), 1, Integer::sum);
-        assertEquals(7, contagem.size(), "todos os dias da semana aparecem");
+        assertEquals(6, contagem.size(), "todos os dias, menos a sexta, aparecem");
+        assertTrue(!contagem.containsKey(DayOfWeek.FRIDAY), "a sexta é da redação");
         contagem.values().forEach(n -> assertTrue(n >= 10, "distribuição razoável: " + contagem));
     }
 }

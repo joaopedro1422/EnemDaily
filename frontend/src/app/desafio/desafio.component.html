@@ -47,6 +47,38 @@
         }
       </div>
     </section>
+  } @else if (fase === 'capa' && !direto && !revisao && redacao) {
+    <section class="capa capa-redacao" aria-live="polite">
+      <button class="capa-sair" type="button" (click)="sair()" aria-label="Voltar ao painel"><ed-icone nome="x" [tamanho]="20" /></button>
+      <div class="capa-miolo">
+        <span class="capa-selo">enem<span class="pt"></span>daily · {{ dataCurta }} · sexta da redação</span>
+        <p class="capa-rotulo">Desafio de</p>
+        <h1>Redação</h1>
+        @if (rotuloRedacao) {
+          <p class="capa-assunto">{{ rotuloRedacao }}</p>
+        } @else if (!falhouCarregar) {
+          <p class="capa-assunto esqueleto"></p>
+        }
+        <ul class="capa-regras">
+          <li><ed-icone nome="clock" [tamanho]="17" /><span><b>{{ limite / 60 }} minutos para responder.</b> O tempo começa ao abrir.</span></li>
+          <li><ed-icone nome="trophy" [tamanho]="17" /><span><b>{{ xpRedacao }} XP</b> se acertar.</span></li>
+          <li><ed-icone nome="lock" [tamanho]="17" /><span>Depois de começar, a questão conta como feita.</span></li>
+        </ul>
+      </div>
+      <div class="capa-acoes">
+        @if (falhouCarregar) {
+          <p class="capa-erro">Não foi possível abrir o desafio de redação.</p>
+          <button class="btn-claro" type="button" (click)="irPara('painel')">Voltar ao painel</button>
+        } @else {
+          <button class="btn-claro grande" type="button" [disabled]="!questao" (click)="comecar()">
+            @if (!questao) { <ed-carregando [mini]="true" /> }
+            {{ questao ? 'Começar' : 'Preparando a questão…' }}
+            @if (questao) { <ed-icone nome="arrow-right" [tamanho]="18" /> }
+          </button>
+          <button class="capa-depois" type="button" (click)="irPara('painel')">Agora não</button>
+        }
+      </div>
+    </section>
   } @else if (fase === 'capa' && !direto && !revisao) {
     <section class="capa" aria-live="polite">
       <button class="capa-sair" type="button" (click)="sair()" aria-label="Voltar ao painel"><ed-icone nome="x" [tamanho]="20" /></button>
@@ -91,7 +123,7 @@
         <button class="faixa-sair" type="button" (click)="sair()" aria-label="Sair da questão"><ed-icone nome="x" [tamanho]="18" /></button>
         <div class="faixa-area">
           <span class="faixa-ico"><ed-icone [nome]="info.icone" [tamanho]="15" /></span>
-          <span><b>{{ info.nome }}</b><small>{{ bonus ? 'Questão bônus · revisão de erro' : 'Questão ' + numero + ' de 4' }}</small></span>
+          <span><b>{{ info.nome }}</b><small>{{ redacao ? 'Desafio de redação · ' + rotuloRedacao : bonus ? 'Questão bônus · revisão de erro' : 'Questão ' + numero + ' de 4' }}</small></span>
         </div>
         <div class="faixa-tempo" role="timer" [attr.aria-label]="'Tempo restante ' + tempoTexto">
           <ed-icone nome="clock" [tamanho]="15" />
@@ -120,6 +152,30 @@
         </div>
 
         <div class="folha-corpo">
+          @if (lacunasPars; as pars) {
+            <div class="ache lac">
+              @if (acheTema) { <p class="ache-tema">{{ acheTema }}</p> }
+              @for (par of pars; track $index) {
+                <p class="ache-par">@for (seg of par; track $index) {@if (seg.k === null) {<span>{{ seg.t }}</span>} @else {<button type="button" class="lac-espaco {{ estadoLacuna(seg.k) }}" [disabled]="fase !== 'prova' || preenchidas[seg.k] === null" (click)="tocarLacuna(seg.k)" [attr.aria-label]="'Espaço ' + (seg.k + 1)"><small>{{ seg.k + 1 }}</small>{{ textoDaOpcao(preenchidas[seg.k]) || '\u00A0' }}</button>@if (fase === 'resultado' && estadoLacuna(seg.k) === 'errada') {<span class="lac-certa">{{ respostaCertaDaLacuna(seg.k) }}</span>}}}</p>
+              }
+            </div>
+            <p class="folha-enunciado" [innerHTML]="questao.enunciado"></p>
+            @if (fase !== 'resultado') {
+              <div class="lac-banco" aria-label="Opções">
+                @for (alt of questao.alternativas; track $index; let i = $index) {
+                  <button type="button" class="lac-opcao" [class.usada]="opcaoUsada(i)" [disabled]="fase !== 'prova'" (click)="tocarOpcao(i)">{{ alt.texto }}</button>
+                }
+              </div>
+            }
+          } @else if (acheParagrafos) {
+            <div class="ache">
+              @if (acheTema) { <p class="ache-tema">{{ acheTema }}</p> }
+              @for (par of acheParagrafos; track $index) {
+                <p class="ache-par">@for (seg of par; track $index) {@if (seg.i === null) {<span>{{ seg.t }}</span>} @else {<button type="button" class="ache-trecho {{ estadoAlt(seg.i) }}" [disabled]="fase !== 'prova'" [attr.aria-pressed]="selecionada === seg.i" (click)="selecionar(seg.i)">{{ seg.t }}<sup>{{ letras[seg.i] }}</sup></button>}}</p>
+              }
+            </div>
+            <p class="folha-enunciado" [innerHTML]="questao.enunciado"></p>
+          } @else {
           <ed-texto-base [questao]="questao" />
           <p class="folha-enunciado" [innerHTML]="questao.enunciado"></p>
 
@@ -139,6 +195,7 @@
               </li>
             }
           </ol>
+          }
         </div>
 
         <footer class="folha-pe">
@@ -151,24 +208,27 @@
         <section class="res" aria-live="polite">
 
           <div class="res-placar" [class.ok]="resultado === 'acerto'">
-            @if (resultado === 'acerto') {
+            @if (resultado === 'acerto' || xpGanho > 0) {
               <div class="res-xp">
                 <span class="res-rot">{{ revisao ? 'Respondida às ' + respondidaEm + ' · você ganhou' : 'Você ganhou' }}</span>
                 <b>+{{ xpMostrado }}<small>XP</small></b>
                 @if (bonusPct && !revisao) {
                   <span class="res-bonus"><ed-icone nome="flame" [tamanho]="14" />{{ xpBase }} + {{ bonusPct }}% da sequência</span>
                 }
+                @if (lacunas) { <span class="res-bonus">{{ lacunasCertas }} de {{ preenchidas.length }} espaços certos</span> }
               </div>
             } @else {
               <div class="res-xp">
                 <span class="res-rot">{{ revisao ? 'Respondida às ' + respondidaEm : esgotou ? 'O tempo acabou' : 'Não foi dessa vez' }}</span>
                 <b class="res-zero">0<small>XP</small></b>
-                <span class="res-bonus">A resposta certa é a <strong>{{ letraCerta }}</strong>. Veja a resolução abaixo.</span>
+                @if (lacunas) { <span class="res-bonus">Nenhum espaço certo. Veja as respostas no texto.</span> }
+                @else { <span class="res-bonus">A resposta certa é a <strong>{{ letraCerta }}</strong>. Veja a resolução abaixo.</span> }
               </div>
             }
             <dl class="res-dados">
               <div><dt>Tempo</dt><dd>{{ tempoGastoTexto }}</dd></div>
-              <div><dt>Resposta</dt><dd>{{ selecionada !== null ? letras[selecionada] : '—' }}</dd></div>
+              @if (lacunas) { <div><dt>Espaços</dt><dd>{{ lacunasCertas }}/{{ preenchidas.length }}</dd></div> }
+              @else { <div><dt>Resposta</dt><dd>{{ selecionada !== null ? letras[selecionada] : '—' }}</dd></div> }
             </dl>
             @if (conquistas.length) {
               <ul class="res-chips">
@@ -204,7 +264,7 @@
             <div class="res-espera carregando"><ed-carregando [tamanho]="34" /><p><span>Atualizando seu campus</span></p></div>
           }
 
-          <ed-resolucao [questao]="questao" [selecionada]="selecionada" />
+          <ed-resolucao [questao]="questao" [selecionada]="selecionada" [comunidade]="true" />
         </section>
       }
     </main>
@@ -212,8 +272,9 @@
     <div class="barra-acao" [class.fim]="fase === 'resultado'">
       <div class="barra-in">
         @if (fase === 'prova') {
-          <button class="btn-principal" type="button" [disabled]="selecionada === null" (click)="enviar()">
-            @if (selecionada === null) { Marque uma alternativa } @else { Confirmar alternativa {{ letras[selecionada] }} }
+          <button class="btn-principal" type="button" [disabled]="!podeEnviar" (click)="enviar()">
+            @if (lacunas) { {{ podeEnviar ? 'Confirmar respostas' : 'Preencha os espaços' }} }
+            @else if (selecionada === null) { Marque uma alternativa } @else { Confirmar alternativa {{ letras[selecionada] }} }
           </button>
         } @else if (fase === 'corrigindo') {
           <button class="btn-principal corrigindo" type="button" disabled>

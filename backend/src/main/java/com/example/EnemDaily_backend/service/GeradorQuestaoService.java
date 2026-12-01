@@ -87,6 +87,45 @@ public class GeradorQuestaoService {
         }
     }
 
+    /** Sexta da redação: gera a questão do dia (a dinâmica vem do rodízio da semana). */
+    public boolean dispararRedacao(LocalDate dia, boolean substituir) {
+        if (!substituir && getQuestaoRedacao(dia) != null) return false;
+        if (!status.iniciar(StatusGeracao.REDACAO, dia)) return false;
+        fila.submit(() -> {
+            try {
+                vagas.acquire();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                status.concluir(StatusGeracao.REDACAO, false, "Interrompida", 0);
+                return;
+            }
+            try {
+                var r = elaboracao.gerarRedacao(dia, substituir);
+                status.concluir(StatusGeracao.REDACAO, true, (r.comRessalvas() ? "Publicada com ressalvas" : "Publicada") + " (id " + r.questao().getId()
+                        + ", custo ~US$ " + String.format("%.2f", r.custoUsd()) + ")", r.custoUsd());
+            } catch (ElaboracaoQuestaoService.FalhaGeracao e) {
+                log.error("[Questões] REDACAO {}: {}", dia, e.getMessage());
+                status.concluir(StatusGeracao.REDACAO, false, "Falhou: " + e.getMessage(), e.custoUsd);
+            } catch (RuntimeException e) {
+                log.error("[Questões] REDACAO {}: erro inesperado", dia, e);
+                status.concluir(StatusGeracao.REDACAO, false, "Falhou: " + e.getMessage(), 0);
+            } finally {
+                vagas.release();
+            }
+        });
+        log.info("[Questões] Geração da Sexta da redação disparada para {}", dia);
+        return true;
+    }
+
+    public QuestaoGen getQuestaoRedacao(LocalDate dia) {
+        var l = questaoGenRepository.findByDinamicaIsNotNullAndDataGreaterThanEqualAndDataLessThan(dia.atStartOfDay(), dia.plusDays(1).atStartOfDay());
+        return l.isEmpty() ? null : l.get(0);
+    }
+
+    public LocalDate hoje() {
+        return dataFixa.isBlank() ? LocalDate.now() : LocalDate.parse(dataFixa);
+    }
+
     private boolean existe(AreaEnum area, LocalDate dia) {
         return !questaoGenRepository.findByAreaAndDataGreaterThanEqualAndDataLessThan(area, dia.atStartOfDay(), dia.plusDays(1).atStartOfDay()).isEmpty();
     }

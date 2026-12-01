@@ -21,4 +21,7 @@ public class Alternativa {
     @Column(columnDefinition = "TEXT")
     private String analise;
 
+    /** Só na dinâmica de lacunas: em qual espaço (1, 2, 3...) esta opção entra; null nos distratores. */
+    private Integer lacuna;
+
 }

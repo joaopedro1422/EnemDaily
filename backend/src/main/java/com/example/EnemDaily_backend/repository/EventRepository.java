@@ -96,7 +96,7 @@ public interface EventRepository extends JpaRepository<Event, Long> {
         FROM event e
         WHERE e.id_usuario = :usuarioId
           AND e.tipo = 'RESPOSTA_QUESTAO'
-          AND e.data >= CURRENT_DATE - INTERVAL '6 days'
+          AND e.data >= CURRENT_DATE - INTERVAL '7 days'
         GROUP BY DATE(e.data), e.json_context ->> 'area'
         ORDER BY DATE(e.data)
     """, nativeQuery = true)
@@ -135,7 +135,7 @@ public interface EventRepository extends JpaRepository<Event, Long> {
         SELECT COALESCE(SUM((e.json_context->>'xp')::int), 0)
         FROM event e
         WHERE e.id_usuario = :usuarioId
-          AND e.tipo IN ('RESPOSTA_QUESTAO', 'RESPOSTA_BONUS')
+          AND e.tipo IN ('RESPOSTA_QUESTAO', 'RESPOSTA_BONUS', 'RESPOSTA_REDACAO')
           AND e.data >= date_trunc('week', now()) - interval '1 day'
     """, nativeQuery = true)
     int xpSemanal(UUID usuarioId);
@@ -147,7 +147,7 @@ public interface EventRepository extends JpaRepository<Event, Long> {
         ) AS xp_mensal
     FROM event
     WHERE id_usuario = :usuarioId
-      AND tipo IN ('RESPOSTA_QUESTAO', 'RESPOSTA_BONUS')
+      AND tipo IN ('RESPOSTA_QUESTAO', 'RESPOSTA_BONUS', 'RESPOSTA_REDACAO')
       AND data >= date_trunc('month', CURRENT_DATE)
       AND data < CURRENT_DATE + INTERVAL '1 day';
 """, nativeQuery = true)
@@ -157,14 +157,15 @@ public interface EventRepository extends JpaRepository<Event, Long> {
         FROM event e
         JOIN grupos g ON g.id = :grupoId
         WHERE e.id_usuario = :usuarioId
-          AND e.tipo IN ('RESPOSTA_QUESTAO', 'RESPOSTA_BONUS')
+          AND e.tipo IN ('RESPOSTA_QUESTAO', 'RESPOSTA_BONUS', 'RESPOSTA_REDACAO')
           AND e.data >= date_trunc('week', CURRENT_DATE)
           AND e.data <  date_trunc('week', CURRENT_DATE) + INTERVAL '1 week'
           AND (
             (e.json_context->>'area' = 'HUMANAS'    AND g.humanas    = TRUE) OR
             (e.json_context->>'area' = 'EXATAS'     AND g.exatas     = TRUE) OR
             (e.json_context->>'area' = 'LINGUAGENS' AND g.linguagens = TRUE) OR
-            (e.json_context->>'area' = 'NATUREZAS'  AND g.naturezas  = TRUE)
+            (e.json_context->>'area' = 'NATUREZAS'  AND g.naturezas  = TRUE) OR
+            (e.json_context->>'area' = 'REDACAO')
           )
         """, nativeQuery = true)
     int xpSemanalNoGrupo(UUID usuarioId, UUID grupoId);
@@ -181,14 +182,15 @@ public interface EventRepository extends JpaRepository<Event, Long> {
         FROM event e
         JOIN grupos g ON g.id = :grupoId
         WHERE e.id_usuario = :usuarioId
-          AND e.tipo IN ('RESPOSTA_QUESTAO', 'RESPOSTA_BONUS')
+          AND e.tipo IN ('RESPOSTA_QUESTAO', 'RESPOSTA_BONUS', 'RESPOSTA_REDACAO')
           AND e.data >= CURRENT_DATE
           AND e.data <  CURRENT_DATE + INTERVAL '1 day'
           AND (
             (e.json_context->>'area' = 'HUMANAS'    AND g.humanas    = TRUE) OR
             (e.json_context->>'area' = 'EXATAS'     AND g.exatas     = TRUE) OR
             (e.json_context->>'area' = 'LINGUAGENS' AND g.linguagens = TRUE) OR
-            (e.json_context->>'area' = 'NATUREZAS'  AND g.naturezas  = TRUE)
+            (e.json_context->>'area' = 'NATUREZAS'  AND g.naturezas  = TRUE) OR
+            (e.json_context->>'area' = 'REDACAO')
           )
         """, nativeQuery = true)
     int xpHojeNoGrupo(UUID usuarioId, UUID grupoId);
@@ -196,7 +198,7 @@ public interface EventRepository extends JpaRepository<Event, Long> {
         SELECT COALESCE(SUM((e.json_context->>'xp')::int), 0)
         FROM event e
         WHERE e.id_usuario = :usuarioId
-          AND e.tipo IN ('RESPOSTA_QUESTAO', 'RESPOSTA_BONUS')
+          AND e.tipo IN ('RESPOSTA_QUESTAO', 'RESPOSTA_BONUS', 'RESPOSTA_REDACAO')
           AND e.data >= CURRENT_DATE
           AND e.data <  CURRENT_DATE + INTERVAL '1 day'
         """, nativeQuery = true)
@@ -206,14 +208,15 @@ public interface EventRepository extends JpaRepository<Event, Long> {
         FROM event e
         JOIN grupos g ON g.id = :grupoId
         WHERE e.id_usuario = :usuarioId
-          AND e.tipo IN ('RESPOSTA_QUESTAO', 'RESPOSTA_BONUS')
+          AND e.tipo IN ('RESPOSTA_QUESTAO', 'RESPOSTA_BONUS', 'RESPOSTA_REDACAO')
           AND e.data >= date_trunc('month', CURRENT_DATE)
           AND e.data <  date_trunc('month', CURRENT_DATE) + INTERVAL '1 month'
           AND (
             (e.json_context->>'area' = 'HUMANAS'    AND g.humanas   = TRUE) OR
             (e.json_context->>'area' = 'EXATAS'     AND g.exatas     = TRUE) OR
             (e.json_context->>'area' = 'LINGUAGENS' AND g.linguagens = TRUE) OR
-            (e.json_context->>'area' = 'NATUREZAS'  AND g.naturezas  = TRUE)
+            (e.json_context->>'area' = 'NATUREZAS'  AND g.naturezas  = TRUE) OR
+            (e.json_context->>'area' = 'REDACAO')
           )
         """, nativeQuery = true)
     int xpMensalNoGrupo(UUID usuarioId, UUID grupoId);
@@ -258,7 +261,7 @@ public interface EventRepository extends JpaRepository<Event, Long> {
       ON e.data >= m.mes_inicio
      AND e.data <  m.mes_inicio + interval '1 month'
      AND e.id_usuario = :usuarioId
-     AND e.tipo IN ('RESPOSTA_QUESTAO', 'RESPOSTA_BONUS')
+     AND e.tipo IN ('RESPOSTA_QUESTAO', 'RESPOSTA_BONUS', 'RESPOSTA_REDACAO')
     GROUP BY mes
     ORDER BY mes
   """, nativeQuery = true)
@@ -296,13 +299,14 @@ public interface EventRepository extends JpaRepository<Event, Long> {
         FROM grupo_usuario gu
         JOIN grupos g ON g.id = gu.grupo_id
         LEFT JOIN event e ON e.id_usuario = gu.usuario_id
-          AND e.tipo IN ('RESPOSTA_QUESTAO', 'RESPOSTA_BONUS')
+          AND e.tipo IN ('RESPOSTA_QUESTAO', 'RESPOSTA_BONUS', 'RESPOSTA_REDACAO')
           AND e.data >= CURRENT_DATE - INTERVAL '1 day'
           AND (
             (e.json_context->>'area' = 'HUMANAS'    AND g.humanas    = TRUE) OR
             (e.json_context->>'area' = 'EXATAS'     AND g.exatas     = TRUE) OR
             (e.json_context->>'area' = 'LINGUAGENS' AND g.linguagens = TRUE) OR
-            (e.json_context->>'area' = 'NATUREZAS'  AND g.naturezas  = TRUE)
+            (e.json_context->>'area' = 'NATUREZAS'  AND g.naturezas  = TRUE) OR
+            (e.json_context->>'area' = 'REDACAO')
           )
         WHERE gu.grupo_id = :grupoId
         GROUP BY gu.usuario_id

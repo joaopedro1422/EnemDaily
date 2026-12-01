@@ -101,6 +101,33 @@
       @if (avisoGeracao) { <p class="aviso">{{ avisoGeracao }}</p> }
     </section>
 
+    @if (redacao; as r) {
+      <section class="cartao redacao-hoje" aria-labelledby="t-redacao">
+        <div class="cartao-cab">
+          <h2 id="t-redacao"><ed-icone nome="pen-line" [tamanho]="17" />Redação de hoje</h2>
+          <div class="seg" role="group" aria-label="Visibilidade">
+            <button type="button" [class.on]="r.visivelHoje" [disabled]="salvandoRedacao" (click)="ativarRedacao(true)">Ativada</button>
+            <button type="button" [class.on]="!r.visivelHoje" [disabled]="salvandoRedacao" (click)="ativarRedacao(false)">Desativada</button>
+          </div>
+        </div>
+        <ul class="red-opcoes">
+          @for (o of r.opcoes; track o.id) {
+            <li>
+              <button type="button" class="red-opcao" [class.on]="dinamicaMarcada === o.id" [disabled]="salvandoRedacao" (click)="escolherDinamica(o.id)">
+                <span class="red-radio" aria-hidden="true"></span>
+                <span class="red-txt"><b>{{ o.rotulo }}</b><small>{{ o.competencia }} · {{ o.questoes }} {{ o.questoes === 1 ? 'questão' : 'questões' }}</small></span>
+              </button>
+            </li>
+          } @empty {
+            <li class="red-vazio">Nenhuma questão de redação no banco.</li>
+          }
+        </ul>
+        @if (r.manual) {
+          <button class="adm-btn-mini red-voltar" type="button" [disabled]="salvandoRedacao" (click)="voltarRegraDaSexta()">Voltar à regra da sexta</button>
+        }
+      </section>
+    }
+
     <section class="cartao atividade" aria-labelledby="t-ativ">
       <div class="cartao-cab">
         <h2 id="t-ativ"><ed-icone nome="calendar" [tamanho]="17" />Atividade</h2>

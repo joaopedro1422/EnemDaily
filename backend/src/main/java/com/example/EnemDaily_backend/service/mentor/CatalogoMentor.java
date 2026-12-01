@@ -49,6 +49,14 @@ public class CatalogoMentor {
     private final LocalDate prova;
     private final boolean provaConfirmada;
     private final Map<String, String> orientacao;
+    private final Map<String, Double> pesoNoDesafio;
+
+    /**
+     * Ajustes do peso na questão do dia, por cima da incidência. Interpretação de Texto cai muito no ENEM, mas a
+     * força dela na prova vem de textos reais (obras, autores, pesquisas), que a IA não reproduz com a mesma
+     * qualidade: no desafio ela pesa menos e abre espaço para os outros assuntos de Linguagens.
+     */
+    private static final Map<String, Double> PESO_FIXO_NO_DESAFIO = Map.of(chave(3, "Interpretação de Texto"), 2.5);
 
     private volatile Map<Long, ItemCatalogo> itens = Map.of();
     private volatile Map<Long, String> conteudoPorAssunto = Map.of();
@@ -67,6 +75,16 @@ public class CatalogoMentor {
         Map<String, String> o = new LinkedHashMap<>();
         raiz.path("orientacao").fields().forEachRemaining(e -> o.put(e.getKey(), e.getValue().asText()));
         this.orientacao = Collections.unmodifiableMap(o);
+        Map<String, Double> pesos = new HashMap<>();
+        for (JsonNode n : raiz.path("assuntos")) {
+            double inc = n.path("incidencia").asDouble(0);
+            // A questão do dia é a mesma para todos: Inglês e Espanhol dividem as 5 questões de língua estrangeira.
+            if (n.hasNonNull("lingua")) inc /= 2;
+            String k = chave(n.path("area").asInt(), n.path("nome").asText());
+            if (PESO_FIXO_NO_DESAFIO.containsKey(k)) inc = PESO_FIXO_NO_DESAFIO.get(k);
+            if (inc > 0) pesos.put(k, inc);
+        }
+        this.pesoNoDesafio = Collections.unmodifiableMap(pesos);
     }
 
     public LocalDate prova() { return prova; }
@@ -74,6 +92,12 @@ public class CatalogoMentor {
     public boolean provaConfirmada() { return provaConfirmada; }
 
     public Map<String, String> orientacao() { return orientacao; }
+
+    /** Quanto o assunto pesa na escolha da questão do dia: questões por prova, em média (inclui os que ficam fora do plano). */
+    public OptionalDouble pesoNoDesafio(int area, String nome) {
+        Double p = pesoNoDesafio.get(chave(area, nome));
+        return p == null ? OptionalDouble.empty() : OptionalDouble.of(p);
+    }
 
     public Map<Long, ItemCatalogo> itens() {
         recarregarSeVencido();

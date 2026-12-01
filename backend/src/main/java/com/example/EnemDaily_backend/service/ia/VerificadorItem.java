@@ -124,6 +124,30 @@ public final class VerificadorItem {
         return new Resultado(a, calculado);
     }
 
+    /**
+     * Ache o erro: cada alternativa é um trecho tocável dentro do parágrafo, então precisa aparecer
+     * exatamente uma vez, idêntica, e os trechos não podem se sobrepor.
+     */
+    public static List<String> trechosNoTexto(ItemElaborado item) {
+        List<String> erros = new ArrayList<>();
+        String base = item.textoBase() == null || item.textoBase().paragrafos() == null ? ""
+                : item.textoBase().paragrafos().stream().map(VerificadorItem::texto).collect(Collectors.joining("\n"));
+        List<int[]> faixas = new ArrayList<>();
+        for (AlternativaElaborada alt : item.alternativas() == null ? List.<AlternativaElaborada>of() : item.alternativas()) {
+            String t = texto(alt.texto());
+            if (t.isBlank()) continue;
+            int i = base.indexOf(t);
+            if (i < 0) { erros.add("O trecho \"" + t + "\" não aparece idêntico no parágrafo. Copie as alternativas caractere por caractere."); continue; }
+            if (base.indexOf(t, i + 1) >= 0) erros.add("O trecho \"" + t + "\" aparece mais de uma vez no parágrafo. Escolha um trecho único.");
+            int fim = i + t.length();
+            for (int[] f : faixas) if (i < f[1] && f[0] < fim) erros.add("O trecho \"" + t + "\" se sobrepõe a outra alternativa.");
+            faixas.add(new int[]{i, fim});
+            int palavras = contarPalavras(t);
+            if (palavras > 10) erros.add("O trecho \"" + t + "\" é longo demais para tocar (" + palavras + " palavras; use até 8).");
+        }
+        return erros;
+    }
+
     private static void verificarTabela(Tabela t, List<Alerta> a) {
         int colunas = t.colunas() == null ? 0 : t.colunas().size();
         if (colunas == 0) { a.add(erro("A tabela está sem colunas.")); return; }

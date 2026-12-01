@@ -22,7 +22,18 @@ export interface DiaAtividade { dia: string; respostas: number; ativos: number; 
 export interface DetalheDia {
   dia: string; respostas: number; ativos: number; acertos: number; completaram4: number; novosCadastros: number;
   porArea: { area: string; respostas: number; acertos: number }[];
-  questoes: { area: number; id: number; assunto: string; modelo: string }[];
+  questoes: { area: number | null; id: number; assunto: string; modelo: string }[];
+}
+
+export interface OpcaoDinamica { id: string; rotulo: string; competencia: string; questoes: number; }
+export interface ControleRedacao {
+  dia: string;
+  manual: boolean;
+  ativo: boolean;
+  dinamica: string | null;
+  visivelHoje: boolean;
+  dinamicaHoje: string | null;
+  opcoes: OpcaoDinamica[];
 }
 
 export interface EstadoGeracao {
@@ -109,6 +120,18 @@ export class AdminService {
 
   excluirConteudo(assuntoId: number): Observable<unknown> {
     return this.http.delete(`${this.base}/conteudos/${assuntoId}`, { headers: this.headers });
+  }
+
+  controleRedacao(): Observable<ControleRedacao> {
+    return this.http.get<ControleRedacao>(`${APIURL}/api/questoes/redacao/controle`, { headers: this.headers });
+  }
+
+  definirControleRedacao(ativo: boolean, dinamica: string | null): Observable<ControleRedacao> {
+    return this.http.put<ControleRedacao>(`${APIURL}/api/questoes/redacao/controle`, { ativo, dinamica }, { headers: this.headers });
+  }
+
+  limparControleRedacao(): Observable<ControleRedacao> {
+    return this.http.delete<ControleRedacao>(`${APIURL}/api/questoes/redacao/controle`, { headers: this.headers });
   }
 
   statusGeracao(): Observable<Record<string, EstadoGeracao>> {

@@ -22,6 +22,12 @@ interface DiaSemana {
 }
 
 const LETRAS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+
+/** Segunda-feira da semana do resumo: no domingo é a semana que termina hoje; nos outros dias, a última semana fechada. */
+function inicioDaSemana(hoje: Date): Date {
+  const domingo = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - hoje.getDay());
+  return new Date(domingo.getFullYear(), domingo.getMonth(), domingo.getDate() - 6);
+}
 const ORDEM_SIMBOLO: ChaveArea[] = ['linguagens', 'humanas', 'naturezas', 'exatas'];
 
 @Component({
@@ -109,9 +115,9 @@ export class ResumoSemanalComponent implements OnInit, AfterViewInit, OnDestroy 
 
   private linhasDeExemplo(): LinhaResumoSemanal[] {
     const linhas: LinhaResumoSemanal[] = [];
-    const hoje = new Date();
+    const inicio = inicioDaSemana(new Date());
     [4, 3, 4, 2, 0, 3, 4].forEach((qtd, i) => {
-      const d = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 6 + i);
+      const d = new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate() + i);
       const dia = d.toLocaleDateString('sv-SE');
       ['LINGUAGENS', 'HUMANAS', 'NATUREZAS', 'EXATAS'].forEach((area, k) => {
         if (qtd === 0) return;
@@ -125,8 +131,9 @@ export class ResumoSemanalComponent implements OnInit, AfterViewInit, OnDestroy 
   private aplicar(linhas: LinhaResumoSemanal[]) {
     const u = this.usuario!;
     const hoje = new Date();
-    const inicio = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 6);
-    this.periodo = `${inicio.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '')} – ${hoje.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '')}`;
+    const inicio = inicioDaSemana(hoje), fim = new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate() + 6);
+    const chaveHoje = hoje.toLocaleDateString('sv-SE');
+    this.periodo = `${inicio.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '')} – ${fim.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '')}`;
 
     const porArea: Record<ChaveArea, { r: number; a: number }> = { linguagens: { r: 0, a: 0 }, humanas: { r: 0, a: 0 }, naturezas: { r: 0, a: 0 }, exatas: { r: 0, a: 0 } };
     this.dias = Array.from({ length: 7 }, (_, i) => {
@@ -143,7 +150,7 @@ export class ResumoSemanalComponent implements OnInit, AfterViewInit, OnDestroy 
         if (porArea[k]) { porArea[k].r += l.respondidas; porArea[k].a += l.acertos; }
       });
       return {
-        data, letra: LETRAS[data.getDay()], hoje: i === 6,
+        data, letra: LETRAS[data.getDay()], hoje: chave === chaveHoje,
         respondidas: doDia.reduce((s, l) => s + l.respondidas, 0),
         acertos: doDia.reduce((s, l) => s + l.acertos, 0),
         xp: doDia.reduce((s, l) => s + l.xp, 0),

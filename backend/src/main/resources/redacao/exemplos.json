@@ -1,0 +1,94 @@
+{
+  "descricao": "Questões da Sexta da redação escritas à mão, para testar sem gastar com a IA. Só são gravadas no banco com enemdaily.redacao.exemplos=true, e cada uma só entra se o dia dela ainda não tiver questão de redação. Para ver a de um dia, use enemdaily.questao.data-fixa=AAAA-MM-DD e enemdaily.redacao.todo-dia=true.",
+  "questoes": [
+    {
+      "data": "2026-12-01",
+      "dinamica": "ache_o_erro",
+      "assunto": "Ache o erro",
+      "tags": "crase antes de verbo",
+      "competencia": "C1 - Domínio da modalidade escrita formal",
+      "habilidade": "Critério - Crase só ocorre na fusão da preposição \"a\" com o artigo feminino \"a\"",
+      "texto": [
+        "Tema: \"Desafios para a inclusão digital da população idosa no Brasil\"",
+        "“Em primeiro lugar, cabe destacar que a digitalização acelerada dos serviços públicos transferiu para a tela do celular tarefas antes resolvidas no balcão. Nesse cenário, muitos idosos, haja vista a falta de familiaridade com aplicativos, passaram à depender de parentes para agendar consultas e acessar benefícios. Essa dependência, à medida que se prolonga, fragiliza a autonomia desse grupo e o expõe a golpes virtuais, que se aproveitam justamente da insegurança de quem não domina as ferramentas.”"
+      ],
+      "enunciado": "No trecho, a expressão que apresenta desvio da norma-padrão é",
+      "alternativas": [
+        {
+          "texto": "haja vista a falta",
+          "correta": false,
+          "analise": "<p>Está correta. <b>Haja vista</b> é uma expressão fixa, com o sentido de \"considerando\", e na norma-padrão fica invariável. Por isso, \"haja vista a falta de familiaridade\" não tem desvio, mesmo que pareça estranho a quem nunca usou a expressão.</p>"
+        },
+        {
+          "texto": "passaram à depender",
+          "correta": true,
+          "analise": "<p>Aqui está o desvio. <b>Não há crase antes de verbo</b>: na locução \"passar a + infinitivo\", o \"a\" é só preposição, e não existe artigo feminino para se fundir com ela (verbo não recebe artigo). O correto é <b>\"passaram a depender\"</b>. Na redação, esse tipo de desvio pesa na Competência 1.</p>"
+        },
+        {
+          "texto": "à medida que se prolonga",
+          "correta": false,
+          "analise": "<p>Está correta. <b>À medida que</b> é uma locução conjuntiva formada com uma palavra feminina (\"medida\") e, por isso, leva acento grave. Ela indica proporção: quanto mais a dependência se prolonga, mais a autonomia se fragiliza.</p>"
+        },
+        {
+          "texto": "o expõe a golpes virtuais",
+          "correta": false,
+          "analise": "<p>Está correta. Diante de palavra masculina (\"golpes\") só existe a preposição \"a\", sem artigo feminino, então <b>não há crase</b>. O pronome \"o\" retoma \"esse grupo\" com a concordância certa.</p>"
+        },
+        {
+          "texto": "que se aproveitam",
+          "correta": false,
+          "analise": "<p>Está correta. O pronome relativo \"que\" atrai o pronome oblíquo para antes do verbo (<b>próclise</b>), e o verbo fica no plural porque concorda com o antecedente \"golpes virtuais\". Escrever \"aproveitam-se\" depois do \"que\" é que seria inadequado.</p>"
+        }
+      ],
+      "resolucao": "<p>A crase é a fusão da preposição <b>a</b> com o artigo feminino <b>a</b>. Para ela existir, as duas condições precisam estar presentes: um termo que exija a preposição e uma palavra feminina que aceite o artigo.</p><p>Em \"passaram à depender\", o termo seguinte é um verbo, e verbo não recebe artigo. Sobra só a preposição exigida pela locução \"passar a\", então o certo é <b>\"passaram a depender\"</b>. Os outros trechos são construções que costumam gerar dúvida, mas estão corretas: \"haja vista\" é invariável, \"à medida que\" é locução feminina com crase, \"a golpes\" é masculino e \"que se aproveitam\" tem a próclise atraída pelo relativo.</p>",
+      "explicacao": "<p>A <b>Competência 1</b> avalia o domínio da escrita formal: ortografia, acentuação, concordância, regência, pontuação e, entre os desvios mais frequentes nas redações, a <b>crase</b>. Cada desvio pesa, e a nota máxima só aceita desvios pontuais, sem reincidência.</p><p>O jeito mais seguro de decidir é testar as duas condições da crase:</p><ul><li><b>Existe preposição?</b> Algum termo pede \"a\" (ir a, referir-se a, passar a).</li><li><b>Existe artigo feminino?</b> A palavra seguinte é feminina e aceita \"a\".</li></ul><p>Se faltar uma das duas, não há crase. Por isso ela nunca aparece antes de verbo, de palavra masculina, de pronomes como \"esta\" e \"ela\" e entre palavras repetidas (\"cara a cara\"). Já as locuções formadas com palavra feminina, como \"à medida que\", \"às vezes\" e \"à noite\", levam o acento.</p><p>Um teste rápido é trocar a palavra feminina por uma masculina: se aparecer \"ao\", há crase. \"Refiro-me à proposta\" vira \"refiro-me ao projeto\", então leva acento. Com verbo isso nunca funciona, e a forma fica sem crase: \"começou a estudar\", \"voltou a investir\", \"passaram a depender\".</p>"
+    },
+    {
+      "data": "2026-12-04",
+      "dinamica": "lacunas",
+      "assunto": "Complete as lacunas",
+      "tags": "conectivos e relações lógicas",
+      "competencia": "C4 - Mecanismos linguísticos da argumentação",
+      "habilidade": "Critério - O conectivo precisa expressar a relação lógica certa entre as ideias",
+      "texto": [
+        "Tema: \"Caminhos para combater o desperdício de alimentos no Brasil\"",
+        "“O Brasil está entre os maiores produtores de alimentos do mundo. [[1]], milhões de brasileiros ainda convivem com a insegurança alimentar, enquanto toneladas de comida se perdem ao longo da cadeia produtiva. Esse paradoxo se explica, em grande parte, pela precariedade da logística: [[2]] as estradas são ruins e faltam câmaras frias, boa parte das frutas e hortaliças estraga antes de chegar ao consumidor. [[3]], combater o desperdício exige investir em infraestrutura, e não apenas pedir que as famílias reaproveitem sobras.”"
+      ],
+      "enunciado": "Complete o trecho com os conectivos que estabelecem as relações lógicas adequadas entre as ideias.",
+      "alternativas": [
+        {
+          "texto": "No entanto",
+          "correta": true,
+          "lacuna": 1,
+          "analise": "<p>Vai no <b>primeiro espaço</b>. O trecho afirma que o Brasil produz muitos alimentos e, em seguida, que milhões passam fome: as ideias se opõem. \"No entanto\" expressa essa <b>oposição</b> e cria o paradoxo que o parágrafo vai explicar.</p>"
+        },
+        {
+          "texto": "como",
+          "correta": true,
+          "lacuna": 2,
+          "analise": "<p>Vai no <b>segundo espaço</b>. \"Como\" no início da oração indica <b>causa</b>: estradas ruins e falta de câmaras frias são o motivo de as frutas estragarem. É a relação que explica a precariedade da logística anunciada antes dos dois-pontos.</p>"
+        },
+        {
+          "texto": "Portanto",
+          "correta": true,
+          "lacuna": 3,
+          "analise": "<p>Vai no <b>terceiro espaço</b>. Depois de mostrar que a perda acontece na logística, o participante tira uma <b>conclusão</b>: o combate ao desperdício passa pela infraestrutura. \"Portanto\" amarra essa consequência ao que foi explicado.</p>"
+        },
+        {
+          "texto": "Além disso",
+          "correta": false,
+          "lacuna": null,
+          "analise": "<p>Não entra em nenhum espaço. \"Além disso\" indica <b>adição</b>, para somar um argumento novo do mesmo lado. No primeiro espaço apagaria a oposição entre produzir muito e haver fome; no terceiro, apresentaria como simples acréscimo o que é uma conclusão.</p>"
+        },
+        {
+          "texto": "embora",
+          "correta": false,
+          "lacuna": null,
+          "analise": "<p>Não entra em nenhum espaço. \"Embora\" indica <b>concessão</b> (algo que não impede o fato principal) e pede verbo no subjuntivo (\"embora as estradas sejam ruins\"). No segundo espaço, inverteria o sentido: as estradas ruins não são um obstáculo superado, são a causa da perda.</p>"
+        }
+      ],
+      "resolucao": "<p>Leia o trecho perguntando qual é a relação entre cada par de ideias:</p><ul><li><b>Espaço 1 · oposição:</b> o país produz muito, mas milhões passam fome. O conectivo é <b>\"No entanto\"</b>.</li><li><b>Espaço 2 · causa:</b> a logística precária é o motivo da perda. O conectivo é <b>\"como\"</b>.</li><li><b>Espaço 3 · conclusão:</b> se a perda está na logística, a solução passa pela infraestrutura. O conectivo é <b>\"Portanto\"</b>.</li></ul><p>\"Além disso\" (adição) e \"embora\" (concessão) não expressam nenhuma dessas relações.</p>",
+      "explicacao": "<p>A <b>Competência 4</b> avalia como as ideias se ligam: entre os parágrafos, entre as frases e dentro delas. Os conectivos são a principal ferramenta, e o corretor observa duas coisas: se você usa um <b>repertório variado</b> de conectivos e se cada um expressa a <b>relação lógica certa</b>. Usar \"portanto\" onde há oposição, ou \"além disso\" para concluir, é inadequação e derruba a nota.</p><p>Antes de escolher o conectivo, pergunte que relação existe entre as ideias:</p><ul><li><b>Oposição:</b> no entanto, contudo, todavia, entretanto.</li><li><b>Causa:</b> porque, visto que, já que, como (no início da frase).</li><li><b>Conclusão:</b> portanto, logo, assim, dessa forma.</li><li><b>Adição:</b> além disso, ademais, também.</li><li><b>Concessão:</b> embora, ainda que, mesmo que (com verbo no subjuntivo).</li></ul><p>Um bom exercício é reler o parágrafo trocando o conectivo por \"e isso se opõe a\", \"e isso acontece porque\" ou \"e por isso\". Se a frase continuar fazendo sentido, a relação está certa. Por exemplo: \"A evasão escolar cresceu. <b>Por isso</b>, programas de permanência estudantil se tornaram urgentes.\"</p>"
+    }
+  ]
+}

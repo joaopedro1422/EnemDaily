@@ -4,7 +4,7 @@ import { CarregandoComponent } from '../shared/carregando/carregando.component';
 import { Recomendacao, UsuarioService } from '../services/usuario.service';
 import { ConteudoService } from '../services/conteudo.service';
 import { chaveConteudoDaQuestao } from '../models/conteudo';
-import { BonusStatus } from '../models/questao';
+import { BonusStatus, RedacaoStatus } from '../models/questao';
 import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
@@ -262,6 +262,17 @@ export class HomeComponentComponent implements OnInit, OnDestroy {
   }
   abrirBonus() { this.router.navigate(['/desafio', 'bonus']); }
 
+  redacao: RedacaoStatus | null = null;
+  private redacaoPedida = '';
+  private carregarRedacao(usuario: Usuario) {
+    if (usuario.demo) { this.redacao = null; return; }
+    const chave = usuario.id + '|' + new Date().toDateString();
+    if (chave === this.redacaoPedida) return;
+    this.redacaoPedida = chave;
+    this.questaoService.getRedacao().subscribe({ next: r => (this.redacao = r?.disponivel ? r : null), error: () => (this.redacao = null) });
+  }
+  abrirRedacao() { this.router.navigate(['/desafio', 'redacao']); }
+
   abrirConfirmacao(area: ChaveArea) {
     const linha = this.linhasDia.find(l => l.info.chave === area);
     if (!linha || (linha.estado === 'pendente' && !linha.disponivel)) return;
@@ -402,6 +413,7 @@ export class HomeComponentComponent implements OnInit, OnDestroy {
 
     this.carregarRecomendacao(usuario);
     this.carregarBonus(usuario);
+    this.carregarRedacao(usuario);
     this.xpAno = (usuario.xpAnoAreas ?? []).reduce((s, m) => s + (m.naturezas ?? 0) + (m.humanas ?? 0) + (m.linguagens ?? 0) + (m.exatas ?? 0), 0);
     if (this.canvas) this.desenharGrafico();
   }

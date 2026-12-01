@@ -44,6 +44,9 @@ public class PromptsQuestao {
     private final String resolvedor;
     private final String revisor;
     private final Map<AreaEnum, String> modulos = new EnumMap<>(AreaEnum.class);
+    private final String elaboradorRedacao;
+    private final String moduloRedacao;
+    private final Map<String, String> dinamicasRedacao = new java.util.HashMap<>();
     private final JsonNode esquemaElaborador;
     private final JsonNode esquemaResolvedor;
     private final JsonNode esquemaRevisor;
@@ -53,6 +56,9 @@ public class PromptsQuestao {
         resolvedor = ler("prompts/resolvedor.md");
         revisor = ler("prompts/revisor.md");
         AREAS.forEach((area, info) -> modulos.put(area, ler("prompts/area-" + info.chave() + ".md")));
+        elaboradorRedacao = ler("prompts/redacao/elaborador.md");
+        moduloRedacao = ler("prompts/redacao/modulo.md");
+        DinamicasRedacao.TODAS.forEach(d -> dinamicasRedacao.put(d.id(), ler("prompts/redacao/dinamicas/" + d.id() + ".md")));
         try {
             esquemaElaborador = mapper.readTree(ler("prompts/esquemas/elaborador.json"));
             esquemaResolvedor = mapper.readTree(ler("prompts/esquemas/resolvedor.json"));
@@ -84,6 +90,36 @@ public class PromptsQuestao {
 
     public String instrucoesResolvedor(AreaEnum area) {
         return resolvedor + "\n\n<area>" + AREAS.get(area).nome() + "</area>\n";
+    }
+
+    // ───────────── Sexta da redação ─────────────
+
+    public String instrucoesElaboradorRedacao(DinamicasRedacao.Dinamica d) {
+        return elaboradorRedacao + "\n\n" + moduloRedacao + "\n\n" + dinamicasRedacao.get(d.id());
+    }
+
+    public String instrucoesRevisorRedacao(DinamicasRedacao.Dinamica d) {
+        return revisor + "\n\n" + moduloRedacao + "\n\n<dinamica_pedida_ao_elaborador>\n" + dinamicasRedacao.get(d.id()) + "\n</dinamica_pedida_ao_elaborador>";
+    }
+
+    public String instrucoesResolvedorRedacao() {
+        return resolvedor + "\n\n" + moduloRedacao + "\n\nNas questões de redação, \"conhecimento consolidado\" é a grade de correção do ENEM descrita acima e a gramática normativa.";
+    }
+
+    public String tarefaRedacao(DinamicasRedacao.Dinamica d, LocalDate dia, List<String> recentes) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("<tarefa>\nElabore a questão da Sexta da redação do enem.daily.\n")
+                .append("- Dinâmica: ").append(d.rotulo()).append(" (siga exatamente as instruções da dinâmica).\n")
+                .append("- Competência principal: ").append(d.competencia()).append(".\n")
+                .append("- Dificuldade: média, uma questão que cerca de metade dos estudantes acerta e que separa quem conhece o critério da banca.\n")
+                .append("- Data de publicação: ").append(DATA.format(dia)).append(".\n")
+                .append("</tarefa>\n");
+        if (!recentes.isEmpty()) {
+            sb.append("\n<questoes_de_redacao_recentes>\nTemas e trechos usados recentemente. Escolha um tema de outra área e não repita situações:\n");
+            recentes.forEach(r -> sb.append("- ").append(r).append("\n"));
+            sb.append("</questoes_de_redacao_recentes>\n");
+        }
+        return sb.toString();
     }
 
     public String tarefa(AreaEnum area, String assunto, LocalDate dia, List<Referencia> referencias, List<Recente> recentes) {
@@ -153,9 +189,13 @@ public class PromptsQuestao {
     }
 
     public String paraRevisar(AreaEnum area, ItemMontado m, VerificadorItem.Resultado lint) {
+        return paraRevisar(AREAS.get(area).nome(), m, lint);
+    }
+
+    public String paraRevisar(String nomeArea, ItemMontado m, VerificadorItem.Resultado lint) {
         ItemElaborado it = m.item();
         StringBuilder sb = new StringBuilder("<item>\n");
-        sb.append("Área: ").append(AREAS.get(area).nome()).append("\n")
+        sb.append("Área: ").append(nomeArea).append("\n")
                 .append("Disciplina: ").append(it.disciplina()).append("\n")
                 .append("Competência declarada: ").append(it.competencia()).append("\n")
                 .append("Habilidade declarada: ").append(it.habilidade()).append("\n")

@@ -44,6 +44,8 @@ public class QuestaoGen implements Serializable {
     @Column(columnDefinition = "TEXT")
     private String tabela;
     private String modeloIa;
+    /** Só nas questões da Sexta da redação (área nula): id da dinâmica, como "ache_o_erro". */
+    private String dinamica;
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "questao_id")
     @OrderBy("id ASC")

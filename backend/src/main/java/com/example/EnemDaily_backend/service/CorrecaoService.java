@@ -54,6 +54,28 @@ public class CorrecaoService {
         this.mapper = mapper;
     }
 
+    public record Acertos(int respostas, int pct) {}
+
+    private record AcertosEmCache(Acertos valor, long em) {}
+    private static final long CACHE_ACERTOS_MS = 120_000;
+    private final java.util.concurrent.ConcurrentHashMap<Long, AcertosEmCache> cacheAcertos = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Quantos responderam a questão no desafio do dia e quantos por cento acertaram. */
+    public Acertos acertos(long questaoId) {
+        long agora = System.currentTimeMillis();
+        AcertosEmCache c = cacheAcertos.get(questaoId);
+        if (c != null && agora - c.em() < CACHE_ACERTOS_MS) return c.valor();
+        Map<String, Object> r = jdbc.queryForMap("""
+                select count(*)::int as respostas,
+                       coalesce(sum(case when json_context->>'acerto' = 'true' then 1 else 0 end), 0)::int as acertos
+                from event where tipo in ('RESPOSTA_QUESTAO', 'RESPOSTA_REDACAO') and json_context->>'questaoId' = ?""", String.valueOf(questaoId));
+        int respostas = ((Number) r.get("respostas")).intValue(), acertos = ((Number) r.get("acertos")).intValue();
+        Acertos valor = new Acertos(respostas, respostas == 0 ? 0 : (int) Math.round(100.0 * acertos / respostas));
+        if (cacheAcertos.size() > 2000) cacheAcertos.clear();
+        cacheAcertos.put(questaoId, new AcertosEmCache(valor, agora));
+        return valor;
+    }
+
     public Revisao revisar(String areaTexto, Usuario usuario) {
         AreaEnum area = AreaEnum.parse(areaTexto);
         QuestaoGen q = questoes.getQuestaoDia(area);

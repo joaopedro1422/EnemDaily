@@ -1,4 +1,5 @@
-import { Component, Input, OnChanges, inject } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { AsyncPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Observable, of } from 'rxjs';
@@ -6,6 +7,10 @@ import { ConteudoService } from '../../services/conteudo.service';
 import { ResumoConteudo } from '../../models/conteudo';
 import { Questao } from '../../models/questao';
 import { IconeComponent } from '../icone/icone.component';
+import { APIURL } from '../../models/Environment';
+
+/** Abaixo disso a porcentagem engana mais do que informa. */
+const MINIMO_DE_RESPOSTAS = 5;
 
 @Component({
   selector: 'ed-resolucao',
@@ -15,11 +20,14 @@ import { IconeComponent } from '../icone/icone.component';
     <section class="rs" aria-label="Resolução comentada">
       <header class="rs-cab">
         <span class="rs-rot">Resolução comentada</span>
-        <span class="rs-gab">Gabarito <b>{{ letraCerta }}</b></span>
+        <span class="rs-cab-dir">
+          @if (pctAcertos !== null) { <span class="rs-pct"><b>{{ pctAcertos }}%</b> acertaram</span> }
+          @if (!lacunas) { <span class="rs-gab">Gabarito <b>{{ letraCerta }}</b></span> }
+        </span>
       </header>
 
       @if (questao.resolucao) {
-        @if (temAnalises) {
+        @if (temAnalises && !lacunas) {
           <div class="rs-foco">
             @for (i of destaques; track i) {
               @if (questao.alternativas[i]; as alt) {
@@ -44,15 +52,15 @@ import { IconeComponent } from '../icone/icone.component';
         </details>
 
         @if (temAnalises) {
-          <details class="rs-exp">
-            <summary><ed-icone nome="clipboard-list" [tamanho]="15" />Todas as alternativas<ed-icone class="rs-seta" nome="chevron-down" [tamanho]="18" /></summary>
+          <details class="rs-exp" [open]="lacunas">
+            <summary><ed-icone nome="clipboard-list" [tamanho]="15" />{{ lacunas ? 'Todas as opções' : 'Todas as alternativas' }}<ed-icone class="rs-seta" nome="chevron-down" [tamanho]="18" /></summary>
             <ol class="rs-alts rs-exp-corpo">
               @for (alt of questao.alternativas; track $index; let i = $index) {
                 <li class="rs-alt" [class.certa]="alt.correta" [class.sua]="i === selecionada">
                   <span class="rs-letra" aria-hidden="true">{{ letras[i] }}</span>
                   <div class="rs-alt-corpo">
                     <div class="rs-alt-topo">
-                      <span class="rs-veredito">{{ alt.correta ? 'Certa' : 'Errada' }}</span>
+                      <span class="rs-veredito">{{ lacunas ? (alt.lacuna ? 'Espaço ' + alt.lacuna : 'Não entra') : alt.correta ? 'Certa' : 'Errada' }}</span>
                       @if (i === selecionada) { <span class="rs-sua">Sua resposta</span> }
                     </div>
                     <p class="rs-alt-texto" [innerHTML]="alt.texto"></p>
@@ -91,6 +99,9 @@ import { IconeComponent } from '../icone/icone.component';
     .rs { display: grid; gap: 4px; padding: 18px; background: var(--ed-folha); border: 1px solid var(--ed-pauta); border-radius: var(--ed-r-cartao); }
     .rs-cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--ed-pauta); }
     .rs-rot { font-size: 11.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--ed-tinta-3); }
+    .rs-cab-dir { display: inline-flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+    .rs-pct { font-size: 13px; font-weight: 600; color: var(--ed-tinta-2); white-space: nowrap; }
+    .rs-pct b { font-weight: 800; color: var(--ed-tinta); }
     .rs-gab { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ed-tinta-2); }
     .rs-gab b { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--ed-ok); color: var(--ed-ok); font-weight: 800; }
 
@@ -140,9 +151,15 @@ import { IconeComponent } from '../icone/icone.component';
 })
 export class ResolucaoComponent implements OnChanges {
   private conteudos = inject(ConteudoService);
+  private http = inject(HttpClient);
   conteudo$: Observable<ResumoConteudo | null> = of(null);
+  pctAcertos: number | null = null;
 
-  ngOnChanges() {
+  /** Mostra quantos por cento acertaram (só no desafio, onde a questão é a mesma para todos). */
+  @Input() comunidade = false;
+
+  ngOnChanges(mud: SimpleChanges) {
+    if (mud['questao'] || mud['comunidade']) this.buscarAcertos();
     this.conteudo$ = this.questao?.area && this.questao.assunto ? this.conteudos.doAssunto(this.questao.area, this.questao.assunto) : of(null);
   }
 
@@ -150,6 +167,16 @@ export class ResolucaoComponent implements OnChanges {
   @Input() selecionada: number | null = null;
 
   readonly letras = ['A', 'B', 'C', 'D', 'E'];
+
+  private buscarAcertos() {
+    this.pctAcertos = null;
+    const id = this.questao?.id;
+    if (!this.comunidade || !id) return;
+    this.http.get<{ respostas: number; pct: number }>(`${APIURL}/api/questoes/acertos/${id}`).subscribe({
+      next: r => { if (this.questao?.id === id && r && r.respostas >= MINIMO_DE_RESPOSTAS) this.pctAcertos = r.pct; },
+      error: () => {}
+    });
+  }
 
   get letraCerta(): string {
     const i = this.questao.alternativas.findIndex(a => a.correta);
@@ -161,6 +188,10 @@ export class ResolucaoComponent implements OnChanges {
     const marcada = this.selecionada;
     if (marcada === null || marcada < 0 || marcada === certa) return [marcada ?? certa].filter(i => i >= 0);
     return [marcada, certa].filter(i => i >= 0);
+  }
+
+  get lacunas(): boolean {
+    return this.questao?.dinamica === 'lacunas';
   }
 
   get temAnalises(): boolean {

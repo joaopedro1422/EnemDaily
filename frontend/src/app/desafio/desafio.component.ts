@@ -44,6 +44,14 @@ interface PecaEspera {
 
 const TEMPO_TOTAL = 210;
 
+const INFO_REDACAO: InfoArea = { chave: 'linguagens', sigla: 'RD', nome: 'Redação', icone: 'pen-line', cor: '#E0457B', corTexto: '#B4235A' };
+
+/** Trecho do parágrafo do Ache o erro: texto comum ou uma alternativa tocável. */
+interface TrechoAche { t: string; i: number | null; }
+
+/** Trecho do parágrafo das lacunas: texto comum ou um espaço (k = 0, 1, 2...). */
+interface TrechoLacuna { t: string; k: number | null; }
+
 @Component({
   selector: 'app-desafio',
   imports: [IconeComponent, CarregandoComponent, NovoEmblemaComponent, TextoBaseComponent, ResolucaoComponent, ResumoDiaComponent],
@@ -58,8 +66,17 @@ export class DesafioComponent implements OnInit, OnDestroy {
   questao: Questao | null = null;
   falhouCarregar = false;
   selecionada: number | null = null;
+  limite = TEMPO_TOTAL;
   tempoRestante = TEMPO_TOTAL;
-  readonly tempoTotal = TEMPO_TOTAL;
+  redacao = false;
+  rotuloRedacao = '';
+  xpRedacao = 30;
+  /** Ache o erro: o tema e os parágrafos com as alternativas tocáveis dentro do texto. */
+  acheTema = '';
+  acheParagrafos: TrechoAche[][] | null = null;
+  /** Lacunas: os parágrafos com os espaços e a opção posta em cada espaço. */
+  lacunasPars: TrechoLacuna[][] | null = null;
+  preenchidas: (number | null)[] = [];
   esgotou = false;
   resultado: 'acerto' | 'erro' | null = null;
   usuario: Usuario | null = null;
@@ -133,6 +150,7 @@ export class DesafioComponent implements OnInit, OnDestroy {
 
   private iniciar(param: string | null) {
     if (param === 'bonus') { this.iniciarBonus(); return; }
+    if (param === 'redacao') { this.iniciarRedacao(); return; }
     const info = AREAS.find(a => a.chave === param);
     if (!info) {
       this.router.navigate(['/Home']);
@@ -208,6 +226,138 @@ export class DesafioComponent implements OnInit, OnDestroy {
     });
   }
 
+  // Sexta da redação: uma questão que treina um conceito-base da redação, 30 XP fixos no acerto.
+  private iniciarRedacao() {
+    this.redacao = true;
+    this.area = INFO_REDACAO.chave;
+    this.info = INFO_REDACAO;
+    this.numero = 5;
+    const d = new Date();
+    this.codigoPagina = `*${String(d.getDate()).padStart(2, '0')}${String(d.getMonth() + 1).padStart(2, '0')}RED05*`;
+    this.questaoService.getRedacao().subscribe({
+      next: s => {
+        if (!s.disponivel) { this.router.navigate(['/Home']); return; }
+        this.rotuloRedacao = s.rotulo ?? '';
+        this.xpRedacao = s.xp;
+        this.limite = this.tempoRestante = s.tempoTotal || TEMPO_TOTAL;
+        if (s.respondida && s.revisao) {
+          const r = s.revisao;
+          this.revisao = true;
+          this.questao = r.questao;
+          this.selecionada = r.alternativa;
+          this.esgotou = r.alternativa === null && r.tempoGasto >= this.limite;
+          this.resultado = r.acerto ? 'acerto' : 'erro';
+          this.xpGanho = this.xpMostrado = r.xp;
+          this.tempoGasto = r.tempoGasto;
+          this.respondidaEm = r.respondidaEm;
+          this.carregou = true;
+          this.fase = 'resultado';
+          this.proxima = null;
+          this.montarAcheOErro();
+          this.montarLacunas(s.respostas);
+          return;
+        }
+        this.questao = s.questao ? { ...s.questao, dinamica: s.dinamica } : null;
+        this.carregou = !!this.questao;
+        this.montarAcheOErro();
+        this.montarLacunas();
+      },
+      error: () => { this.falhouCarregar = true; }
+    });
+  }
+
+  /**
+   * Ache o erro: transforma cada alternativa num trecho tocável dentro do parágrafo. Se algum trecho não
+   * for encontrado (ou o texto tiver marcação), a questão aparece no formato normal, com a lista de alternativas.
+   */
+  private montarAcheOErro() {
+    this.acheParagrafos = null;
+    this.acheTema = '';
+    const q = this.questao;
+    if (!q || q.dinamica !== 'ache_o_erro' || !q.texto || q.texto.includes('<')) return;
+    const pars = q.texto.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+    const tema = /^tema\s*:/i.test(pars[0] ?? '') ? pars.shift()! : '';
+    let achados = 0;
+    const resultado = pars.map(p => {
+      const marcas = q.alternativas
+        .map((a, i) => ({ i, t: a.texto.trim(), pos: a.texto.trim() ? p.indexOf(a.texto.trim()) : -1 }))
+        .filter(m => m.pos >= 0)
+        .sort((a, b) => a.pos - b.pos);
+      const segs: TrechoAche[] = [];
+      let cursor = 0;
+      for (const m of marcas) {
+        if (m.pos < cursor) return null;
+        if (m.pos > cursor) segs.push({ t: p.slice(cursor, m.pos), i: null });
+        segs.push({ t: m.t, i: m.i });
+        cursor = m.pos + m.t.length;
+        achados++;
+      }
+      if (cursor < p.length) segs.push({ t: p.slice(cursor), i: null });
+      return segs;
+    });
+    if (resultado.some(r => r === null) || achados !== q.alternativas.length) return;
+    this.acheTema = tema;
+    this.acheParagrafos = resultado as TrechoAche[][];
+  }
+
+  /** Lacunas: separa o texto nos marcadores [[1]], [[2]]... e prepara um espaço vazio para cada um. */
+  private montarLacunas(respostas: (number | null)[] | null = null) {
+    this.lacunasPars = null;
+    const q = this.questao;
+    if (!q || q.dinamica !== 'lacunas' || !q.texto) return;
+    const pars = q.texto.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+    this.acheTema = /^tema\s*:/i.test(pars[0] ?? '') ? pars.shift()! : '';
+    let total = 0;
+    this.lacunasPars = pars.map(p => p.split(/\[\[(\d+)\]\]/).map((t, j) => {
+      if (j % 2 === 0) return { t, k: null };
+      total = Math.max(total, +t);
+      return { t: '', k: +t - 1 };
+    }).filter(s => s.k !== null || s.t));
+    if (!respostas || this.preenchidas.length !== total) this.preenchidas = Array.from({ length: total }, (_, k) => respostas?.[k] ?? null);
+  }
+
+  get lacunas(): boolean { return !!this.lacunasPars; }
+
+  get podeEnviar(): boolean {
+    return this.lacunas ? this.preenchidas.length > 0 && this.preenchidas.every(p => p !== null) : this.selecionada !== null;
+  }
+
+  opcaoUsada(i: number): boolean { return this.preenchidas.includes(i); }
+
+  /** Toca numa opção: entra no primeiro espaço vazio; se já estava num espaço, sai dele. */
+  tocarOpcao(i: number) {
+    if (this.fase !== 'prova') return;
+    const onde = this.preenchidas.indexOf(i);
+    if (onde >= 0) { this.preenchidas[onde] = null; return; }
+    const vazio = this.preenchidas.indexOf(null);
+    if (vazio < 0) return;
+    this.preenchidas[vazio] = i;
+    this.som.caneta();
+  }
+
+  tocarLacuna(k: number) {
+    if (this.fase !== 'prova') return;
+    this.preenchidas[k] = null;
+  }
+
+  estadoLacuna(k: number): string {
+    const i = this.preenchidas[k];
+    if (this.fase !== 'resultado' || !this.questao) return i === null ? 'livre' : 'posta';
+    return i !== null && this.questao.alternativas[i]?.lacuna === k + 1 ? 'certa' : 'errada';
+  }
+
+  textoDaOpcao(i: number | null): string {
+    return i === null ? '' : this.questao?.alternativas[i]?.texto ?? '';
+  }
+
+  respostaCertaDaLacuna(k: number): string {
+    return this.questao?.alternativas.find(a => a.lacuna === k + 1)?.texto ?? '';
+  }
+
+  get lacunasCertas(): number {
+    return this.preenchidas.filter((_, k) => this.estadoLacuna(k) === 'certa').length;
+  }
+
   private abrirRevisao() {
     this.revisao = true;
     this.questaoService.getRevisao(this.area).subscribe({
@@ -256,7 +406,7 @@ export class DesafioComponent implements OnInit, OnDestroy {
         this.enviar();
       }
     }, 1000);
-    if (this.usuario && !this.bonus) {
+    if (this.usuario && !this.bonus && !this.redacao) {
       this.usuario[this.area].ultimaResposta = hojeISO();
       this.authService.atualizarUsuario(this.usuario);
     }
@@ -289,7 +439,7 @@ export class DesafioComponent implements OnInit, OnDestroy {
   }
 
   get pctTempo(): number {
-    return (this.tempoRestante / TEMPO_TOTAL) * 100;
+    return (this.tempoRestante / this.limite) * 100;
   }
 
   get alerta(): boolean {
@@ -316,10 +466,10 @@ export class DesafioComponent implements OnInit, OnDestroy {
 
   enviar() {
     if (!this.questao || this.fase !== 'prova') return;
-    if (this.selecionada === null && !this.esgotou) return;
+    if (!this.podeEnviar && !this.esgotou) return;
     this.pararRelogio();
     this.fase = 'corrigindo';
-    this.tempoGasto = TEMPO_TOTAL - this.tempoRestante;
+    this.tempoGasto = this.limite - this.tempoRestante;
     this.progressoAntes = progressoDoUsuario(this.usuario);
     this.acertosAntes = acertosTotais(this.usuario);
     const emblemasAntes = (this.usuario?.emblemas ?? '').split('|');
@@ -327,17 +477,19 @@ export class DesafioComponent implements OnInit, OnDestroy {
 
     const inicio = performance.now();
     this.aguardandoServidor = true;
-    (this.bonus ? this.questaoService.enviarBonus.bind(this.questaoService) : this.questaoService.enviarResposta.bind(this.questaoService))({
+    (this.redacao ? this.questaoService.enviarRedacao.bind(this.questaoService)
+      : this.bonus ? this.questaoService.enviarBonus.bind(this.questaoService) : this.questaoService.enviarResposta.bind(this.questaoService))({
       area: this.area.toUpperCase(),
-      alternativa: this.esgotou ? null : this.selecionada,
-      tempoGasto: this.tempoGasto
+      alternativa: this.esgotou || this.lacunas ? null : this.selecionada,
+      tempoGasto: this.tempoGasto,
+      ...(this.lacunas ? { respostas: [...this.preenchidas] } : {})
     }).subscribe({
       next: c => this.depois(() => this.mostrarCorrecao(c, emblemasAntes), Math.max(0, 1800 - (performance.now() - inicio))),
       error: (e: HttpErrorResponse) => {
         this.somTambores.pause();
         this.aguardandoServidor = false;
         if (e.status === 409) {
-          Alert.toast(this.bonus ? 'A questão bônus de hoje já foi respondida' : 'Você já respondeu essa área hoje', 'error');
+          Alert.toast(this.redacao ? 'O desafio de redação de hoje já foi respondido' : this.bonus ? 'A questão bônus de hoje já foi respondida' : 'Você já respondeu essa área hoje', 'error');
           this.router.navigate(['/Home']);
           return;
         }
@@ -350,6 +502,8 @@ export class DesafioComponent implements OnInit, OnDestroy {
   private mostrarCorrecao(c: Correcao, emblemasAntes: string[]) {
     this.somTambores.pause();
     this.questao = c.questao;
+    this.montarAcheOErro();
+    this.montarLacunas(this.preenchidas);
     this.xpGanho = c.xp;
     this.xpBase = c.xpBase;
     this.bonusPct = c.bonusPct;
@@ -358,6 +512,9 @@ export class DesafioComponent implements OnInit, OnDestroy {
     if (c.acerto) {
       this.som.tocarAudio(this.somXp);
       setTimeout(() => this.celebrar(), 60);
+      this.contarXp();
+    } else if (c.xp > 0) {
+      this.som.tocarAudio(this.somXp);
       this.contarXp();
       if (c.bonusPct) this.depois(() => this.som.fogo(), 650);
     }
@@ -392,7 +549,8 @@ export class DesafioComponent implements OnInit, OnDestroy {
     if (b1 > b0 && b1 > 0) {
       novas.push({ trilha: 'geral', ordem: 9999, nome: `${NEGOCIOS[b1 - 1].nome} · Praça de alimentação`, ax: 13, ay: -5, chave: 8, camada: 1, anim: 'brota', desenho: () => '' });
     }
-    if (novas.length) this.montarPeca(novas, depois);
+    if (this.redacao) { /* a redação não pertence a uma área: não mexe no campus */ }
+    else if (novas.length) this.montarPeca(novas, depois);
     else {
       const p = proximaPeca(this.area, depois);
       if (p) this.pecaEspera = { nome: p.nome, regiao: regiao(this.area).nome, cor: this.info.cor };
@@ -406,9 +564,9 @@ export class DesafioComponent implements OnInit, OnDestroy {
     if (this.bonus && this.resultado === 'acerto') conquistas.unshift({ icone: 'sparkles', texto: 'Erro corrigido' });
     this.conquistas = conquistas;
 
-    this.proxima = this.bonus ? null : AREAS.find(a => a.chave !== this.area && res[a.chave]?.ultimaResposta !== hoje) ?? null;
+    this.proxima = this.bonus ? null : AREAS.find(a => (this.redacao || a.chave !== this.area) && res[a.chave]?.ultimaResposta !== hoje) ?? null;
 
-    if (!this.bonus && AREAS.every(a => res[a.chave]?.ultimaResposta === hoje)) {
+    if (!this.bonus && !this.redacao && AREAS.every(a => res[a.chave]?.ultimaResposta === hoje)) {
       const resumo = {
         resultados: AREAS.map(a => ({ nome: a.nome, cor: a.cor, acertou: !!res[a.chave]?.acertoHoje })),
         sequencia: res.streakDiasAtivos ?? 0,
@@ -525,7 +683,12 @@ export class DesafioComponent implements OnInit, OnDestroy {
     this.carregou = this.contou = false;
     this.questao = null;
     this.selecionada = null;
-    this.tempoRestante = TEMPO_TOTAL;
+    this.limite = this.tempoRestante = TEMPO_TOTAL;
+    this.redacao = false;
+    this.acheParagrafos = null;
+    this.acheTema = '';
+    this.lacunasPars = null;
+    this.preenchidas = [];
     this.esgotou = false;
     this.resultado = null;
     this.pecaNova = this.pecaEspera = null;

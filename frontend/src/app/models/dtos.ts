@@ -18,6 +18,8 @@ export interface RespostaRequest {
   area: string;
   alternativa: number | null;
   tempoGasto: number;
+  /** Só nas lacunas da Sexta da redação: a opção posta em cada espaço. */
+  respostas?: (number | null)[];
 }
 export interface NovoGrupoResponse{
   idGrupo: string;

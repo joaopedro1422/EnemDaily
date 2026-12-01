@@ -40,6 +40,14 @@ public interface QuestaoGenRepository extends JpaRepository<QuestaoGen, Long> {
 
     List<QuestaoGen> findTop8ByAreaOrderByDataDesc(AreaEnum area);
 
+    List<QuestaoGen> findTop8ByDinamicaIsNotNullOrderByDataDesc();
+
+    Optional<QuestaoGen> findFirstByDinamicaOrderByDataDesc(String dinamica);
+
+    long countByDinamica(String dinamica);
+
+    List<QuestaoGen> findByDinamicaIsNotNullAndDataGreaterThanEqualAndDataLessThan(LocalDateTime inicio, LocalDateTime fim);
+
     Optional<QuestaoGen> findFirstByAreaAndAssuntoAndModeloIaIsNotNullAndDataLessThanOrderByDataDesc(AreaEnum area, String assunto, LocalDateTime antes);
 
     List<QuestaoGen> findByAreaAndDataGreaterThanEqualAndDataLessThan(AreaEnum area, LocalDateTime inicio, LocalDateTime fim);

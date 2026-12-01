@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -28,8 +29,11 @@ public class QuestaoController {
     private final AcessoAdmin acessoAdmin;
     private final CorrecaoService correcaoService;
     private final BonusService bonusService;
+    private final com.example.EnemDaily_backend.service.SextaRedacaoService sextaRedacao;
 
-    public QuestaoController(GeradorQuestaoService geradorQuestaoService, StatusGeracao statusGeracao, AcessoAdmin acessoAdmin, CorrecaoService correcaoService, BonusService bonusService) {
+    public QuestaoController(GeradorQuestaoService geradorQuestaoService, StatusGeracao statusGeracao, AcessoAdmin acessoAdmin, CorrecaoService correcaoService, BonusService bonusService,
+                             com.example.EnemDaily_backend.service.SextaRedacaoService sextaRedacao) {
+        this.sextaRedacao = sextaRedacao;
         this.correcaoService = correcaoService;
         this.bonusService = bonusService;
         this.geradorQuestaoService = geradorQuestaoService;
@@ -59,6 +63,45 @@ public class QuestaoController {
         }
     }
 
+    @GetMapping("redacao")
+    public ResponseEntity<?> redacao(Authentication authentication) {
+        if (authentication == null || !(authentication.getPrincipal() instanceof Usuario usuario)) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        return ResponseEntity.ok(sextaRedacao.status(usuario));
+    }
+
+    @PostMapping("redacao/resposta")
+    public ResponseEntity<?> responderRedacao(@RequestBody ProvaDTOs.Responder dto, Authentication authentication) {
+        if (authentication == null || !(authentication.getPrincipal() instanceof Usuario usuario)) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        try {
+            return ResponseEntity.ok(sextaRedacao.responder(usuario, dto.alternativa(), dto.respostas(), dto.tempoGasto()));
+        } catch (com.example.EnemDaily_backend.service.SextaRedacaoService.SemRedacao e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("erro", e.getMessage()));
+        }
+    }
+
+    // ───────────── controle da redação de hoje (admin) ─────────────
+
+    public record ControleRedacaoDTO(boolean ativo, String dinamica) {}
+
+    @GetMapping("redacao/controle")
+    public ResponseEntity<?> controleRedacao(@RequestHeader(value = "X-Admin-Chave", required = false) String chave, HttpServletRequest req) {
+        if (!acessoAdmin.autorizado(chave, req)) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        return ResponseEntity.ok(sextaRedacao.controle());
+    }
+
+    @PutMapping("redacao/controle")
+    public ResponseEntity<?> definirControleRedacao(@RequestHeader(value = "X-Admin-Chave", required = false) String chave, HttpServletRequest req,
+                                                    @RequestBody ControleRedacaoDTO dto) {
+        if (!acessoAdmin.autorizado(chave, req)) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        return ResponseEntity.ok(sextaRedacao.definirControle(dto.ativo(), dto.dinamica()));
+    }
+
+    @DeleteMapping("redacao/controle")
+    public ResponseEntity<?> limparControleRedacao(@RequestHeader(value = "X-Admin-Chave", required = false) String chave, HttpServletRequest req) {
+        if (!acessoAdmin.autorizado(chave, req)) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        return ResponseEntity.ok(sextaRedacao.limparControle());
+    }
+
     @GetMapping("geracao")
     public ResponseEntity<?> statusDaGeracao(@RequestHeader(value = "X-Admin-Chave", required = false) String chave, HttpServletRequest req) {
         if (!acessoAdmin.autorizado(chave, req)) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
@@ -76,6 +119,11 @@ public class QuestaoController {
         }
         var q = geradorQuestaoService.getQuestaoDia(AreaEnum.parse(area));
         return q == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(ProvaDTOs.QuestaoProva.de(q));
+    }
+
+    @GetMapping("acertos/{id}")
+    public ResponseEntity<?> acertos(@PathVariable("id") long id) {
+        return ResponseEntity.ok(correcaoService.acertos(id));
     }
 
     @GetMapping("{area}/revisao")
@@ -103,6 +151,11 @@ public class QuestaoController {
             };
         } catch (DateTimeParseException e) {
             return ResponseEntity.badRequest().body(Map.of("erro", "Use dia=hoje, dia=amanha ou uma data AAAA-MM-DD."));
+        }
+        if ("REDACAO".equalsIgnoreCase(area)) {
+            boolean iniciou = geradorQuestaoService.dispararRedacao(data, substituir);
+            return ResponseEntity.accepted().body(Map.of("dia", data.toString(), "iniciadas", iniciou ? List.of("REDACAO") : List.of(),
+                    "acompanhe", "GET /api/questoes/geracao"));
         }
         Set<AreaEnum> areas = area == null || area.isBlank() ? EnumSet.allOf(AreaEnum.class) : EnumSet.of(AreaEnum.parse(area));
         var iniciadas = geradorQuestaoService.disparar(data, areas, substituir);

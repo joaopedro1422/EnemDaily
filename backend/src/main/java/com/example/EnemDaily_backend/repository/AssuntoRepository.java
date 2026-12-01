@@ -12,4 +12,6 @@ public interface AssuntoRepository extends JpaRepository<Assunto, Long> {
             "ORDER BY ultima_vez_utilizado ASC " +
             "LIMIT 1", nativeQuery = true)
     Assunto buscarProximoAssuntoDaFila(int area);
+
+    java.util.List<Assunto> findByArea(com.example.EnemDaily_backend.Enum.AreaEnum area);
 }

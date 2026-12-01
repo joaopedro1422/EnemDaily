@@ -21,7 +21,8 @@ public final class ProvaDTOs {
 
     public record AlternativaProva(String texto) {}
 
-    public record Responder(String area, Integer alternativa, int tempoGasto) {}
+    /** respostas: só na dinâmica de lacunas, o índice da opção escolhida para cada espaço, em ordem. */
+    public record Responder(String area, Integer alternativa, int tempoGasto, List<Integer> respostas) {}
 
     public record Correcao(UsuarioResponseDTO usuario, boolean acerto, int xp, int xpBase, int bonusPct,
                            int indiceCorreto, QuestaoGen questao) {}

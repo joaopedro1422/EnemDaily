@@ -4,7 +4,7 @@ import { RespostaRequest } from '../models/dtos';
 import { Observable, tap } from 'rxjs';
 import { Usuario } from '../models/usuario';
 import { AuthServiceService } from './auth-service.service';
-import { BonusStatus, Correcao, Questao, Revisao } from '../models/questao';
+import { BonusStatus, Correcao, Questao, RedacaoStatus, Revisao } from '../models/questao';
 import { APIURL } from '../models/Environment';
 
 @Injectable({
@@ -28,6 +28,16 @@ export class QuestaoServiceService {
   enviarBonus(dados: RespostaRequest): Observable<Correcao> {
     const headers = new HttpHeaders({ Authorization: `Bearer ${localStorage.getItem('tokenUser')}` });
     return this.http.post<Correcao>(`${this.apiUrlQuestoes}/bonus/resposta`, dados, { headers }).pipe(
+      tap(res => this.authService.atualizarUsuario(res.usuario))
+    );
+  }
+  getRedacao(): Observable<RedacaoStatus> {
+    const headers = new HttpHeaders({ Authorization: `Bearer ${localStorage.getItem('tokenUser')}` });
+    return this.http.get<RedacaoStatus>(`${this.apiUrlQuestoes}/redacao`, { headers });
+  }
+  enviarRedacao(dados: RespostaRequest): Observable<Correcao> {
+    const headers = new HttpHeaders({ Authorization: `Bearer ${localStorage.getItem('tokenUser')}` });
+    return this.http.post<Correcao>(`${this.apiUrlQuestoes}/redacao/resposta`, dados, { headers }).pipe(
       tap(res => this.authService.atualizarUsuario(res.usuario))
     );
   }
