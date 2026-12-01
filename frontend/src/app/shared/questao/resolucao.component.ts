@@ -111,10 +111,10 @@ const MINIMO_DE_RESPOSTAS = 5;
     .rs-tit ed-icone { width: 28px; height: 28px; border-radius: 8px; display: inline-grid; place-items: center; background: var(--ed-caneta-suave); color: var(--ed-caneta-texto); }
 
     .rs-html { font-family: var(--ed-fonte-leitura); font-size: 15.5px; line-height: 1.7; color: var(--ed-tinta); overflow-wrap: anywhere; }
-    .rs-html :is(p, ul, ol) { margin: 0 0 10px; }
-    .rs-html :is(ul, ol) { padding-left: 20px; }
-    .rs-html li { margin-bottom: 4px; }
-    .rs-html > :last-child { margin-bottom: 0; }
+    .rs-html ::ng-deep :is(p, ul, ol) { margin: 0 0 10px; }
+    .rs-html ::ng-deep :is(ul, ol) { padding-left: 22px; }
+    .rs-html ::ng-deep li { margin-bottom: 4px; }
+    .rs-html ::ng-deep > :last-child { margin-bottom: 0; }
     .rs-unico { margin: 12px 0 6px; }
 
     .rs-alts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }

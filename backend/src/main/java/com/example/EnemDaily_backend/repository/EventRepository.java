@@ -31,7 +31,7 @@ public interface EventRepository extends JpaRepository<Event, Long> {
     SELECT DISTINCT EXTRACT(DOW FROM data) AS dia_semana
     FROM event
     WHERE id_usuario = :usuarioId
-      AND tipo = 'RESPOSTA_QUESTAO'
+      AND tipo IN ('RESPOSTA_QUESTAO', 'RESPOSTA_REDACAO')
       AND data >= date_trunc('week', CURRENT_DATE)
 """, nativeQuery = true)
     List<Integer> diasAtivosSemana(@Param("usuarioId") UUID usuarioId);
@@ -41,7 +41,7 @@ public interface EventRepository extends JpaRepository<Event, Long> {
       SELECT DISTINCT DATE(data AT TIME ZONE 'America/Sao_Paulo') AS d
       FROM event
       WHERE id_usuario = :usuarioId
-        AND tipo = 'RESPOSTA_QUESTAO'
+        AND tipo IN ('RESPOSTA_QUESTAO', 'RESPOSTA_REDACAO')
     ),
     ancora AS (
       SELECT 
@@ -78,7 +78,7 @@ public interface EventRepository extends JpaRepository<Event, Long> {
         WITH dias AS (
           SELECT DISTINCT DATE(data) AS d
           FROM event
-          WHERE id_usuario = :usuarioId AND tipo = 'RESPOSTA_QUESTAO'
+          WHERE id_usuario = :usuarioId AND tipo IN ('RESPOSTA_QUESTAO', 'RESPOSTA_REDACAO')
         ),
         grupos AS (
           SELECT d, d - (ROW_NUMBER() OVER (ORDER BY d))::int AS bloco FROM dias
