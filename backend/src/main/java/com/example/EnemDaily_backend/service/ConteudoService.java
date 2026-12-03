@@ -108,7 +108,7 @@ public class ConteudoService {
         String instrucoes = prompt + "\n\n" + prompts.moduloArea(assunto.getArea());
         String mensagem = "<tarefa>\nEscreva a página de estudo do assunto \"" + assunto.getNomeAssunto() + "\" ("
                 + PromptsQuestao.AREAS.get(assunto.getArea()).nome() + ").\n</tarefa>";
-        var r = ia.gerar("conteudo_assunto", "conteudo-" + chave(assunto.getArea()), config.getEsforcoConteudo(), esquema, instrucoes, mensagem);
+        var r = ia.gerar(ConfigIa.Papel.CONTEUDO, "conteudo_assunto", "conteudo-" + chave(assunto.getArea()), esquema, instrucoes, mensagem, false);
         JsonNode j = r.json();
         Conteudo c = conteudos.findByAssuntoId(assuntoId).orElseGet(() -> novo(assunto));
         boolean estavaPublicado = c.isPublicado();
@@ -118,7 +118,7 @@ public class ConteudoService {
         c.setResumo(HtmlSeguro.limpar(j.path("resumo").asText(), HtmlSeguro.CONTEUDO));
         c.setComoCai(HtmlSeguro.limpar(j.path("como_cai").asText(), HtmlSeguro.CONTEUDO));
         c.setParaNaoErrar(HtmlSeguro.limpar(j.path("para_nao_errar").asText(), HtmlSeguro.CONTEUDO));
-        c.setModeloIa(config.getModelo());
+        c.setModeloIa(config.getModeloConteudo());
         c.setPublicado(false);
         c.setAtualizadoEm(LocalDateTime.now());
         escolherQuestao(c);

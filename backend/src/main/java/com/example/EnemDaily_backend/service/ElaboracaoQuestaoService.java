@@ -28,6 +28,7 @@ import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -112,14 +113,20 @@ public class ElaboracaoQuestaoService {
      * O que muda entre uma questão de área e a da Sexta da redação: instruções, rótulo do status e
      * checagens automáticas a mais. O resto do processo (elaborar, resolver às cegas, revisar, corrigir) é o mesmo.
      */
+    /** semPressa: questão de um dia futuro, que pode esperar a fila com desconto da OpenAI. */
     private record Perfil(String chave, String cache, String instrucoesElaborador, String instrucoesResolvedor,
-                          String instrucoesRevisor, String nomeArea, Function<ItemElaborado, List<String>> checagensExtras) {}
+                          String instrucoesRevisor, String nomeArea, Function<ItemElaborado, List<String>> checagensExtras,
+                          boolean semPressa) {}
+
+    private static boolean semPressa(LocalDate dia) {
+        return dia.isAfter(LocalDate.now(ZoneId.of("America/Sao_Paulo")));
+    }
 
     private record Producao(Avaliacao escolhida, boolean aprovada) {}
 
-    private Perfil perfilDaArea(AreaEnum area) {
+    private Perfil perfilDaArea(AreaEnum area, LocalDate dia) {
         return new Perfil(area.name(), chave(area), prompts.instrucoesElaborador(area), prompts.instrucoesResolvedor(area),
-                prompts.instrucoesRevisor(area), PromptsQuestao.AREAS.get(area).nome(), it -> List.of());
+                prompts.instrucoesRevisor(area), PromptsQuestao.AREAS.get(area).nome(), it -> List.of(), semPressa(dia));
     }
 
     public Resultado gerar(AreaEnum area, LocalDate dia, boolean substituir) {
@@ -129,7 +136,7 @@ public class ElaboracaoQuestaoService {
         String nomeAssunto = assunto.getNomeAssunto();
         String tarefa = prompts.tarefa(area, nomeAssunto, dia, referencias(area, nomeAssunto), recentes(area));
         log.info("[Questões] {} {}: assunto '{}'", area, dia, nomeAssunto);
-        Producao r = produzir(perfilDaArea(area), nomeAssunto, tarefa, custo);
+        Producao r = produzir(perfilDaArea(area, dia), nomeAssunto, tarefa, custo);
         QuestaoGen salva = salvar(area, dia, assunto, r.escolhida(), substituir);
         log.info("[Questões] {} {}: publicada (id {}, gabarito {}, custo ~US$ {})", area, dia, salva.getId(),
                 r.escolhida().montado().letraGabarito(), String.format("%.2f", custo.sum()));
@@ -148,7 +155,7 @@ public class ElaboracaoQuestaoService {
                 .orElseGet(() -> DinamicasRedacao.daSemana(dia));
         Perfil perfil = new Perfil(StatusGeracao.REDACAO, "redacao-" + d.id(), prompts.instrucoesElaboradorRedacao(d),
                 prompts.instrucoesResolvedorRedacao(), prompts.instrucoesRevisorRedacao(d), "Redação do ENEM",
-                "ache_o_erro".equals(d.id()) ? VerificadorItem::trechosNoTexto : it -> List.of());
+                "ache_o_erro".equals(d.id()) ? VerificadorItem::trechosNoTexto : it -> List.of(), semPressa(dia));
         String tarefa = prompts.tarefaRedacao(d, dia, recentesRedacao());
         log.info("[Questões] REDACAO {}: dinâmica '{}'", dia, d.id());
         Producao r = produzir(perfil, d.rotulo(), tarefa, custo);
@@ -164,7 +171,7 @@ public class ElaboracaoQuestaoService {
         rascunhos:
         for (int rascunho = 1; rascunho <= config.getMaxRascunhos(); rascunho++) {
             try {
-                etapa(p, "Rascunho " + rascunho + ": elaborando (" + rotuloTema + ")", custo);
+                etapa(p, "Rascunho " + rascunho + ": elaborando (" + rotuloTema + ")" + (p.semPressa() ? " · fila com desconto" : ""), custo);
                 ItemElaborado item = elaborar(p, p.instrucoesElaborador(), tarefa, custo);
                 for (int rodada = 0; ; rodada++) {
                     String rotulo = "Rascunho " + rascunho + (rodada == 0 ? "" : ", revisão " + rodada);
@@ -219,21 +226,21 @@ public class ElaboracaoQuestaoService {
     }
 
     private ItemElaborado elaborar(Perfil p, String instrucoes, String mensagem, DoubleAdder custo) {
-        var r = ia.gerar("item_enem", "elaborar-" + p.cache(), config.getEsforcoElaborar(), prompts.esquemaElaborador(), instrucoes, mensagem);
+        var r = ia.gerar(ConfigIa.Papel.ELABORAR, "item_enem", "elaborar-" + p.cache(), prompts.esquemaElaborador(), instrucoes, mensagem, p.semPressa());
         custo.add(r.uso().custoUsd());
         return converter(r.json(), ItemElaborado.class);
     }
 
     private Avaliacao avaliar(Perfil p, ItemMontado m, VerificadorItem.Resultado lint, DoubleAdder custo) {
         CompletableFuture<Resolucao> fr = CompletableFuture.supplyAsync(() -> {
-            var r = ia.gerar("resolucao_cega", "resolver-" + p.cache(), config.getEsforcoResolver(), prompts.esquemaResolvedor(),
-                    p.instrucoesResolvedor(), prompts.paraResolver(m));
+            var r = ia.gerar(ConfigIa.Papel.RESOLVER, "resolucao_cega", "resolver-" + p.cache(), prompts.esquemaResolvedor(),
+                    p.instrucoesResolvedor(), prompts.paraResolver(m), p.semPressa());
             custo.add(r.uso().custoUsd());
             return converter(r.json(), Resolucao.class);
         }, paralelo);
         CompletableFuture<Revisao> fv = CompletableFuture.supplyAsync(() -> {
-            var r = ia.gerar("revisao_item", "revisar-" + p.cache(), config.getEsforcoRevisar(), prompts.esquemaRevisor(),
-                    p.instrucoesRevisor(), prompts.paraRevisar(p.nomeArea(), m, lint));
+            var r = ia.gerar(ConfigIa.Papel.REVISAR, "revisao_item", "revisar-" + p.cache(), prompts.esquemaRevisor(),
+                    p.instrucoesRevisor(), prompts.paraRevisar(p.nomeArea(), m, lint), p.semPressa());
             custo.add(r.uso().custoUsd());
             return converter(r.json(), Revisao.class);
         }, paralelo);
@@ -329,7 +336,7 @@ public class ElaboracaoQuestaoService {
         q.setCompetencia(it.competencia());
         q.setHabilidade(it.habilidade());
         q.setLinkEstudo(linkEstudo(it.conceitoChave() == null || it.conceitoChave().isBlank() ? assunto.getNomeAssunto() : it.conceitoChave()));
-        q.setModeloIa(config.getModelo());
+        q.setModeloIa(config.getModeloElaborar());
         q.setData(dia.atStartOfDay());
         for (AlternativaElaborada a : m.ordem()) {
             Alternativa alt = new Alternativa();
@@ -376,7 +383,7 @@ public class ElaboracaoQuestaoService {
         q.setParaLevar(paraLevar(it));
         q.setCompetencia(it.competencia());
         q.setHabilidade(it.habilidade());
-        q.setModeloIa(config.getModelo());
+        q.setModeloIa(config.getModeloElaborar());
         q.setData(dia.atStartOfDay());
         List<AlternativaElaborada> ordem = new ArrayList<>(m.ordem());
         if ("ache_o_erro".equals(d.id())) {

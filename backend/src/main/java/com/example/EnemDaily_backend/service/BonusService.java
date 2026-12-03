@@ -45,15 +45,17 @@ public class BonusService {
     private final QuestaoGenRepository questoes;
     private final UsuarioService usuarios;
     private final ObjectMapper mapper;
+    private final SextaRedacaoService redacao;
 
     @Value("${enemdaily.modo-teste:false}")
     private boolean modoTeste;
 
-    public BonusService(JdbcTemplate jdbc, QuestaoGenRepository questoes, UsuarioService usuarios, ObjectMapper mapper) {
+    public BonusService(JdbcTemplate jdbc, QuestaoGenRepository questoes, UsuarioService usuarios, ObjectMapper mapper, SextaRedacaoService redacao) {
         this.jdbc = jdbc;
         this.questoes = questoes;
         this.usuarios = usuarios;
         this.mapper = mapper;
+        this.redacao = redacao;
     }
 
     /** Um dia por semana, sorteado pelo número da semana: o mesmo dia para todo mundo e sem padrão fixo. Nunca na sexta (dia da redação). */
@@ -68,13 +70,13 @@ public class BonusService {
         return dia.getDayOfWeek().getValue() - 1 == sorteado;
     }
 
-    /** Sorteia um dia por semana; com enemdaily.bonus.todo-dia=true fica ligado todo dia. */
+    /** Sorteia um dia por semana; com enemdaily.bonus.todo-dia=true fica ligado todo dia. Nunca no dia em que há redação. */
     @Value("${enemdaily.bonus.todo-dia:false}")
     private boolean todoDia;
 
     private boolean hojeTemBonus() {
         LocalDate hoje = LocalDate.now();
-        return hoje.getDayOfWeek() != DayOfWeek.FRIDAY && (todoDia || modoTeste || ehDiaDeBonus(hoje));
+        return hoje.getDayOfWeek() != DayOfWeek.FRIDAY && (todoDia || modoTeste || ehDiaDeBonus(hoje)) && !redacao.redacaoApareceHoje();
     }
 
     public Status status(Usuario u) {

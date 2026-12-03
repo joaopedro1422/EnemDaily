@@ -21,7 +21,7 @@ import { ResumoDiaComponent, ResultadoArea } from '../shared/resumo-dia/resumo-d
 import { AREAS, ChaveArea, InfoArea, hojeISO } from '../shared/dia';
 import { nomeDoNivel } from '../shared/campus/acabamentos';
 import { NEGOCIOS, negociosAbertos } from '../shared/campus/alimentacao';
-import { nivelAcabamento, Peca, Progresso, TOTAL_PECAS, caixaEm, novasPecas, paletaDe, progressoDoUsuario, proximaPeca, regiao, renderizarCampus, totalDePecas } from '../shared/campus/campus';
+import { ehPessoa, nivelAcabamento, Peca, Progresso, TOTAL_PECAS, caixaEm, novasPecas, paletaDe, progressoDoUsuario, proximaPeca, regiao, renderizarCampus, totalDePecas } from '../shared/campus/campus';
 
 export type AreaKey = ChaveArea;
 type Fase = 'capa' | 'prova' | 'corrigindo' | 'resultado';
@@ -630,7 +630,8 @@ export class DesafioComponent implements OnInit, OnDestroy {
   }
 
   private montarPeca(novas: Peca[], depois: Progresso) {
-    const principal = novas.find(p => p.trilha === this.area) ?? novas.find(p => p.trilha !== 'geral') ?? novas[0];
+    const candidatas = novas.some(p => p.trilha === this.area) ? novas.filter(p => p.trilha === this.area) : novas.some(p => p.trilha !== 'geral') ? novas.filter(p => p.trilha !== 'geral') : novas;
+    const principal = candidatas.reduce((m, p) => (pesoDestaque(p) > pesoDestaque(m) ? p : m));
     const h = new Date().getHours();
     const noite = h >= 18 || h < 6;
     const c = this.premium.atual;
@@ -742,4 +743,14 @@ export class DesafioComponent implements OnInit, OnDestroy {
     window.scrollTo({ top: 0 });
   }
 
+}
+
+/** Quando um acerto libera várias peças, o título vai para a mais marcante: prédio > terreno > objeto > mobiliário > árvores > bonecos (nunca). */
+function pesoDestaque(p: Peca): number {
+  if (ehPessoa(p)) return -1;
+  if (p.nome.includes(' · ')) return 3;
+  if (p.lote) return 2;
+  if (/^(Estudantes?|Fila|Sarau|Passarinhos|Árvores?|Arbusto|Arvoredo|Pinheiros|Bosque)\b/.test(p.nome)) return 0;
+  if (/^(Postes?|Bancos?|Luminárias?|Lanternas|Canteiro)\b/.test(p.nome)) return .5;
+  return 1;
 }

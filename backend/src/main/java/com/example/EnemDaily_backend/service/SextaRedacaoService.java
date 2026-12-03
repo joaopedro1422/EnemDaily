@@ -116,6 +116,11 @@ public class SextaRedacaoService {
         return gerador.getQuestaoRedacao(gerador.hoje());
     }
 
+    /** Se hoje aparece um desafio de redação para o aluno (sexta ou avulsa). A questão bônus nunca cai no mesmo dia. */
+    public boolean redacaoApareceHoje() {
+        return hojeTemRedacao() && questaoDeHoje() != null;
+    }
+
     private boolean hojeTemRedacao() {
         ControleRedacao c = controleDeHoje();
         if (c != null) return c.isAtivo();

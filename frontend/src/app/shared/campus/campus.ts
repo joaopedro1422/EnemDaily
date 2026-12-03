@@ -35,7 +35,7 @@ const limitar = (t: Trilha, n: number) => Math.max(0, Math.min(TOTAL_POR_TRILHA[
 
 const ehPredio = (p: Peca) => p.nome.includes(' · ') && !p.lote;
 // pessoas nunca são uma etapa sozinhas: entram junto com a próxima peça de verdade
-const ehPessoa = (p: any) => /^(Estudante|Estudantes|Fila do teatro|Sarau no palco|Apicultora|Arqueóloga|Observadores|Turistas|Visitantes|Guia|Monitoria|Robô)/.test(p.nome);
+export const ehPessoa = (p: { nome: string }) => /^(Estudante|Estudantes|Fila do teatro|Sarau no palco|Apicultora|Arqueóloga|Observadores|Turistas|Visitantes|Guia|Monitoria|Robô)/.test(p.nome);
 function etapasDe(lista: Peca[]): number[] {
   const tamanhos: number[] = [];
   if (!lista.length) return tamanhos;
@@ -65,9 +65,15 @@ const pecasDaEtapa = (t: Trilha, acertos: number) => {
 };
 export const nivelAcabamento = (t: Trilha, prog: Progresso) => (t === 'geral' ? 0 : Math.max(0, prog[t] - PECAS_BASE[t]));
 
+/** Na Universidade cada dia libera uma peça: se a do dia for só um boneco, a seguinte vem junto. */
+function semBonecoSozinho(lista: Peca[], n: number): number {
+  while (n > 0 && n < lista.length && ehPessoa(lista[n - 1])) n++;
+  return n;
+}
+
 export function calcularProgresso(d: DadosCampus): Progresso {
   return {
-    geral: limitar('geral', BASE_GERAL + d.diasAtivos),
+    geral: semBonecoSozinho(TRILHAS.geral, limitar('geral', BASE_GERAL + d.diasAtivos)),
     linguagens: limitar('linguagens', pecasDaEtapa('linguagens', d.acertos.linguagens)),
     humanas: limitar('humanas', pecasDaEtapa('humanas', d.acertos.humanas)),
     naturezas: limitar('naturezas', pecasDaEtapa('naturezas', d.acertos.naturezas)),
