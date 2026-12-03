@@ -450,7 +450,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ed-caneta); out
 .carregando-landing { min-height: 70svh; display: grid; place-items: center; }
 
 .insight { --ia: var(--ed-caneta); position: relative; overflow: hidden; display: grid; gap: 14px; background: linear-gradient(160deg, color-mix(in srgb, var(--ia) 9%, var(--ed-folha)) 0%, var(--ed-folha) 65%); border: 1px solid color-mix(in srgb, var(--ia) 24%, var(--ed-pauta)); }
-.insight.positivo { --ia: var(--ed-ok); }
 .insight-cab { display: flex; align-items: center; gap: 12px; }
 .insight-ico { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--ia); color: #FFFFFF; box-shadow: 0 8px 18px -10px var(--ia); }
 .insight-rot { display: block; font-size: 11.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ed-tinta-3); }
