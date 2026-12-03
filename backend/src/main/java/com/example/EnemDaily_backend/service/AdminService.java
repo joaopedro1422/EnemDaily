@@ -50,6 +50,60 @@ public class AdminService {
         return Map.of("total", total, "pagina", pagina, "tamanho", tamanho, "usuarios", lista);
     }
 
+    /** Marcos de retenção: dias depois do cadastro. */
+    static final int[] MARCOS = {1, 7, 15, 30};
+    static final int SEMANAS_COORTE = 8;
+
+    public record Marco(int dia, long base, long voltaram) {}
+    public record Coorte(String semana, long alunos, List<Marco> marcos) {}
+    public record Retencao(List<Marco> geral, List<Coorte> coortes) {}
+
+    /**
+     * Quem se cadastrou no dia X "voltou no Dn" se respondeu algo (desafio, bônus ou redação) no dia X+n.
+     * Só entram dias já encerrados e contas reais (a demo fica de fora).
+     */
+    public Retencao retencao() {
+        List<Map<String, Object>> linhas = jdbc.queryForList("""
+                with u as (
+                  select id, date(data_cadastro) as dia0 from tb_usuarios
+                  where coalesce(demo, false) = false and data_cadastro is not null
+                ), a as (
+                  select distinct id_usuario, date(data) as dia from event
+                  where tipo in ('RESPOSTA_QUESTAO', 'RESPOSTA_BONUS', 'RESPOSTA_REDACAO')
+                ), m as (select unnest(array[%s]) as n)
+                select cast(cast(date_trunc('week', u.dia0) as date) as text) as semana, m.n as dia, count(*) as alunos,
+                       count(*) filter (where u.dia0 + m.n < current_date) as base,
+                       count(*) filter (where u.dia0 + m.n < current_date
+                                          and exists (select 1 from a where a.id_usuario = u.id and a.dia = u.dia0 + m.n)) as voltaram
+                from u cross join m
+                group by 1, 2 order by 1 desc, 2""".formatted(java.util.Arrays.stream(MARCOS).mapToObj(String::valueOf).collect(java.util.stream.Collectors.joining(","))));
+        return montarRetencao(linhas);
+    }
+
+    static Retencao montarRetencao(List<Map<String, Object>> linhas) {
+        Map<Integer, long[]> geral = new TreeMap<>();
+        for (int n : MARCOS) geral.put(n, new long[2]);
+        Map<String, Coorte> coortes = new LinkedHashMap<>();
+        for (Map<String, Object> l : linhas) {
+            int dia = ((Number) l.get("dia")).intValue();
+            long base = ((Number) l.get("base")).longValue(), voltaram = ((Number) l.get("voltaram")).longValue();
+            long[] g = geral.get(dia);
+            if (g == null) continue;
+            g[0] += base;
+            g[1] += voltaram;
+            String semana = String.valueOf(l.get("semana"));
+            Coorte c = coortes.get(semana);
+            if (c == null) {
+                if (coortes.size() >= SEMANAS_COORTE) continue;
+                c = new Coorte(semana, ((Number) l.get("alunos")).longValue(), new ArrayList<>());
+                coortes.put(semana, c);
+            }
+            c.marcos().add(new Marco(dia, base, voltaram));
+        }
+        List<Marco> total = geral.entrySet().stream().map(e -> new Marco(e.getKey(), e.getValue()[0], e.getValue()[1])).toList();
+        return new Retencao(total, new ArrayList<>(coortes.values()));
+    }
+
     public List<Map<String, Object>> atividadeDoMes(YearMonth mes) {
         LocalDate ini = mes.atDay(1);
         return jdbc.queryForList("""

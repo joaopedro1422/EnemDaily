@@ -33,6 +33,11 @@ public class AdminController {
         return protegido(chave, req, admin::resumo);
     }
 
+    @GetMapping("retencao")
+    public ResponseEntity<?> retencao(@RequestHeader(value = "X-Admin-Chave", required = false) String chave, HttpServletRequest req) {
+        return protegido(chave, req, admin::retencao);
+    }
+
     @GetMapping("usuarios")
     public ResponseEntity<?> usuarios(@RequestHeader(value = "X-Admin-Chave", required = false) String chave, HttpServletRequest req,
                                       @RequestParam(defaultValue = "") String busca,

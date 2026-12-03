@@ -198,6 +198,45 @@
     </section>
   </div>
 
+  @if (retencao; as rt) {
+    <section class="cartao retencao" aria-labelledby="t-ret">
+      <div class="cartao-cab">
+        <h2 id="t-ret"><ed-icone nome="activity" [tamanho]="17" />Retenção</h2>
+      </div>
+      <div class="ret-marcos">
+        @for (m of rt.geral; track m.dia) {
+          @let p = pctRetencao(m);
+          <div class="ret-marco">
+            <span>D{{ m.dia }}</span>
+            <b>{{ p ?? '—' }}@if (p !== null) {<i>%</i>}</b>
+            <small>{{ m.voltaram }} de {{ m.base }}</small>
+          </div>
+        }
+      </div>
+      @if (rt.coortes.length) {
+        <div class="ret-rolagem">
+          <table class="ret-tabela">
+            <thead>
+              <tr><th>Semana</th><th>Alunos</th>@for (m of rt.geral; track m.dia) { <th>D{{ m.dia }}</th> }</tr>
+            </thead>
+            <tbody>
+              @for (c of rt.coortes; track c.semana) {
+                <tr>
+                  <td>{{ semanaCurta(c.semana) }}</td>
+                  <td>{{ c.alunos }}</td>
+                  @for (m of c.marcos; track m.dia) {
+                    @let p = pctRetencao(m);
+                    <td class="ret-celula" [class.vazia]="p === null" [class.forte]="(p ?? 0) >= 45" [style.--p]="p ?? 0">{{ p === null ? '—' : p + '%' }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+
   <section class="cartao assuntos" aria-labelledby="t-ass">
     <div class="cartao-cab">
       <h2 id="t-ass"><ed-icone nome="clipboard-list" [tamanho]="17" />Assuntos <small>{{ assuntos.length }}</small></h2>

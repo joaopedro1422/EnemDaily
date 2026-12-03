@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Subject, Subscription, debounceTime, distinctUntilChanged, switchMap } from 'rxjs';
-import { AdminService, AssuntoAdmin, ControleRedacao, DetalheDia, DiaAtividade, EstadoGeracao, ResumoAdmin, UsuarioAdmin } from '../services/admin.service';
+import { AdminService, AssuntoAdmin, ControleRedacao, DetalheDia, DiaAtividade, EstadoGeracao, MarcoRetencao, ResumoAdmin, RetencaoAdmin, UsuarioAdmin } from '../services/admin.service';
 import { AREAS, InfoArea } from '../shared/dia';
 import { FirebaseServiceService } from '../services/firebase-service.service';
 import { lerAvatar } from '../shared/avatar/avatar';
@@ -39,6 +39,7 @@ export class AdminComponent implements OnInit, OnDestroy {
   private tentativa: ReturnType<typeof setTimeout> | null = null;
   chave = this.api.chave;
   resumo: ResumoAdmin | null = null;
+  retencao: RetencaoAdmin | null = null;
 
   busca = '';
   pagina = 0;
@@ -91,11 +92,22 @@ export class AdminComponent implements OnInit, OnDestroy {
     if (this.tentativa) clearTimeout(this.tentativa);
   }
 
+  /** Porcentagem inteira de quem voltou no marco; null enquanto ninguém completou aquele dia. */
+  pctRetencao(m: MarcoRetencao): number | null {
+    return m.base ? Math.round((m.voltaram / m.base) * 100) : null;
+  }
+
+  semanaCurta(iso: string): string {
+    const [, mes, dia] = iso.split('-');
+    return `${dia}/${mes}`;
+  }
+
   recarregarTudo() {
     this.acessoNegado = false;
     this.semConexao = false;
     if (this.tentativa) { clearTimeout(this.tentativa); this.tentativa = null; }
     this.api.resumo().subscribe({ next: r => { this.resumo = r; this.liberado = true; }, error: e => this.falha(e) });
+    this.api.retencao().subscribe({ next: r => (this.retencao = r), error: () => (this.retencao = null) });
     this.carregarUsuarios();
     this.carregarMes();
     this.selecionarDia(this.diaSelecionado);

@@ -5,6 +5,10 @@ import { APIURL } from '../models/Environment';
 import { ItemConteudoAdmin, PaginaConteudo } from '../models/conteudo';
 import { CampanhaAnuncio, EspacoAnuncioPainel } from '../models/anuncio';
 
+export interface MarcoRetencao { dia: number; base: number; voltaram: number; }
+export interface CoorteRetencao { semana: string; alunos: number; marcos: MarcoRetencao[]; }
+export interface RetencaoAdmin { geral: MarcoRetencao[]; coortes: CoorteRetencao[]; }
+
 export interface ResumoAdmin {
   usuarios: number; novos7dias: number; ativosHoje: number; respostasTotal: number;
   usuariosComSimulados: number; simulados: number; usuariosComRedacoes: number; redacoes: number;
@@ -64,6 +68,10 @@ export class AdminService {
 
   resumo(): Observable<ResumoAdmin> {
     return this.http.get<ResumoAdmin>(`${this.base}/resumo`, { headers: this.headers });
+  }
+
+  retencao(): Observable<RetencaoAdmin> {
+    return this.http.get<RetencaoAdmin>(`${this.base}/retencao`, { headers: this.headers });
   }
 
   usuarios(busca: string, pagina: number, tamanho = 30): Observable<PaginaUsuarios> {
