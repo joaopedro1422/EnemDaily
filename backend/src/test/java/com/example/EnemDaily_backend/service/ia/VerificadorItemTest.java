@@ -42,7 +42,8 @@ class VerificadorItemTest {
     private static ItemElaborado item(String enunciado, List<AlternativaElaborada> alternativas, Verificacao verificacao) {
         return new ItemElaborado("Matemática", "C1", "H3", "Porcentagem",
                 new TextoBase(List.of(TEXTO_BASE), null, null),
-                enunciado, "numerica", verificacao, alternativas, RESOLUCAO, EXPLICACAO);
+                enunciado, "numerica", verificacao, alternativas, RESOLUCAO, EXPLICACAO,
+                "Em porcentagens sucessivas, multiplique os fatores em vez de somar as taxas.");
     }
 
     @Test

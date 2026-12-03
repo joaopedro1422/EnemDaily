@@ -1,7 +1,7 @@
 import { CarregandoComponent } from '../shared/carregando/carregando.component';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AuthServiceService } from '../services/auth-service.service';
 import { Area, Usuario } from '../models/usuario';
@@ -31,7 +31,7 @@ const RAIO = 52;
 
 @Component({
   selector: 'app-estatisticas-page',
-  imports: [IconeComponent, CarregandoComponent, ResumoSemanalComponent],
+  imports: [IconeComponent, CarregandoComponent, ResumoSemanalComponent, RouterLink],
   templateUrl: './estatisticas-page.component.html',
   styleUrl: './estatisticas-page.component.css'
 })

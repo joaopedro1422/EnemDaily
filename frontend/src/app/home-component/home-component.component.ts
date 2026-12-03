@@ -54,6 +54,8 @@ interface DiaSemana {
   rotulo: string;
   feito: boolean;
   hoje: boolean;
+  /** Dia sem resposta salvo pelo defensor de streak. */
+  escudo: boolean;
 }
 
 const MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
@@ -397,14 +399,15 @@ export class HomeComponentComponent implements OnInit, OnDestroy {
 
     const diaHoje = new Date().getDay();
     const p = usuario.presencaSemanal;
+    const escudos = new Set(p?.escudos ?? []);
     this.semana = [
-      { rotulo: 'S', feito: !!p?.segunda, hoje: diaHoje === 1 },
-      { rotulo: 'T', feito: !!p?.terca, hoje: diaHoje === 2 },
-      { rotulo: 'Q', feito: !!p?.quarta, hoje: diaHoje === 3 },
-      { rotulo: 'Q', feito: !!p?.quinta, hoje: diaHoje === 4 },
-      { rotulo: 'S', feito: !!p?.sexta, hoje: diaHoje === 5 },
-      { rotulo: 'S', feito: !!p?.sabado, hoje: diaHoje === 6 },
-      { rotulo: 'D', feito: !!p?.domingo, hoje: diaHoje === 0 },
+      { rotulo: 'S', feito: !!p?.segunda, hoje: diaHoje === 1, escudo: escudos.has(1) },
+      { rotulo: 'T', feito: !!p?.terca, hoje: diaHoje === 2, escudo: escudos.has(2) },
+      { rotulo: 'Q', feito: !!p?.quarta, hoje: diaHoje === 3, escudo: escudos.has(3) },
+      { rotulo: 'Q', feito: !!p?.quinta, hoje: diaHoje === 4, escudo: escudos.has(4) },
+      { rotulo: 'S', feito: !!p?.sexta, hoje: diaHoje === 5, escudo: escudos.has(5) },
+      { rotulo: 'S', feito: !!p?.sabado, hoje: diaHoje === 6, escudo: escudos.has(6) },
+      { rotulo: 'D', feito: !!p?.domingo, hoje: diaHoje === 0, escudo: escudos.has(0) },
     ];
 
     this.progressoCampus = progressoDoUsuario(usuario);

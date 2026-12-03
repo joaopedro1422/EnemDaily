@@ -123,7 +123,7 @@
         <button class="faixa-sair" type="button" (click)="sair()" aria-label="Sair da questão"><ed-icone nome="x" [tamanho]="18" /></button>
         <div class="faixa-area">
           <span class="faixa-ico"><ed-icone [nome]="info.icone" [tamanho]="15" /></span>
-          <span><b>{{ info.nome }}</b><small>{{ redacao ? 'Desafio de redação · ' + rotuloRedacao : bonus ? 'Questão bônus · revisão de erro' : 'Questão ' + numero + ' de 4' }}</small></span>
+          <span><b>{{ info.nome }}</b><small>{{ historico ? 'Respondida em ' + respondidaEm.split(' de ').pop() : redacao ? 'Desafio de redação · ' + rotuloRedacao : bonus ? 'Questão bônus · revisão de erro' : 'Questão ' + numero + ' de 4' }}</small></span>
         </div>
         <div class="faixa-tempo" role="timer" [attr.aria-label]="'Tempo restante ' + tempoTexto">
           <ed-icone nome="clock" [tamanho]="15" />
@@ -281,7 +281,9 @@
             <ed-icone nome="pen-line" [tamanho]="17" />Corrigindo
           </button>
         } @else {
-          @if (proxima) {
+          @if (historico) {
+            <button class="btn-principal" type="button" (click)="voltar()"><ed-icone nome="chevron-right" [tamanho]="17" class="vira" />Voltar ao assunto</button>
+          } @else if (proxima) {
             <button class="btn-principal" type="button" (click)="irPara('proxima')">Próxima: {{ proxima.nome }}<ed-icone nome="arrow-right" [tamanho]="17" /></button>
             <button class="btn-sec" type="button" (click)="irPara('painel')">Painel</button>
           } @else {

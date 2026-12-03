@@ -333,9 +333,14 @@ export class AdminComponent implements OnInit, OnDestroy {
     }).concat(this.linhaRedacao());
   }
 
-  /** Sexta da redação: a questão extra aparece na lista quando o dia escolhido é uma sexta. */
+  /** Redação: questão extra, na sexta pelo rodízio ou avulsa em qualquer dia (aparece no dia para o qual foi gerada). */
+  dinamicaGeracao = '';
+
+  get ehSextaGeracao(): boolean {
+    return new Date(this.dataGeracao + 'T12:00:00').getDay() === 5;
+  }
+
   private linhaRedacao() {
-    if (new Date(this.dataGeracao + 'T12:00:00').getDay() !== 5) return [];
     const questao = this.questoesDoDiaGeracao.find(q => q.area === null) ?? null;
     const st = this.status['REDACAO'];
     return [{ nome: 'REDACAO', info: INFO_REDACAO, questao, status: st && st.dia === this.dataGeracao ? st : null }];
@@ -346,7 +351,7 @@ export class AdminComponent implements OnInit, OnDestroy {
   gerar(area?: string) {
     this.disparando = true;
     this.avisoGeracao = '';
-    this.api.gerarQuestoes(this.diaGeracao, this.substituir, area).subscribe({
+    this.api.gerarQuestoes(this.diaGeracao, this.substituir, area, area === 'REDACAO' ? this.dinamicaGeracao || null : null).subscribe({
       next: r => {
         this.disparando = false;
         this.avisoGeracao = r.iniciadas.length

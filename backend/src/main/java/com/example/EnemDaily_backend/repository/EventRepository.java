@@ -36,37 +36,34 @@ public interface EventRepository extends JpaRepository<Event, Long> {
 """, nativeQuery = true)
     List<Integer> diasAtivosSemana(@Param("usuarioId") UUID usuarioId);
 
+    /** Dias (horário de Brasília) em que o aluno respondeu alguma questão do desafio ou da redação. */
     @Query(value = """
-    WITH dias AS (
-      SELECT DISTINCT DATE(data AT TIME ZONE 'America/Sao_Paulo') AS d
+      SELECT DISTINCT DATE(data AT TIME ZONE 'America/Sao_Paulo')
       FROM event
       WHERE id_usuario = :usuarioId
         AND tipo IN ('RESPOSTA_QUESTAO', 'RESPOSTA_REDACAO')
-    ),
-    ancora AS (
-      SELECT 
-        CASE 
-          WHEN MAX(d) >= CURRENT_DATE - INTERVAL '1 day' THEN MAX(d) 
-          ELSE NULL 
-        END AS last_day
-      FROM dias
-    ),
-    ordenado AS (
-      SELECT d,
-             ROW_NUMBER() OVER (ORDER BY d DESC) AS rn,
-             (SELECT last_day FROM ancora) AS last_day
-      FROM dias
-      WHERE (SELECT last_day FROM ancora) IS NOT NULL
-    ),
-    marcado AS (
-      SELECT d,
-             ((last_day - d) - (rn - 1)) AS quebra
-      FROM ordenado
-    )
-    SELECT COALESCE(SUM(CASE WHEN quebra = 0 THEN 1 ELSE 0 END), 0)::int
-    FROM marcado
     """, nativeQuery = true)
-    int sequenciaAtualDiasAtivos(@Param("usuarioId") UUID usuarioId);
+    List<Object> diasComResposta(@Param("usuarioId") UUID usuarioId);
+
+    @Query(value = "SELECT CURRENT_DATE", nativeQuery = true)
+    Object hojeNoBanco();
+
+    /** Sequência atual, maior sequência e dias salvos pelo defensor de streak. */
+    default com.example.EnemDaily_backend.service.SequenciaDias.Resultado sequencia(UUID usuarioId) {
+        List<java.time.LocalDate> dias = diasComResposta(usuarioId).stream().map(EventRepository::comoData).filter(java.util.Objects::nonNull).toList();
+        return com.example.EnemDaily_backend.service.SequenciaDias.calcular(dias, comoData(hojeNoBanco()));
+    }
+
+    default int sequenciaAtualDiasAtivos(UUID usuarioId) {
+        return sequencia(usuarioId).atual();
+    }
+
+    private static java.time.LocalDate comoData(Object o) {
+        if (o instanceof java.time.LocalDate d) return d;
+        if (o instanceof java.sql.Date d) return d.toLocalDate();
+        if (o instanceof java.util.Date d) return new java.sql.Date(d.getTime()).toLocalDate();
+        return o == null ? null : java.time.LocalDate.parse(o.toString().substring(0, 10));
+    }
     @Query(value ="""
         SELECT COUNT(DISTINCT DATE(e.data))
         FROM Event e
@@ -74,18 +71,9 @@ public interface EventRepository extends JpaRepository<Event, Long> {
           AND e.tipo = 'RESPOSTA_QUESTAO'
     """, nativeQuery = true)
     int contarDiasAtivos(UUID usuarioId);
-    @Query(value = """
-        WITH dias AS (
-          SELECT DISTINCT DATE(data) AS d
-          FROM event
-          WHERE id_usuario = :usuarioId AND tipo IN ('RESPOSTA_QUESTAO', 'RESPOSTA_REDACAO')
-        ),
-        grupos AS (
-          SELECT d, d - (ROW_NUMBER() OVER (ORDER BY d))::int AS bloco FROM dias
-        )
-        SELECT COALESCE(MAX(qtd), 0)::int FROM (SELECT COUNT(*) AS qtd FROM grupos GROUP BY bloco) s
-    """, nativeQuery = true)
-    int maiorSequenciaDiasAtivos(@Param("usuarioId") UUID usuarioId);
+    default int maiorSequenciaDiasAtivos(UUID usuarioId) {
+        return sequencia(usuarioId).maior();
+    }
     @Query(value = """
         SELECT to_char(DATE(e.data), 'YYYY-MM-DD') AS dia,
                e.json_context ->> 'area' AS area,

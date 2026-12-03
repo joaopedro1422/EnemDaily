@@ -14,7 +14,8 @@ public record ItemElaborado(
         Verificacao verificacaoNumerica,
         List<AlternativaElaborada> alternativas,
         String resolucao,
-        String explicacaoAssunto
+        String explicacaoAssunto,
+        String paraLevar
 ) {
     public record TextoBase(List<String> paragrafos, Tabela tabela, String fonte) {}
 

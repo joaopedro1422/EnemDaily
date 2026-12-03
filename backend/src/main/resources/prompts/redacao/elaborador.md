@@ -52,6 +52,7 @@ Depois de responder, o estudante lê o material abaixo. Ele precisa fixar o conc
 - "conceito_chave": o conceito treinado em poucas palavras (por exemplo, "agente da intervenção").
 - "disciplina": "Redação".
 - "explicacao_assunto": explique o conceito como um corretor experiente explicaria a um aluno, entre 120 e 260 palavras: o que a banca avalia, como isso pesa na nota da competência, o erro mais comum e como evitá-lo. Termine com um exemplo curto de como fazer certo, diferente das alternativas.
+- "para_levar": "Para levar para a prova". UMA frase curta (até 30 palavras), sem HTML, com o critério da banca que o estudante deve lembrar ao escrever a redação. Exemplo: "Proposta completa tem cinco elementos: agente, ação, meio, finalidade e detalhamento; 'a sociedade' não é agente."
 - "resolucao": o raciocínio que leva ao gabarito, mostrando como o critério da banca separa o trecho certo dos outros.
 - "analise" de cada alternativa: comece com "CERTA." ou "ERRADA." e diga com precisão o que o trecho faz bem ou qual é o problema dele, nomeando o critério. Nos distratores, mostre o que faltou ou sobrou e como ficaria certo. Nada de justificativa genérica ou tautológica.
 - Nunca mencione letras (A, B, C...) nesses textos: refira-se às alternativas pelo conteúdo.

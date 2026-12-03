@@ -138,8 +138,14 @@ public class ElaboracaoQuestaoService {
 
     /** Questão da Sexta da redação: a dinâmica da semana define o bloco de instruções. */
     public Resultado gerarRedacao(LocalDate dia, boolean substituir) {
+        return gerarRedacao(dia, substituir, null);
+    }
+
+    /** dinamicaId: uma das dinâmicas que a IA gera; null ou desconhecida usa o rodízio da semana. */
+    public Resultado gerarRedacao(LocalDate dia, boolean substituir, String dinamicaId) {
         DoubleAdder custo = new DoubleAdder();
-        DinamicasRedacao.Dinamica d = DinamicasRedacao.daSemana(dia);
+        DinamicasRedacao.Dinamica d = DinamicasRedacao.TODAS.stream().filter(x -> x.id().equals(dinamicaId)).findFirst()
+                .orElseGet(() -> DinamicasRedacao.daSemana(dia));
         Perfil perfil = new Perfil(StatusGeracao.REDACAO, "redacao-" + d.id(), prompts.instrucoesElaboradorRedacao(d),
                 prompts.instrucoesResolvedorRedacao(), prompts.instrucoesRevisorRedacao(d), "Redação do ENEM",
                 "ache_o_erro".equals(d.id()) ? VerificadorItem::trechosNoTexto : it -> List.of());
@@ -319,6 +325,7 @@ public class ElaboracaoQuestaoService {
         q.setEnunciado(HtmlSeguro.limpar(it.enunciado(), HtmlSeguro.ITEM));
         q.setResolucao(HtmlSeguro.limpar(it.resolucao(), HtmlSeguro.PEDAGOGICO));
         q.setExplicacao(HtmlSeguro.limpar(it.explicacaoAssunto(), HtmlSeguro.PEDAGOGICO));
+        q.setParaLevar(paraLevar(it));
         q.setCompetencia(it.competencia());
         q.setHabilidade(it.habilidade());
         q.setLinkEstudo(linkEstudo(it.conceitoChave() == null || it.conceitoChave().isBlank() ? assunto.getNomeAssunto() : it.conceitoChave()));
@@ -366,6 +373,7 @@ public class ElaboracaoQuestaoService {
         q.setEnunciado(HtmlSeguro.limpar(it.enunciado(), HtmlSeguro.ITEM));
         q.setResolucao(HtmlSeguro.limpar(it.resolucao(), HtmlSeguro.PEDAGOGICO));
         q.setExplicacao(HtmlSeguro.limpar(it.explicacaoAssunto(), HtmlSeguro.PEDAGOGICO));
+        q.setParaLevar(paraLevar(it));
         q.setCompetencia(it.competencia());
         q.setHabilidade(it.habilidade());
         q.setModeloIa(config.getModelo());
@@ -397,6 +405,11 @@ public class ElaboracaoQuestaoService {
             }
             return questaoGenRepository.save(q);
         });
+    }
+
+    private static String paraLevar(ItemElaborado it) {
+        String t = VerificadorItem.texto(it.paraLevar()).trim();
+        return t.isEmpty() ? null : t;
     }
 
     private List<String> recentesRedacao() {

@@ -30,10 +30,13 @@ public class QuestaoController {
     private final CorrecaoService correcaoService;
     private final BonusService bonusService;
     private final com.example.EnemDaily_backend.service.SextaRedacaoService sextaRedacao;
+    private final com.example.EnemDaily_backend.service.HistoricoService historico;
 
     public QuestaoController(GeradorQuestaoService geradorQuestaoService, StatusGeracao statusGeracao, AcessoAdmin acessoAdmin, CorrecaoService correcaoService, BonusService bonusService,
-                             com.example.EnemDaily_backend.service.SextaRedacaoService sextaRedacao) {
+                             com.example.EnemDaily_backend.service.SextaRedacaoService sextaRedacao,
+                             com.example.EnemDaily_backend.service.HistoricoService historico) {
         this.sextaRedacao = sextaRedacao;
+        this.historico = historico;
         this.correcaoService = correcaoService;
         this.bonusService = bonusService;
         this.geradorQuestaoService = geradorQuestaoService;
@@ -60,6 +63,24 @@ public class QuestaoController {
             return ResponseEntity.ok(bonusService.responder(usuario, dto.alternativa(), dto.tempoGasto()));
         } catch (BonusService.SemBonus e) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("erro", e.getMessage()));
+        }
+    }
+
+    // ───────────── histórico por assunto (aberto pelas Estatísticas) ─────────────
+
+    @GetMapping("historico")
+    public ResponseEntity<?> historicoDoAssunto(@RequestParam String area, @RequestParam String assunto, Authentication authentication) {
+        if (authentication == null || !(authentication.getPrincipal() instanceof Usuario usuario)) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        return ResponseEntity.ok(historico.doAssunto(usuario, area, assunto));
+    }
+
+    @GetMapping("historico/{id}")
+    public ResponseEntity<?> abrirDoHistorico(@PathVariable("id") long id, Authentication authentication) {
+        if (authentication == null || !(authentication.getPrincipal() instanceof Usuario usuario)) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        try {
+            return ResponseEntity.ok(historico.abrir(usuario, id));
+        } catch (com.example.EnemDaily_backend.service.HistoricoService.NaoEncontrada e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("erro", e.getMessage()));
         }
     }
 
@@ -140,7 +161,8 @@ public class QuestaoController {
                                           HttpServletRequest req,
                                           @RequestParam(defaultValue = "hoje") String dia,
                                           @RequestParam(required = false) String area,
-                                          @RequestParam(defaultValue = "false") boolean substituir) {
+                                          @RequestParam(defaultValue = "false") boolean substituir,
+                                          @RequestParam(required = false) String dinamica) {
         if (!acessoAdmin.autorizado(chave, req)) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         LocalDate data;
         try {
@@ -153,7 +175,7 @@ public class QuestaoController {
             return ResponseEntity.badRequest().body(Map.of("erro", "Use dia=hoje, dia=amanha ou uma data AAAA-MM-DD."));
         }
         if ("REDACAO".equalsIgnoreCase(area)) {
-            boolean iniciou = geradorQuestaoService.dispararRedacao(data, substituir);
+            boolean iniciou = geradorQuestaoService.dispararRedacao(data, substituir, dinamica);
             return ResponseEntity.accepted().body(Map.of("dia", data.toString(), "iniciadas", iniciou ? List.of("REDACAO") : List.of(),
                     "acompanhe", "GET /api/questoes/geracao"));
         }

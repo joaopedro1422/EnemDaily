@@ -87,6 +87,13 @@ const MINIMO_DE_RESPOSTAS = 5;
         <div class="rs-html rs-unico" [innerHTML]="questao.explicacao"></div>
       }
 
+      @if (questao.paraLevar) {
+        <aside class="rs-levar" aria-label="Para levar para a prova">
+          <span class="rs-levar-ico"><ed-icone nome="lightbulb" [tamanho]="16" /></span>
+          <div><b>Para levar para a prova</b><p>{{ questao.paraLevar }}</p></div>
+        </aside>
+      }
+
       @if (conteudo$ | async; as c) {
         <a class="rs-link" [routerLink]="['/conteudos', c.area, c.slug]">Estudar {{ c.assunto }}<ed-icone nome="arrow-right" [tamanho]="15" /></a>
       } @else if (questao.linkEstudo) {
@@ -145,6 +152,10 @@ const MINIMO_DE_RESPOSTAS = 5;
     .rs-hab { display: flex; gap: 8px; align-items: baseline; margin: 0 0 10px; padding: 8px 10px; border-radius: 10px; background: var(--ed-fundo-2); font-size: 13px; line-height: 1.45; color: var(--ed-tinta-2); }
     .rs-hab b { flex: none; padding: 1px 7px; border-radius: 6px; background: var(--ed-caneta); color: var(--ed-sobre-caneta); font-size: 12px; font-weight: 800; letter-spacing: .04em; }
 
+    .rs-levar { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; align-items: start; margin-top: 12px; padding: 14px 16px; border-radius: 14px; background: color-mix(in srgb, #F2B41C 13%, var(--ed-folha)); border: 1.5px solid color-mix(in srgb, #F2B41C 38%, var(--ed-folha)); }
+    .rs-levar-ico { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: #F2B41C; color: #3A2A00; }
+    .rs-levar b { display: block; font-size: 11.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: color-mix(in srgb, #A86E00 85%, var(--ed-tinta)); }
+    .rs-levar p { margin-top: 3px; font: 600 15.5px/1.5 var(--ed-fonte-leitura); color: var(--ed-tinta); }
     .rs-link { justify-self: start; display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; color: var(--ed-caneta-texto); font: 700 14.5px var(--ed-fonte); text-decoration: none; }
     .rs-link:hover { text-decoration: underline; text-underline-offset: 3px; }
   `]

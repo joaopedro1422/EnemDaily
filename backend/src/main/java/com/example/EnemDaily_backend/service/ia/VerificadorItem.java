@@ -80,6 +80,9 @@ public final class VerificadorItem {
 
         if (contarPalavras(texto(item.explicacaoAssunto())) < 80) a.add(erro("A explicação do assunto está curta demais (mínimo de 120 palavras)."));
         if (contarPalavras(texto(item.resolucao())) < 25) a.add(erro("A resolução está curta demais."));
+        int levar = contarPalavras(texto(item.paraLevar()));
+        if (levar == 0) a.add(erro("Falta o \"para levar para a prova\": uma frase com a ideia que decide a questão."));
+        else if (levar > 40) a.add(aviso("O \"para levar para a prova\" tem " + levar + " palavras; o ideal é uma frase de até 30."));
 
         AlternativaElaborada gabarito = alts.stream().filter(AlternativaElaborada::correta).findFirst().orElse(null);
         List<AlternativaElaborada> distratores = alts.stream().filter(x -> !x.correta()).toList();

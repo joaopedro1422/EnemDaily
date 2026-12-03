@@ -44,6 +44,9 @@ public class QuestaoGen implements Serializable {
     @Column(columnDefinition = "TEXT")
     private String tabela;
     private String modeloIa;
+    /** "Para levar para a prova": a ideia, em uma frase, que o estudante deve lembrar no dia do ENEM. */
+    @Column(columnDefinition = "TEXT")
+    private String paraLevar;
     /** Só nas questões da Sexta da redação (área nula): id da dinâmica, como "ache_o_erro". */
     private String dinamica;
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)

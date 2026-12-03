@@ -137,7 +137,11 @@ export class DesafioComponent implements OnInit, OnDestroy {
       this.router.navigate(['/Home']);
       return;
     }
-    this.subs.add(this.route.paramMap.subscribe(params => this.iniciar(params.get('area'))));
+    this.subs.add(this.route.paramMap.subscribe(params => {
+      const id = params.get('id');
+      if (id) this.iniciarHistorico(+id);
+      else this.iniciar(params.get('area'));
+    }));
   }
 
   ngOnDestroy() {
@@ -224,6 +228,45 @@ export class DesafioComponent implements OnInit, OnDestroy {
       },
       error: () => { this.falhouCarregar = true; }
     });
+  }
+
+  /** Histórico (aberto pelas Estatísticas): a questão de um dia passado, já respondida, com a resposta do aluno. */
+  historico = false;
+  private voltarHistorico: { area: string; nome: string } | null = null;
+
+  private iniciarHistorico(id: number) {
+    this.historico = true;
+    const q = this.route.snapshot.queryParamMap;
+    this.voltarHistorico = q.get('area') && q.get('nome') ? { area: q.get('area')!, nome: q.get('nome')! } : null;
+    this.questaoService.getDoHistorico(id).subscribe({
+      next: r => {
+        const info = AREAS.find(a => a.chave === r.questao.area?.toLowerCase());
+        if (!info) { this.voltar(); return; }
+        this.area = info.chave;
+        this.info = info;
+        this.numero = AREAS.indexOf(info) + 1;
+        this.codigoPagina = `*${info.sigla}0${this.numero}·${r.respondidaEm.split(' de ').pop()}*`;
+        this.revisao = true;
+        this.questao = r.questao;
+        this.selecionada = r.alternativa;
+        this.esgotou = r.alternativa === null && r.tempoGasto >= TEMPO_TOTAL;
+        this.resultado = r.acerto ? 'acerto' : 'erro';
+        this.xpGanho = this.xpMostrado = r.xp;
+        this.tempoGasto = r.tempoGasto;
+        this.respondidaEm = r.respondidaEm;
+        this.carregou = true;
+        this.fase = 'resultado';
+        this.proxima = null;
+      },
+      error: () => this.voltar()
+    });
+  }
+
+  /** Do histórico, volta para a lista do assunto; senão, para o painel. */
+  voltar() {
+    if (this.voltarHistorico) this.router.navigate(['/estatisticas/assunto'], { queryParams: this.voltarHistorico });
+    else if (this.historico) this.router.navigate(['/estatisticas']);
+    else this.router.navigate(['/Home']);
   }
 
   // Sexta da redação: uma questão que treina um conceito-base da redação, 30 XP fixos no acerto.
@@ -658,7 +701,7 @@ export class DesafioComponent implements OnInit, OnDestroy {
       this.confirmandoSaida = true;
       return;
     }
-    this.router.navigate(['/Home']);
+    this.voltar();
   }
 
   confirmarSaida() {

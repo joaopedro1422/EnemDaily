@@ -68,8 +68,9 @@ public class SextaRedacaoService {
 
     public record OpcaoDinamica(String id, String rotulo, String competencia, long questoes) {}
 
+    /** geraveis: as dinâmicas que a IA sabe gerar, para a redação avulsa do admin. */
     public record Controle(String dia, boolean manual, boolean ativo, String dinamica, boolean visivelHoje,
-                           String dinamicaHoje, List<OpcaoDinamica> opcoes) {}
+                           String dinamicaHoje, List<OpcaoDinamica> opcoes, List<OpcaoDinamica> geraveis) {}
 
     /** O controle do admin, se ele foi feito para hoje. */
     private ControleRedacao controleDeHoje() {
@@ -84,7 +85,8 @@ public class SextaRedacaoService {
                 .toList();
         QuestaoGen q = hojeTemRedacao() ? questaoDeHoje() : null;
         return new Controle(gerador.hoje().toString(), c != null, c != null && c.isAtivo(), c == null ? null : c.getDinamica(),
-                q != null, q == null ? null : q.getDinamica(), opcoes);
+                q != null, q == null ? null : q.getDinamica(), opcoes,
+                DinamicasRedacao.TODAS.stream().map(d -> new OpcaoDinamica(d.id(), d.rotulo(), d.competencia(), 0)).toList());
     }
 
     public Controle definirControle(boolean ativo, String dinamica) {
@@ -117,7 +119,9 @@ public class SextaRedacaoService {
     private boolean hojeTemRedacao() {
         ControleRedacao c = controleDeHoje();
         if (c != null) return c.isAtivo();
-        return todoDia || modoTeste || gerador.hoje().getDayOfWeek() == DayOfWeek.FRIDAY;
+        // sexta, ou qualquer dia com uma redação publicada para ele (as avulsas geradas pelo admin)
+        return todoDia || modoTeste || gerador.hoje().getDayOfWeek() == DayOfWeek.FRIDAY
+                || gerador.getQuestaoRedacao(gerador.hoje()) != null;
     }
 
     public Status status(Usuario u) {

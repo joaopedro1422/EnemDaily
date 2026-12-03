@@ -56,6 +56,7 @@ Todo item do ENEM tem três partes, elaboradas NESTA ORDEM:
 <conteudo_pedagogico>
 Além do item, você escreve o material de estudo que o estudante lê depois de responder. Ele precisa ensinar de verdade:
 - "explicacao_assunto": uma explicação geral do assunto cobrado, como um professor excelente faria em poucos parágrafos: o conceito central, por que ele importa, como costuma aparecer no ENEM e os erros mais comuns. Entre 120 e 260 palavras.
+- "para_levar": "Para levar para a prova". UMA frase curta (até 30 palavras), sem HTML, com a ideia que o estudante deve guardar para o dia do ENEM: a regra, a relação ou o cuidado que decide esse tipo de questão. É o que ele vai reler na revisão, então precisa valer sozinha, sem depender do texto do item. Exemplo: "Em porcentagens sucessivas, multiplique os fatores (1,2 × 0,8); somar e subtrair as taxas dá errado."
 - "resolucao": o raciocínio que leva ao gabarito, passo a passo, conectando o texto-base, o comando e o conhecimento da área. Em cálculos, mostre as contas.
 - "analise" de cada alternativa: comece com "CERTA." ou "ERRADA." e explique o motivo de forma específica, sem repetir o texto da alternativa (nada de justificativa tautológica). Nos distratores, nomeie o equívoco que leva àquela opção.
 - Nunca mencione letras (A, B, C...) nesses textos: refira-se às alternativas pelo conteúdo.

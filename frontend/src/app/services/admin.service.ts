@@ -34,6 +34,8 @@ export interface ControleRedacao {
   visivelHoje: boolean;
   dinamicaHoje: string | null;
   opcoes: OpcaoDinamica[];
+  /** Dinâmicas que a IA gera, para a redação avulsa. */
+  geraveis: OpcaoDinamica[];
 }
 
 export interface EstadoGeracao {
@@ -79,9 +81,10 @@ export class AdminService {
     return this.http.get<DetalheDia>(`${this.base}/atividade/dia`, { headers: this.headers, params: { data } });
   }
 
-  gerarQuestoes(dia: string, substituir: boolean, area?: string): Observable<{ dia: string; iniciadas: string[] }> {
+  gerarQuestoes(dia: string, substituir: boolean, area?: string, dinamica?: string | null): Observable<{ dia: string; iniciadas: string[] }> {
     const params: Record<string, string> = { dia, substituir: String(substituir) };
     if (area) params['area'] = area;
+    if (dinamica) params['dinamica'] = dinamica;
     return this.http.post<{ dia: string; iniciadas: string[] }>(`${APIURL}/api/questoes`, null, { headers: this.headers, params });
   }
 

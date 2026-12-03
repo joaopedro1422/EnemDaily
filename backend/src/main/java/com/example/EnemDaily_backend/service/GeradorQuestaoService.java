@@ -89,6 +89,11 @@ public class GeradorQuestaoService {
 
     /** Sexta da redação: gera a questão do dia (a dinâmica vem do rodízio da semana). */
     public boolean dispararRedacao(LocalDate dia, boolean substituir) {
+        return dispararRedacao(dia, substituir, null);
+    }
+
+    /** Também serve para uma redação avulsa, em qualquer dia: ela aparece no dia para o qual foi gerada. */
+    public boolean dispararRedacao(LocalDate dia, boolean substituir, String dinamica) {
         if (!substituir && getQuestaoRedacao(dia) != null) return false;
         if (!status.iniciar(StatusGeracao.REDACAO, dia)) return false;
         fila.submit(() -> {
@@ -100,7 +105,7 @@ public class GeradorQuestaoService {
                 return;
             }
             try {
-                var r = elaboracao.gerarRedacao(dia, substituir);
+                var r = elaboracao.gerarRedacao(dia, substituir, dinamica);
                 status.concluir(StatusGeracao.REDACAO, true, (r.comRessalvas() ? "Publicada com ressalvas" : "Publicada") + " (id " + r.questao().getId()
                         + ", custo ~US$ " + String.format("%.2f", r.custoUsd()) + ")", r.custoUsd());
             } catch (ElaboracaoQuestaoService.FalhaGeracao e) {

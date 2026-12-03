@@ -198,7 +198,8 @@
   .cartao-resposta { padding: 8px 12px; }
   .desafio-rodape { padding-inline: 24px; }
   .ld-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ld-ia { grid-row: span 2; }
+  /* tablet em pé: desafio e amigos lado a lado, questões por IA na largura toda embaixo */
+  .ld-ia { grid-column: 1 / -1; grid-row: 2; }
   .ld-bloco { padding: 22px; }
   .ld-final { margin: 48px auto 0; max-width: calc(var(--ed-largura) - 48px); padding: 64px 32px; }
 }
@@ -206,7 +207,7 @@
   .ld-hero { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); align-items: center; gap: 56px; padding: 48px 24px 72px; min-height: min(78svh, 760px); }
   .ld-hero h1 { font-size: clamp(44px, 4.6vw, 60px); }
   .ld-bento { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .ld-ia { grid-row: auto; }
+  .ld-ia { grid-column: auto; grid-row: auto; }
   .ld-campus { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: 48px; }
   .ld-campus-palco { height: 460px; }
   .ld-modulos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -214,6 +215,14 @@
   .ld-modulo-cel { order: 2; margin-bottom: -150px; }
   .ld-modulo-texto { justify-self: stretch; }
 }
+/* três cartões numa linha em telas médias (tablet deitado): o mock do desafio fica mais compacto para caber o XP */
+@media (min-width: 960px) and (max-width: 1199px) {
+  .ld-arte-dia { gap: 12px; }
+  .ld-arte-dia ed-simbolo-dia { width: 58px; height: 58px; }
+  .ld-arte-dia li { padding: 7px 8px; gap: 6px; font-size: 12.5px; }
+  .ld-arte-dia li b { font-size: 11.5px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ld-hero-texto, .ld-desafio, .ld-sub-h1::after { animation: none; }
   .ld-slides { animation-duration: 18s; }

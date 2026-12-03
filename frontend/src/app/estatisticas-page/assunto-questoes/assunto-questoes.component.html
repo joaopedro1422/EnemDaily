@@ -1,0 +1,53 @@
+@if (info) {
+<main class="aq" [style.--a]="info.cor" [style.--at]="info.corTexto">
+  <a class="aq-voltar" [routerLink]="['/estatisticas']" [queryParams]="{ area: info.chave }"><ed-icone nome="chevron-right" [tamanho]="16" class="vira" />Estatísticas</a>
+
+  <header class="aq-topo">
+    <span class="aq-area"><span class="aq-ico"><ed-icone [nome]="info.icone" [tamanho]="15" /></span>{{ info.nome }}</span>
+    <h1>{{ nome }}</h1>
+    @if (itens.length) {
+      <div class="aq-placar">
+        <b>{{ certas }}<small>/{{ itens.length }}</small></b>
+        <span class="aq-barra"><i [style.width.%]="pct"></i></span>
+        <span class="aq-pct">{{ pct }}%</span>
+      </div>
+    }
+  </header>
+
+  @if (carregando) {
+    <div class="aq-carregando"><ed-carregando [tamanho]="44" texto="Carregando questões" /></div>
+  } @else if (falhou) {
+    <p class="aq-vazio">Não foi possível carregar as questões.</p>
+  } @else if (!itens.length) {
+    <p class="aq-vazio">Nenhuma questão deste assunto ainda.</p>
+  } @else {
+    <div class="aq-filtros" role="group" aria-label="Filtrar questões">
+      <button type="button" [attr.aria-pressed]="filtro === 'todas'" (click)="filtro = 'todas'">Todas <b>{{ itens.length }}</b></button>
+      <button type="button" class="f-erro" [attr.aria-pressed]="filtro === 'erradas'" (click)="filtro = 'erradas'">Erradas <b>{{ itens.length - certas }}</b></button>
+      <button type="button" class="f-ok" [attr.aria-pressed]="filtro === 'certas'" (click)="filtro = 'certas'">Certas <b>{{ certas }}</b></button>
+    </div>
+
+    <ol class="aq-lista">
+      @for (i of filtrados; track i.id) {
+        <li>
+          <button type="button" class="aq-item" [class.ok]="i.acerto" (click)="abrir(i)">
+            <span class="aq-data"><b>{{ dia(i) }}</b><small>{{ mes(i) }}</small></span>
+            <span class="aq-corpo">
+              <span class="aq-linha">
+                <span class="aq-selo">@if (i.acerto) { <ed-icone nome="check" [tamanho]="13" [traco]="2.6" />Certa } @else { <ed-icone nome="x" [tamanho]="13" [traco]="2.6" />Errada }</span>
+                <span class="aq-meta">{{ i.acerto ? '+' + i.xp + ' XP · ' : '' }}{{ tempo(i.tempo) }}</span>
+              </span>
+              @if (i.resumo) {
+                <span class="aq-resumo" [class.levar]="i.paraLevar">{{ i.resumo }}</span>
+              }
+            </span>
+            <span class="aq-seta" aria-hidden="true"><ed-icone nome="chevron-right" [tamanho]="16" /></span>
+          </button>
+        </li>
+      } @empty {
+        <li class="aq-vazio">Nenhuma questão neste filtro.</li>
+      }
+    </ol>
+  }
+</main>
+}

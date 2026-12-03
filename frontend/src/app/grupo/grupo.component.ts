@@ -154,6 +154,18 @@ export class GrupoComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** O pódio do mês abre sozinho só na primeira visita ao grupo no dia 1 (neste aparelho); depois fica no banner. */
+  private primeiraVezDoPodio(): boolean {
+    const chave = `edPodioMes:${this.idGrupo}`;
+    const d = new Date();
+    const mes = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    try {
+      if (localStorage.getItem(chave) === mes) return false;
+      localStorage.setItem(chave, mes);
+    } catch { /* sem armazenamento: mostra mesmo assim */ }
+    return true;
+  }
+
   private depois(fn: () => void, ms: number) {
     this.timers.push(setTimeout(fn, ms));
   }
@@ -186,7 +198,7 @@ export class GrupoComponent implements OnInit, OnDestroy {
 
     const dia = new Date().getDate();
     if (!this.isConvite && diasDeGrupo > 5) {
-      if (dia === 1) {
+      if (dia === 1 && this.primeiraVezDoPodio()) {
         this.podioHoje = true;
         this.depois(() => (this.exibirPodio = true), 2500);
       }

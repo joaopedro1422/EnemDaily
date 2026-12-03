@@ -57,6 +57,7 @@ public class ExemplosRedacao implements ApplicationRunner {
                     q.setEnunciado(n.path("enunciado").asText());
                     q.setResolucao(n.path("resolucao").asText());
                     q.setExplicacao(n.path("explicacao").asText());
+                    q.setParaLevar(n.path("paraLevar").asText(null));
                     questoes.save(q);
                     continue;
                 }
@@ -74,6 +75,7 @@ public class ExemplosRedacao implements ApplicationRunner {
                 q.setEnunciado(n.path("enunciado").asText());
                 q.setResolucao(n.path("resolucao").asText());
                 q.setExplicacao(n.path("explicacao").asText());
+                q.setParaLevar(n.path("paraLevar").asText(null));
                 q.setModeloIa(MANUAL);
                 q.setData(dia.atStartOfDay());
                 for (JsonNode a : n.path("alternativas")) {

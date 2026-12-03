@@ -51,7 +51,7 @@ class SextaRedacaoTest {
         List<AlternativaElaborada> alts = trechos.stream()
                 .map(t -> new AlternativaElaborada(t.equals(trechos.get(0)), "x", t, null, "<p>CERTA.</p>")).toList();
         return new ItemElaborado("Redação", "C1", "Critério", "crase", new TextoBase(List.of("Tema: \"X\"", paragrafo), null, null),
-                "No trecho, a expressão que apresenta desvio da norma-padrão é", "textual", null, alts, "r", "e");
+                "No trecho, a expressão que apresenta desvio da norma-padrão é", "textual", null, alts, "r", "e", "levar");
     }
 
     @Test

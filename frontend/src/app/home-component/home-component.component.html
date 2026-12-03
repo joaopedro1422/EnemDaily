@@ -226,7 +226,7 @@
           </div>
           <ol class="semana" aria-label="Dias com resposta nesta semana">
             @for (dia of semana; track $index) {
-              <li [class.feito]="dia.feito" [class.hoje]="dia.hoje"><i></i>{{ dia.rotulo }}</li>
+              <li [class.feito]="dia.feito" [class.hoje]="dia.hoje" [class.escudo]="dia.escudo && !dia.feito" [attr.aria-label]="dia.escudo && !dia.feito ? 'Salvo pelo defensor de streak' : null"><i>@if (dia.escudo && !dia.feito) {<ed-icone nome="shield" [tamanho]="14" [traco]="2.4" />}</i>{{ dia.rotulo }}</li>
             }
           </ol>
           <div class="bonus">

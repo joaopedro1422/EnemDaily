@@ -62,13 +62,18 @@
           <li [style.--c]="l.info.cor">
             <span class="gerar-ico"><ed-icone [nome]="l.info.icone" [tamanho]="16" /></span>
             <div class="gerar-txt">
-              <b>{{ l.info.nome }}</b>
+              <b>{{ l.info.nome }}@if (l.nome === 'REDACAO' && !ehSextaGeracao) { <small class="tag">avulsa</small> }</b>
               @if (l.status?.emAndamento) {
                 <span class="andamento"><i></i>{{ l.status!.etapa }}</span>
               } @else if (l.questao) {
                 <span>{{ l.questao.assunto }} · {{ l.questao.modelo === 'anterior' ? 'gerador antigo' : l.questao.modelo }}</span>
               } @else if (l.status && l.status.sucesso === false) {
                 <span class="falhou">{{ l.status.etapa }}</span>
+              } @else if (l.nome === 'REDACAO' && redacao) {
+                <select class="red-dinamica" [(ngModel)]="dinamicaGeracao" name="dinamicaGeracao" aria-label="Dinâmica da redação">
+                  <option value="">Rodízio da semana</option>
+                  @for (o of redacao.geraveis; track o.id) { <option [value]="o.id">{{ o.rotulo }} · {{ o.competencia }}</option> }
+                </select>
               } @else {
                 <span class="falta">Sem questão</span>
               }
@@ -123,7 +128,7 @@
           }
         </ul>
         @if (r.manual) {
-          <button class="adm-btn-mini red-voltar" type="button" [disabled]="salvandoRedacao" (click)="voltarRegraDaSexta()">Voltar à regra da sexta</button>
+          <button class="adm-btn-mini red-voltar" type="button" [disabled]="salvandoRedacao" (click)="voltarRegraDaSexta()">Voltar ao automático</button>
         }
       </section>
     }

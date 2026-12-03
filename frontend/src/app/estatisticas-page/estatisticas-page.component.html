@@ -64,7 +64,7 @@
           <h2 id="titulo-revisar"><ed-icone nome="book-open" [tamanho]="17" />Revise primeiro</h2>
           <ol>
             @for (l of paraRevisar; track l.nome) {
-              <li><span>{{ l.nome }}</span><b>{{ l.acertos }}/{{ l.total }}</b></li>
+              <li><a [routerLink]="['/estatisticas/assunto']" [queryParams]="{ area: ativa, nome: l.nome }"><span>{{ l.nome }}</span><b>{{ l.acertos }}/{{ l.total }}</b><ed-icone nome="chevron-right" [tamanho]="15" /></a></li>
             }
           </ol>
         </section>
@@ -87,13 +87,16 @@
 
         <ul class="lista">
           @for (l of linhasFiltradas; track l.nome) {
-            <li [class]="'linha ' + l.nivel">
-              <div class="linha-top">
+            <li>
+              <a [class]="'linha ' + l.nivel" [routerLink]="['/estatisticas/assunto']" [queryParams]="{ area: ativa, nome: l.nome }">
                 <span class="linha-nome">{{ l.nome }}</span>
-                <span class="linha-num">{{ l.acertos }}/{{ l.total }}</span>
-                <span class="selo">{{ l.pct }}%</span>
-              </div>
-              <span class="linha-barra"><b [style.width.%]="l.pct"></b></span>
+                <span class="linha-dados">
+                  <span class="linha-barra"><b [style.width.%]="l.pct"></b></span>
+                  <span class="linha-num">{{ l.acertos }}/{{ l.total }}</span>
+                  <span class="selo">{{ l.pct }}%</span>
+                </span>
+                <span class="linha-seta" aria-hidden="true"><ed-icone nome="chevron-right" [tamanho]="16" /></span>
+              </a>
             </li>
           } @empty {
             <li class="vazio-filtro">Nenhum assunto nesta categoria.</li>

@@ -71,6 +71,8 @@ export interface GrupoResumido{
   exatas: boolean;
 }
 export interface Semana{
+  /** Dias desta semana salvos pelo defensor de streak (0 = domingo ... 6 = sábado). */
+  escudos?: number[];
   segunda: boolean;
   terca: boolean;
   quarta: boolean;

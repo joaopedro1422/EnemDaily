@@ -237,6 +237,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ed-caneta); out
 .semana li.feito i::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--ed-caneta); animation: ed-tinta var(--ed-t-tinta) var(--ed-curva-tinta) both; }
 .semana li.hoje { color: var(--ed-tinta); }
 .semana li.hoje:not(.feito) i { border-style: dashed; border-color: var(--ed-tinta-2); }
+/* dia salvo pelo defensor de streak */
+.semana li.escudo { color: #C2620A; }
+.semana li.escudo i { display: grid; place-items: center; border: 0; background: linear-gradient(145deg, #FFC24A, #F08A1C); color: #FFFFFF; box-shadow: 0 3px 10px -4px rgba(240, 138, 28, .7); animation: ed-tinta var(--ed-t-tinta) var(--ed-curva-tinta) both; }
+.semana li.escudo i ed-icone { filter: drop-shadow(0 1px 0 rgba(150, 70, 0, .35)); }
 
 .bonus { display: grid; gap: 8px; padding-top: 4px; }
 .bonus-trilha { position: relative; height: 6px; border-radius: 3px; background: var(--ed-fundo-2); }
@@ -461,3 +465,4 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ed-caneta); out
 .insight-btn { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 12px; border-radius: 10px; background: var(--ia); color: #FFFFFF; font: 700 13.5px var(--ed-fonte); text-decoration: none; }
 
 .linha-bonus .area-ico { background: linear-gradient(135deg, #B48CFF, #7A3BEF); color: #FFFFFF; }
+.linha-redacao .area-ico { background: linear-gradient(135deg, #F07AA5, #D23A6E); }

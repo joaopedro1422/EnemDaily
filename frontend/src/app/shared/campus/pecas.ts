@@ -51,10 +51,11 @@ function loteRegiao(l: Lote, trilha: Trilha) {
   };
 }
 
-function placaRegiao(nivel: number, x: number, y: number, P: Paleta, _nome: string, cor: string): string {
-  const flores = canteiro(x - .45, y - .45, .9, .9, P, 1, [cor, P.branco, cor]);
+function placaRegiao(nivel: number, x: number, y: number, P: Paleta, _nome: string, cor: string, comPoste = true, lado = .9): string {
+  const flores = canteiro(x - lado / 2, y - lado / 2, lado, lado, P, 1, [cor, P.branco, cor]);
   if (nivel === 1) return flores;
-  if (nivel === 2) return flores + poste(x + .3, y + .3, P, 1.4);
+  // Humanas: no lugar do poste, um toco de coluna grega no canteiro
+  if (nivel === 2) return flores + (comPoste ? poste(x + .3, y + .3, P, 1.4) : colunaAntiga(x, y, .42, P));
   const g = iso(x, y, 1.62);
   let o = flores + box(x - .14, y - .14, 0, .28, .28, 1.5, P.parede) + box(x - .17, y - .17, 1.5, .34, .34, .1, cor) +
     `<circle cx="${f1(g[0])}" cy="${f1(g[1] - 3)}" r="4" fill="${cor}" stroke="#FFFFFF" stroke-width="1.3"/>`;
@@ -537,15 +538,17 @@ function trilhaHumanas(): Peca[] {
   const GL = { x: 10.6, y: 21.1 };
   const parAR = (P: Paleta) => (P.noite ? P.parede : '#F3EFE7');
   const nome = 'Humanas';
-  const pl = (n: number) => (P: Paleta) => placaRegiao(n, 9.75, 16.4, P, nome, P.ch);
+  // placa na quina livre ao lado do templo, fora da escadaria
+  const PH = { x: 10.08, y: 16.0 };
+  const pl = (n: number) => (P: Paleta) => placaRegiao(n, PH.x, PH.y, P, nome, P.ch, false, .7);
   add('Terreno de Humanas', 7.5, 18.5, loteRegiao([5, 16, 10, 21], 'humanas'), { lote: [5, 16, 10, 21], grupo: 'lote-ch', nivel: 1, camada: 0, anim: 'surge' });
   add('Templo · base', 7.4, 18, P => temploBase(TP, P), { chave: kT, anim: 'cresce' });
   add('Templo · cela', 7.4, 18, P => temploCela(TP, P), { chave: kT + .01, anim: 'cai' });
-  add('Canteiro da região', 9.75, 16.4, pl(1), { grupo: 'placa-ch', nivel: 1 });
+  add('Canteiro da região', PH.x, PH.y, pl(1), { grupo: 'placa-ch', nivel: 1 });
   add('Caminho do templo', 9.6, 18, P => caminho(9.6, 17.6, 12.5, 18.4, P), { camada: 0, anim: 'surge' });
   add('Templo · pilares', 7.4, 18, P => temploPilaresSimples(TP, P), { chave: kT + .02, grupo: 'templo-col', nivel: 1, anim: 'cresce' });
   add('Templo · laje provisória', 7.4, 18, P => temploLajeSimples(TP, P, false), { chave: kT + .03, grupo: 'templo-topo', nivel: 1, anim: 'cai' });
-  add('Luminária da região', 9.75, 16.4, pl(2), { grupo: 'placa-ch', nivel: 2 });
+  add('Luminária da região', PH.x, PH.y, pl(2), { grupo: 'placa-ch', nivel: 2 });
   add('Templo · placa HUMANAS', 7.4, 18, P => temploLajeSimples(TP, P, true), { chave: kT + .03, grupo: 'templo-topo', nivel: 2, anim: 'cresce' });
   add('Terreno de Humanas ampliado', 7.5, 21, loteRegiao([5, 16, 10, 26], 'humanas'), { lote: [5, 16, 10, 26], grupo: 'lote-ch', nivel: 2, camada: 0, anim: 'surge' });
   add('Praça do globo', GL.x, GL.y, P => emEscala(GL.x, GL.y, .72, rosaDosVentos(GL.x, GL.y, P)), { camada: 0, anim: 'surge' });
@@ -554,7 +557,7 @@ function trilhaHumanas(): Peca[] {
   add('Jardim clássico · eixo', 8.0, 23.7, P => caminho(7.8, 21.4, 8.25, 26, P), { camada: 0, anim: 'surge' });
   add('Jardim clássico · sebes', 8.0, 22.85, P => [[6.3, 7.55], [8.5, 9.75]].map(([a, b]) => topo(a, 21.75, b, 23.95, .012, shade(P.grama, P.noite ? .95 : .93)) + sebe(a, 21.75, b - a, .2, .32, P) + sebe(a, 23.75, b - a, .2, .32, P) + sebe(a, 21.95, .2, 1.8, .32, P) + sebe(b - .2, 21.95, .2, 1.8, .32, P)).join(''), { anim: 'cresce', chave: 29.5 });
   add('Jardim clássico · topiarias', 8.0, 22.85, P => arvore(6.93, 22.85, P, .7, 'arbusto') + arvore(9.13, 22.85, P, .7, 'arbusto'), { anim: 'brota', chave: 29.6 });
-  add('Totem da região', 9.75, 16.4, pl(3), { grupo: 'placa-ch', nivel: 3, anim: 'cresce' });
+  add('Totem da região', PH.x, PH.y, pl(3), { grupo: 'placa-ch', nivel: 3, anim: 'cresce' });
   add('Terreno de Humanas completo', 5, 21, loteRegiao([0, 16, 10, 26], 'humanas'), { lote: [0, 16, 10, 26], grupo: 'lote-ch', nivel: 3, camada: 0, anim: 'surge' });
   add('História · fundação', 1.9, 24.48, P => fundacao(AR, P), { chave: k(AR), anim: 'cresce' });
   add('História · 1º andar', 1.9, 24.48, P => andar(AR, 0, P, { parede: parAR(P), passo: .75 }), { chave: k(AR), anim: 'cai' });
@@ -591,7 +594,7 @@ function trilhaHumanas(): Peca[] {
   add('Alameda de ciprestes', .42, 22.25, P => arvores(P, [[.42, 21.75, .85, 'alta'], [.42, 22.75, .85, 'alta']]), {});
   add('Coliseu · mastros do velário', CO.cx, CO.cy, P => coliseuMastros(CO, P), { chave: kC + .007 });
   add('Fragmentos romanos', 5.35, 22.8, P => colunaAntiga(5.1, 22.5, .5, P) + colunaAntiga(5.75, 23.0, .3, P) + box(5.15, 23.3, 0, .7, .2, .2, P.noite ? '#8E8AA8' : '#E2DCCD'), { anim: 'cresce' });
-  add('Totem iluminado', 9.75, 16.4, pl(4), { grupo: 'placa-ch', nivel: 4 });
+  add('Totem iluminado', PH.x, PH.y, pl(4), { grupo: 'placa-ch', nivel: 4 });
   add('Estátua da liberdade', 9.35, 25.25, P => estatuaLiberdade(9.35, 25.25, P), { anim: 'cresce' });
   add('Obelisco · monumento', 11.2, 16.85, P => obelisco(11.2, 16.85, P), { anim: 'cresce' });
   add('Coliseu · iluminação', CO.cx, CO.cy, P => coliseuLuzes(CO, P), { chave: kC + .008, anim: 'surge' });

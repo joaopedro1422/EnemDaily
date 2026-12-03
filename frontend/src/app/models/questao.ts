@@ -2,6 +2,8 @@ export interface Questao {
   id?: number;
   /** Só nas questões da Sexta da redação. */
   dinamica?: string | null;
+  /** "Para levar para a prova": a ideia, em uma frase, para lembrar no dia do ENEM. */
+  paraLevar?: string | null;
   area: 'LINGUAGENS' | 'HUMANAS' | 'EXATAS' | 'NATUREZAS';
   assunto: string;
   texto: string;
@@ -59,6 +61,19 @@ export interface AssuntoResumo{
   totalAcertos: number;
   porcentagem : number;
 }
+/** Uma resposta do histórico de um assunto (tela aberta pelas Estatísticas). */
+export interface HistoricoItem {
+  id: number;
+  data: string;
+  hora: string;
+  acerto: boolean;
+  xp: number;
+  tempo: number;
+  /** "Para levar para a prova" ou, nas questões antigas, o começo do enunciado. */
+  resumo: string | null;
+  paraLevar: boolean;
+}
+
 export interface RedacaoStatus {
   disponivel: boolean;
   respondida: boolean;

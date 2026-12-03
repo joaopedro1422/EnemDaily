@@ -189,6 +189,12 @@
   .res:not(:has(.res-campus)) > * { grid-column: 1 / -1; }
   .sair-folha { bottom: 24px; border-radius: 20px; }
 }
+/* tablet: a capa fica num bloco centralizado, em vez de grudada no canto de baixo */
+@media (min-width: 700px) and (min-height: 700px) {
+  .capa-miolo, .capa-acoes { align-self: center; width: min(560px, 100%); }
+  .capa-acoes { max-width: none; justify-items: start; margin-bottom: auto; }
+  .capa-acoes > * { width: min(420px, 100%); }
+}
 
 .folha.entrando { animation: folha-entra 560ms cubic-bezier(.2, .9, .25, 1) both; }
 @keyframes folha-entra { from { transform: translateX(48px) rotate(1.2deg); opacity: 0; } }
@@ -244,3 +250,5 @@
 .lac-opcao:focus-visible { outline: 2px solid var(--at); outline-offset: 2px; }
 @keyframes lac-entra { from { transform: scale(.92); } to { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .lac-espaco.posta { animation: none; } }
+
+.btn-principal .vira { transform: rotate(180deg); }

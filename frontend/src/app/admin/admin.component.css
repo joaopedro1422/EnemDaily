@@ -212,3 +212,6 @@ a.adm-btn-sec { text-decoration: none; }
 .red-txt b { font-size: 14.5px; font-weight: 800; }
 .red-txt small { font-size: 12.5px; color: var(--ed-tinta-2); }
 .red-vazio { font-size: 13.5px; color: var(--ed-tinta-2); }
+
+.red-dinamica { justify-self: start; max-width: 100%; margin-top: 4px; height: 30px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--ed-pauta-forte); background: var(--ed-folha); color: var(--ed-tinta); font: 600 13px var(--ed-fonte); }
+.gerar-txt b .tag { margin-left: 6px; }
