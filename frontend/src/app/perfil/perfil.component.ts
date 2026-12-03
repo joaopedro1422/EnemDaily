@@ -12,11 +12,11 @@ import { CAPAS, Capa, CategoriaCapa, RARIDADES, StatsCapa, capaLiberada } from '
 import { ComunidadeService } from '../services/comunidade.service';
 import { EstruturasPremiumService } from '../services/estruturas-premium.service';
 import {
-  ConfigAvatar, MOLDURAS, MOTIVOS, Moldura, Motivo, SELOS, Selo, TINTAS,
-  gravarAvatar, lerAvatar, molduraLiberada, motivoHerdado, motivoLiberado
+  ConfigAvatar, MOTIVOS, Motivo, SELOS, Selo, TINTAS,
+  gravarAvatar, lerAvatar, motivoHerdado, motivoLiberado
 } from '../shared/avatar/avatar';
 
-type Aba = 'cor' | 'motivo' | 'moldura' | 'curso' | 'capa';
+type Aba = 'cor' | 'motivo' | 'curso' | 'capa';
 const LADO = 320;
 
 @Component({
@@ -45,7 +45,6 @@ export class PerfilComponent implements OnInit, OnDestroy {
 
   readonly tintas = Object.entries(TINTAS).map(([chave, t]) => ({ chave, ...t }));
   readonly motivos = MOTIVOS;
-  readonly molduras = MOLDURAS;
   readonly selos = SELOS;
 
   usuario: Usuario | null = null;
@@ -64,10 +63,6 @@ export class PerfilComponent implements OnInit, OnDestroy {
   get nome(): string { return this.usuario?.nome || this.usuario?.usuario || ''; }
   get xp(): number { return this.usuario?.xpTotal ?? 0; }
   get maiorSequencia(): number { return this.usuario?.maiorSequencia ?? this.usuario?.sequenciaAtual ?? 0; }
-  get acertos(): number {
-    const u = this.usuario;
-    return (u?.linguagens?.acertos ?? 0) + (u?.humanas?.acertos ?? 0) + (u?.naturezas?.acertos ?? 0) + (u?.exatas?.acertos ?? 0);
-  }
   get temFoto(): boolean { return !!this.config?.fotoCaminho; }
   get mudou(): boolean { return !!this.config && gravarAvatar(this.config) !== this.original; }
 
@@ -88,12 +83,10 @@ export class PerfilComponent implements OnInit, OnDestroy {
   com(parcial: Partial<ConfigAvatar>): ConfigAvatar { return { ...this.config, ...parcial }; }
 
   livreMotivo(m: Motivo) { return motivoLiberado(m, this.xp, this.herdado); }
-  livreMoldura(m: Moldura) { return molduraLiberada(m, this.maiorSequencia, this.acertos); }
   faltaMotivo(xp: number) { return Math.max(0, xp - this.xp); }
 
   escolherTinta(t: string) { this.config = this.com({ tinta: t }); }
   escolherMotivo(m: Motivo) { if (this.livreMotivo(m)) this.config = this.com({ motivo: m }); }
-  escolherMoldura(m: Moldura) { if (this.livreMoldura(m)) this.config = this.com({ moldura: m }); }
   escolherSelo(s: Selo) { this.config = this.com({ selo: s }); }
 
   get statsCapa(): StatsCapa {

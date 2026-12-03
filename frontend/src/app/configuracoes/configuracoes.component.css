@@ -8,8 +8,7 @@
 .cf-bloco h2 { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ed-tinta-3); }
 
 .cf-avatar { display: flex; align-items: center; gap: 16px; }
-.cf-avatar b { font-size: 15.5px; }
-.cf-avatar p { margin: 2px 0 10px; font-size: 13.5px; line-height: 1.45; color: var(--ed-tinta-2); }
+.cf-avatar b { display: block; margin-bottom: 10px; font-size: 15.5px; }
 
 .cf-campo { display: grid; gap: 8px; padding-top: 16px; border-top: 1px solid var(--ed-pauta); }
 .cf-bloco h2 + .cf-campo { padding-top: 0; border-top: 0; }

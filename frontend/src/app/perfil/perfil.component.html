@@ -6,7 +6,6 @@
     <header class="av-cab">
       <div>
         <h2 id="av-titulo">{{ aba === 'capa' ? 'Capa do perfil' : 'Seu avatar' }}</h2>
-        <p>{{ aba === 'capa' ? 'Ela aparece no topo do seu perfil para os colegas.' : 'É assim que você aparece nos grupos e no ranking.' }}</p>
       </div>
       <button class="av-fechar" type="button" (click)="fechar()" aria-label="Fechar"><ed-icone nome="x" [tamanho]="18" /></button>
     </header>
@@ -15,7 +14,6 @@
       <div class="av-carregando"><ed-carregando /></div>
     } @else if (recorte) {
       <div class="av-recorte">
-        <p class="av-recorte-dica">Arraste para enquadrar e use o controle para aproximar.</p>
         <div class="av-janela" [style.width.px]="janela" [style.height.px]="janela"
              (pointerdown)="iniciarArrasto($event)" (pointermove)="arrastar($event)" (pointerup)="soltar()" (pointercancel)="soltar()">
           <img [src]="recorte.url" alt="Prévia da foto" draggable="false"
@@ -67,14 +65,13 @@
 
       <nav class="av-abas" role="tablist" aria-label="Personalizar avatar">
         <button role="tab" type="button" [attr.aria-selected]="aba === 'cor'" [class.ativa]="aba === 'cor'" (click)="aba = 'cor'" [disabled]="temFoto">Cor</button>
-        <button role="tab" type="button" [attr.aria-selected]="aba === 'motivo'" [class.ativa]="aba === 'motivo'" (click)="aba = 'motivo'" [disabled]="temFoto">Motivo</button>
-        <button role="tab" type="button" [attr.aria-selected]="aba === 'moldura'" [class.ativa]="aba === 'moldura' || (temFoto && (aba === 'cor' || aba === 'motivo'))" (click)="aba = 'moldura'">Moldura</button>
-        <button role="tab" type="button" [attr.aria-selected]="aba === 'curso'" [class.ativa]="aba === 'curso'" (click)="aba = 'curso'">Curso</button>
+        <button role="tab" type="button" [attr.aria-selected]="aba === 'motivo'" [class.ativa]="aba === 'motivo'" (click)="aba = 'motivo'" [disabled]="temFoto">Fundo</button>
+        <button role="tab" type="button" [attr.aria-selected]="aba === 'curso'" [class.ativa]="aba === 'curso' || (temFoto && (aba === 'cor' || aba === 'motivo'))" (click)="aba = 'curso'">Curso</button>
         <button role="tab" type="button" [attr.aria-selected]="aba === 'capa'" [class.ativa]="aba === 'capa'" (click)="aba = 'capa'">Capa</button>
       </nav>
 
       <div class="av-painel" role="tabpanel">
-        @switch (temFoto && (aba === 'cor' || aba === 'motivo') ? 'moldura' : aba) {
+        @switch (temFoto && (aba === 'cor' || aba === 'motivo') ? 'curso' : aba) {
           @case ('cor') {
             <div class="av-grade">
               @for (t of tintas; track t.chave) {
@@ -95,19 +92,6 @@
                 </button>
               }
             </div>
-            <p class="av-nota">Os motivos com as cores das 4 áreas liberam com XP. Você tem {{ xp }} XP.</p>
-          }
-          @case ('moldura') {
-            <div class="av-grade">
-              @for (m of molduras; track m.chave) {
-                <button type="button" class="av-op" [class.sel]="config.moldura === m.chave" [class.preso]="!livreMoldura(m.chave)" (click)="escolherMoldura(m.chave)" [attr.aria-pressed]="config.moldura === m.chave" [attr.aria-disabled]="!livreMoldura(m.chave)">
-                  <ed-avatar [config]="com({ moldura: m.chave })" [nome]="nome" [tamanho]="56" />
-                  <span>{{ m.nome }}</span>
-                  <small [class.cadeado]="!livreMoldura(m.chave)">@if (!livreMoldura(m.chave)) { <ed-icone nome="lock" [tamanho]="11" /> }{{ m.texto }}</small>
-                </button>
-              }
-            </div>
-            <p class="av-nota">Molduras são conquistas de dias seguidos. Sua maior sequência é de {{ maiorSequencia }} {{ maiorSequencia === 1 ? 'dia' : 'dias' }}.</p>
           }
           @case ('capa') {
             <p class="av-capa-conta"><ed-icone nome="sparkles" [tamanho]="14" />{{ capasLiberadas }} de {{ totalCapas }} capas liberadas</p>
@@ -136,7 +120,6 @@
                 }
               </div>
             }
-            <p class="av-nota">Novas capas liberam com sequência, dias ativos, acertos por área, XP, duelos, simulados e redações.</p>
           }
           @case ('curso') {
             <div class="av-grade">
@@ -147,7 +130,6 @@
                 </button>
               }
             </div>
-            <p class="av-nota">O selo mostra o curso que você quer passar. Ele aparece no seu perfil e nos tamanhos maiores.</p>
           }
         }
       </div>

@@ -11,7 +11,6 @@
         <ed-avatar [valor]="u.avatar" [nome]="u.nome || u.usuario" [tamanho]="72" />
         <div>
           <b>Foto e avatar</b>
-          <p>Envie uma foto ou personalize as cores, o motivo e a moldura do seu avatar.</p>
           <button class="cf-btn cf-btn-sec" type="button" (click)="editandoAvatar = true"><ed-icone nome="circle-user" [tamanho]="16" />Editar foto e avatar</button>
         </div>
       </div>
@@ -39,8 +38,6 @@
           @if (verificando) { <p class="cf-dica">Verificando disponibilidade...</p> }
           @else if (disponibilidade?.disponivel) { <p class="cf-ok"><ed-icone nome="check" [tamanho]="14" />&#64;{{ nomeUsuario }} está disponível.</p> }
           @else if (disponibilidade) { <p class="cf-erro">{{ disponibilidade.motivo }}</p> }
-        } @else {
-          <p class="cf-dica">É como seus amigos encontram você. Letras minúsculas, números, ponto ou sublinhado.</p>
         }
         @if (eUsuario.ok) { <p class="cf-ok">{{ eUsuario.ok }}</p> }
         @if (eUsuario.erro) { <p class="cf-erro">{{ eUsuario.erro }}</p> }

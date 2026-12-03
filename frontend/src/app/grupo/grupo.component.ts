@@ -15,7 +15,6 @@ import { Alert } from '../alerts';
 import { CarregandoComponent } from '../shared/carregando/carregando.component';
 import { IconeComponent } from '../shared/icone/icone.component';
 import { AREAS, InfoArea, formatarNumero } from '../shared/dia';
-import { progressoDeColega, totalDePecas } from '../shared/campus/campus';
 
 type Aba = 'geral' | 'mensal' | 'streaks';
 
@@ -357,9 +356,6 @@ export class GrupoComponent implements OnInit, OnDestroy {
 
       const rapido = [...membros].filter(u => u.tempoMedio > 0).sort((a, b) => a.tempoMedio - b.tempoMedio)[0];
       if (rapido) lista.push({ chave: 'tempo', rotulo: 'Mais rápido', icone: 'timer', cor: '#22B3E6', nome: rapido.usuario, avatar: rapido.avatar, valor: this.formataTempo(rapido.tempoMedio), unidade: 'de tempo médio', frase: 'O menor tempo médio de resposta do grupo.' });
-
-      const campus = membros.map(u => ({ u, p: totalDePecas(progressoDeColega(u)) })).sort((a, b) => b.p - a.p)[0];
-      if (campus && campus.p > 1 && campus.u.acertosLinguagens !== undefined) lista.push({ chave: 'campus', rotulo: 'Maior campus', icone: 'school', cor: '#8C7BFF', nome: campus.u.usuario, avatar: campus.u.avatar, valor: String(campus.p), unidade: 'peças construídas', frase: 'O campus mais completo entre os membros.' });
 
       if (dias > 30) {
         const revelacao = membros
