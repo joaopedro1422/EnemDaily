@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { APIURL } from '../models/Environment';
 import { ItemConteudoAdmin, PaginaConteudo } from '../models/conteudo';
+import { CampanhaAnuncio, EspacoAnuncioPainel } from '../models/anuncio';
 
 export interface ResumoAdmin {
   usuarios: number; novos7dias: number; ativosHoje: number; respostasTotal: number;
@@ -139,5 +140,23 @@ export class AdminService {
 
   statusGeracao(): Observable<Record<string, EstadoGeracao>> {
     return this.http.get<Record<string, EstadoGeracao>>(`${APIURL}/api/questoes/geracao`, { headers: this.headers });
+  }
+
+  // ───────────── anúncios ─────────────
+
+  anuncios(): Observable<EspacoAnuncioPainel[]> {
+    return this.http.get<EspacoAnuncioPainel[]>(`${this.base}/anuncios`, { headers: this.headers });
+  }
+
+  criarAnuncio(dados: FormData): Observable<CampanhaAnuncio> {
+    return this.http.post<CampanhaAnuncio>(`${this.base}/anuncios`, dados, { headers: this.headers });
+  }
+
+  editarAnuncio(id: number, dados: FormData): Observable<CampanhaAnuncio> {
+    return this.http.post<CampanhaAnuncio>(`${this.base}/anuncios/${id}`, dados, { headers: this.headers });
+  }
+
+  encerrarAnuncio(id: number): Observable<unknown> {
+    return this.http.post(`${this.base}/anuncios/${id}/encerrar`, null, { headers: this.headers });
   }
 }

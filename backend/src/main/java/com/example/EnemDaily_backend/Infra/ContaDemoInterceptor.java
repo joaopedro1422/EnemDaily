@@ -23,7 +23,8 @@ public class ContaDemoInterceptor implements HandlerInterceptor, WebMvcConfigure
             Pattern.compile("^/usuarios/resposta$"),
             Pattern.compile("^/usuarios/onboarding-visto$"),
             Pattern.compile("^/duelos/[^/]+/visto$"),
-            Pattern.compile("^/push/remover$"));
+            Pattern.compile("^/push/remover$"),
+            Pattern.compile("^/anuncios/[0-9]+/(exibicao|clique)$"));
 
     @Override
     public boolean preHandle(HttpServletRequest req, HttpServletResponse resp, Object handler) throws IOException {

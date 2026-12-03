@@ -31,6 +31,9 @@ import { ResumoDiaComponent, ResultadoArea } from '../shared/resumo-dia/resumo-d
 import { AREAS, FAVORITAR_PAGINAS, MODO_TESTE, ChaveArea, EstadoArea, InfoArea, coresDoDia, estadoArea, formatarNumero, hojeISO } from '../shared/dia';
 import { CampusComponent } from '../shared/campus/campus.component';
 import { Progresso, TOTAL_PECAS, progressoDoUsuario, totalDePecas } from '../shared/campus/campus';
+import { Anuncio } from '../models/anuncio';
+import { AnuncioService } from '../services/anuncio.service';
+import { VisivelDirective } from '../shared/anuncio/visivel.directive';
 
 Chart.register(...registerables);
 
@@ -69,7 +72,7 @@ const assuntosCache: { data: string; assuntos: Partial<Record<ChaveArea, string 
 @Component({
   selector: 'app-home-component',
   standalone: true,
-  imports: [CommonModule, RouterModule, FooterComponent, BannerInicialComponent, OnboardingBalloonComponent, IconeComponent, SimboloDiaComponent, CampusComponent, CarregandoComponent, ResumoSemanalComponent, BoasVindasComponent, DueloHojeComponent, LandingComponent, ResumoDiaComponent],
+  imports: [CommonModule, RouterModule, FooterComponent, BannerInicialComponent, OnboardingBalloonComponent, IconeComponent, SimboloDiaComponent, CampusComponent, CarregandoComponent, ResumoSemanalComponent, BoasVindasComponent, DueloHojeComponent, LandingComponent, ResumoDiaComponent, VisivelDirective],
   templateUrl: './home-component.component.html',
   styleUrl: './home-component.component.css'
 })
@@ -107,6 +110,8 @@ export class HomeComponentComponent implements OnInit, OnDestroy {
   linksEstudo: Record<string, string> = {};
   private conteudos = inject(ConteudoService);
   private ultimaRecomendacao = '';
+  readonly anuncios = inject(AnuncioService);
+  anuncioHome: Anuncio | null = null;
 
   ultimoSimulado: Simulado | null = null;
   totalSimulados = 0;
@@ -415,6 +420,7 @@ export class HomeComponentComponent implements OnInit, OnDestroy {
     this.totalPecas = totalDePecas(this.progressoCampus);
 
     this.carregarRecomendacao(usuario);
+    this.carregarAnuncio();
     this.carregarBonus(usuario);
     this.carregarRedacao(usuario);
     this.xpAno = (usuario.xpAnoAreas ?? []).reduce((s, m) => s + (m.naturezas ?? 0) + (m.humanas ?? 0) + (m.linguagens ?? 0) + (m.exatas ?? 0), 0);
@@ -480,6 +486,17 @@ export class HomeComponentComponent implements OnInit, OnDestroy {
         this.mediaRedacoes = this.totalRedacoes ? Math.round(lista.reduce((s, r) => s + (r.nota ?? 0), 0) / this.totalRedacoes) : 0;
       },
       error: () => {}
+    });
+  }
+
+  /** O card só entra com a arte já carregada, para a exibição contar o que o aluno viu de fato. */
+  private carregarAnuncio() {
+    this.anuncios.doEspaco('HOME').pipe(take(1)).subscribe(a => {
+      if (!a) { this.anuncioHome = null; return; }
+      if (a.id === this.anuncioHome?.id && a.imagem === this.anuncioHome.imagem) return;
+      const img = new Image();
+      img.onload = () => (this.anuncioHome = a);
+      img.src = a.imagem;
     });
   }
 

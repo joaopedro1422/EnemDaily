@@ -1,0 +1,113 @@
+<div class="aa">
+  <header class="aa-topo">
+    <a class="aa-voltar" routerLink="/admin"><ed-icone nome="chevron-right" [tamanho]="15" class="vira" />Painel</a>
+    <h1>Anúncios</h1>
+  </header>
+
+  @if (carregando) {
+    <div class="aa-carregando"><ed-carregando [tamanho]="40" texto="Carregando anúncios" /></div>
+  } @else if (erro) {
+    <p class="aa-erro-geral" role="alert">{{ erro }}</p>
+  } @else {
+    <div class="aa-grade">
+      @for (e of espacos; track e.espaco) {
+        @let st = estado[e.espaco];
+        @let inf = info[e.espaco];
+        <section class="aa-espaco" [attr.aria-labelledby]="'t-' + e.espaco">
+          <header class="aa-cab">
+            <h2 [id]="'t-' + e.espaco">{{ inf.nome }}</h2>
+            <span class="aa-meta">{{ inf.formato }} · {{ inf.regra }}</span>
+          </header>
+
+          @if (st.modo === 'ver') {
+            @if (e.atual; as c) {
+              <a class="aa-previa" [style.aspect-ratio]="inf.proporcao" [href]="c.link" target="_blank" rel="noopener" [class.pausada]="!c.ativo">
+                <img [src]="imagem(c)" [alt]="c.anunciante || 'Anúncio'" />
+                <span class="aa-status" [class.off]="!c.ativo">{{ c.ativo ? 'No ar' : 'Pausada' }}</span>
+              </a>
+              <div class="aa-quem">
+                <b>{{ c.anunciante || 'Sem nome' }}</b>
+                <span><a [href]="c.link" target="_blank" rel="noopener">{{ dominio(c.link) }}</a> · desde {{ data(c.criadoEm) }}</span>
+              </div>
+              <dl class="aa-numeros">
+                <div><dt>Exibições</dt><dd>{{ numero(c.metricas.exibicoes) }}</dd></div>
+                <div><dt>Cliques</dt><dd>{{ numero(c.metricas.cliques) }}</dd></div>
+                <div><dt>CTR</dt><dd>{{ ctr(c) }}</dd></div>
+                <div><dt>Alunos</dt><dd>{{ numero(c.metricas.alcance) }}</dd></div>
+              </dl>
+              @if (st.confirmandoEncerrar) {
+                <div class="aa-confirma" role="alert">
+                  <span>Tirar do ar e mandar para o histórico?</span>
+                  <div class="aa-acoes">
+                    <button type="button" class="adm-b sec" (click)="st.confirmandoEncerrar = false" [disabled]="st.ocupado">Voltar</button>
+                    <button type="button" class="adm-b perigo" (click)="encerrar(e)" [disabled]="st.ocupado">Encerrar</button>
+                  </div>
+                </div>
+              } @else {
+                <div class="aa-acoes">
+                  <button type="button" class="adm-b sec" (click)="editar(e)" [disabled]="st.ocupado"><ed-icone nome="pen-line" [tamanho]="15" />Editar</button>
+                  <button type="button" class="adm-b sec" (click)="alternarPausa(e)" [disabled]="st.ocupado">{{ c.ativo ? 'Pausar' : 'Retomar' }}</button>
+                  <button type="button" class="adm-b sec" (click)="st.confirmandoEncerrar = true" [disabled]="st.ocupado">Encerrar</button>
+                </div>
+                <button type="button" class="adm-b largo" (click)="nova(e)" [disabled]="st.ocupado"><ed-icone nome="plus" [tamanho]="16" />Nova campanha</button>
+              }
+            } @else {
+              <button type="button" class="aa-livre" [style.aspect-ratio]="inf.proporcao" (click)="nova(e)">
+                <ed-icone nome="plus" [tamanho]="22" /><b>Espaço livre</b><span>{{ inf.formato }}</span>
+              </button>
+            }
+          } @else {
+            <form class="aa-form" (ngSubmit)="salvar(e)">
+              <label class="aa-arte" [style.aspect-ratio]="inf.proporcao">
+                <input type="file" accept="image/png,image/jpeg,image/webp" (change)="escolherArte(e, $event)" />
+                @if (st.form.previa) {
+                  <img [src]="st.form.previa" alt="Prévia da arte" />
+                } @else if (st.modo === 'editar' && e.atual) {
+                  <img [src]="imagem(e.atual)" alt="Arte atual" />
+                  <span class="aa-trocar">Trocar arte</span>
+                } @else {
+                  <span class="aa-soltar"><ed-icone nome="arrow-up" [tamanho]="20" /><b>Escolher arte</b><small>{{ inf.formato }} · PNG, JPG ou WebP · até 2 MB</small></span>
+                }
+              </label>
+              <label class="aa-campo">
+                <span>Anunciante</span>
+                <input name="anunciante" [(ngModel)]="st.form.anunciante" maxlength="120" autocomplete="off" />
+              </label>
+              <label class="aa-campo">
+                <span>Link</span>
+                <input name="link" type="url" [(ngModel)]="st.form.link" placeholder="https://" required autocomplete="off" />
+              </label>
+              @if (st.erro) { <p class="aa-erro" role="alert">{{ st.erro }}</p> }
+              <div class="aa-acoes">
+                <button type="button" class="adm-b sec" (click)="cancelar(e)" [disabled]="st.ocupado">Cancelar</button>
+                <button type="submit" class="adm-b" [disabled]="!podeSalvar(e)">{{ st.ocupado ? 'Salvando...' : st.modo === 'nova' ? 'Publicar' : 'Salvar' }}</button>
+              </div>
+            </form>
+          }
+
+          @if (st.modo === 'ver' && st.erro) { <p class="aa-erro" role="alert">{{ st.erro }}</p> }
+
+          @if (e.historico.length) {
+            <details class="aa-hist">
+              <summary>Histórico <small>{{ e.historico.length }}</small></summary>
+              <table>
+                <thead><tr><th>Anunciante</th><th>Período</th><th>Exib.</th><th>Cliques</th><th>CTR</th></tr></thead>
+                <tbody>
+                  @for (h of e.historico; track h.id) {
+                    <tr>
+                      <td>{{ h.anunciante || 'Sem nome' }}</td>
+                      <td>{{ data(h.criadoEm) }} – {{ data(h.encerradoEm) }}</td>
+                      <td>{{ numero(h.metricas.exibicoes) }}</td>
+                      <td>{{ numero(h.metricas.cliques) }}</td>
+                      <td>{{ ctr(h) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </details>
+          }
+        </section>
+      }
+    </div>
+  }
+</div>

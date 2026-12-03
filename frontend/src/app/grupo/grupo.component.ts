@@ -2,7 +2,7 @@ import { AvatarComponent } from '../shared/avatar/avatar.component';
 import { ChangeDetectorRef, Component, ElementRef, HostListener, NgZone, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { AtividadeRecente, DestaqueOntem, Grupo, UsuarioGrupo } from '../models/grupo';
+import { AtividadeRecente, Grupo, UsuarioGrupo } from '../models/grupo';
 import { Usuario } from '../models/usuario';
 import { RankingDeltaEvent } from '../models/dtos';
 import { APIURL } from '../models/Environment';
@@ -10,7 +10,6 @@ import { GrupoService } from '../services/grupo.service';
 import { AuthServiceService } from '../services/auth-service.service';
 import { AuthModalComponent } from '../modal/auth-modal/auth-modal.component';
 import { PodioMensalComponent } from '../modal/podio-mensal/podio-mensal.component';
-import { DestaqueOntemComponent } from '../modal/destaque-ontem/destaque-ontem.component';
 import { GrupoConfigComponent } from '../modal/grupo-config/grupo-config.component';
 import { Alert } from '../alerts';
 import { CarregandoComponent } from '../shared/carregando/carregando.component';
@@ -36,7 +35,7 @@ const TEMPO_DESTAQUE = 6500;
 
 @Component({
   selector: 'app-grupo',
-  imports: [AvatarComponent, AuthModalComponent, PodioMensalComponent, DestaqueOntemComponent, GrupoConfigComponent, IconeComponent, CarregandoComponent],
+  imports: [AvatarComponent, AuthModalComponent, PodioMensalComponent, GrupoConfigComponent, IconeComponent, CarregandoComponent],
   templateUrl: './grupo.component.html',
   styleUrl: './grupo.component.css'
 })
@@ -76,11 +75,6 @@ export class GrupoComponent implements OnInit, OnDestroy {
 
   copiado = false;
   exibirPodio = false;
-  /** Destaque de ontem: abre na primeira visita do dia (depois do pódio, se os dois caírem no mesmo dia). */
-  destaqueOntem: DestaqueOntem | null = null;
-  exibirDestaqueOntem = false;
-  private podioHoje = false;
-  private destaqueVerificado = false;
   exibirBannerPodio = false;
   bannerRecolhido = false;
   exibirConfig = false;
@@ -131,27 +125,6 @@ export class GrupoComponent implements OnInit, OnDestroy {
 
   fecharPodio() {
     this.exibirPodio = false;
-    this.podioHoje = false;
-    if (this.destaqueOntem) this.depois(() => (this.exibirDestaqueOntem = true), 400);
-  }
-
-  /** Uma vez por dia por grupo (neste aparelho): busca e mostra o destaque de ontem, se houver. */
-  private verificarDestaqueOntem() {
-    if (this.destaqueVerificado) return;
-    this.destaqueVerificado = true;
-    const chave = `edDestaqueOntem:${this.idGrupo}`;
-    const d = new Date();
-    const hoje = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    try { if (localStorage.getItem(chave) === hoje) return; } catch { /* sem armazenamento: mostra mesmo assim */ }
-    this.grupoService.getDestaqueOntem(this.idGrupo).subscribe({
-      next: destaque => {
-        try { localStorage.setItem(chave, hoje); } catch { /* ignora */ }
-        if (!destaque) return;
-        this.destaqueOntem = destaque;
-        if (!this.podioHoje) this.depois(() => (this.exibirDestaqueOntem = true), 700);
-      },
-      error: () => {}
-    });
   }
 
   /** O pódio do mês abre sozinho só na primeira visita ao grupo no dia 1 (neste aparelho); depois fica no banner. */
@@ -190,7 +163,6 @@ export class GrupoComponent implements OnInit, OnDestroy {
       this.usuarioAdmin = res.idAdmin === u.id;
       this.usuarioPresente = res.usuariogrupo.some(x => x.usuario === u.usuario);
       if (!this.usuarioPresente) this.mostrarConvite = true;
-      if (this.usuarioPresente && !this.isConvite) this.verificarDestaqueOntem();
       if (!res.admVisivel) res.usuariogrupo = res.usuariogrupo.filter(x => !x.isAdm);
       this.ordenar();
     }));
@@ -199,7 +171,6 @@ export class GrupoComponent implements OnInit, OnDestroy {
     const dia = new Date().getDate();
     if (!this.isConvite && diasDeGrupo > 5) {
       if (dia === 1 && this.primeiraVezDoPodio()) {
-        this.podioHoje = true;
         this.depois(() => (this.exibirPodio = true), 2500);
       }
       if (dia <= 3) {

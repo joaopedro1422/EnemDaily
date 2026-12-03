@@ -358,6 +358,14 @@
             }
           </section>
         }
+
+        @if (anuncioHome; as an) {
+          <a class="anuncio-home" [href]="an.link" target="_blank" rel="noopener sponsored" (click)="anuncios.clique(an)" (edVisivel)="anuncios.exibicao(an)"
+             [attr.aria-label]="an.anunciante ? 'Anúncio de ' + an.anunciante : 'Anúncio'">
+            <img [src]="an.imagem" alt="" />
+            <span class="anuncio-tag">Patrocinado</span>
+          </a>
+        }
       </aside>
     </div>
 

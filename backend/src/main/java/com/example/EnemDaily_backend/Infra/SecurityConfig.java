@@ -38,6 +38,7 @@ public class SecurityConfig {
                         .requestMatchers("/push/**").permitAll()
                         .requestMatchers("/admin/**").permitAll()
                         .requestMatchers("/conteudos/**").permitAll()
+                        .requestMatchers("/anuncios/**").permitAll()
                         .requestMatchers("/mentor/**").permitAll()
                         .requestMatchers("/recursos").permitAll()
                         .requestMatchers("/contato").permitAll()

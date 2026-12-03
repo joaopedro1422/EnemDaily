@@ -2,7 +2,7 @@ import { Component, HostListener, OnDestroy, OnInit, inject } from '@angular/cor
 import { SomService } from '../shared/som/som.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { Subscription } from 'rxjs';
+import { Subscription, take } from 'rxjs';
 import confetti from 'canvas-confetti';
 import { Emblema, EMBLEMAS_MOCK, Usuario } from '../models/usuario';
 import { Correcao, Questao } from '../models/questao';
@@ -18,6 +18,9 @@ import { TextoBaseComponent } from '../shared/questao/texto-base.component';
 import { ResolucaoComponent } from '../shared/questao/resolucao.component';
 import { CarregandoComponent } from '../shared/carregando/carregando.component';
 import { ResumoDiaComponent, ResultadoArea } from '../shared/resumo-dia/resumo-dia.component';
+import { AnuncioModalComponent } from '../shared/anuncio/anuncio-modal.component';
+import { AnuncioService } from '../services/anuncio.service';
+import { Anuncio, EspacoAnuncio } from '../models/anuncio';
 import { AREAS, ChaveArea, InfoArea, hojeISO } from '../shared/dia';
 import { nomeDoNivel } from '../shared/campus/acabamentos';
 import { NEGOCIOS, negociosAbertos } from '../shared/campus/alimentacao';
@@ -54,7 +57,7 @@ interface TrechoLacuna { t: string; k: number | null; }
 
 @Component({
   selector: 'app-desafio',
-  imports: [IconeComponent, CarregandoComponent, NovoEmblemaComponent, TextoBaseComponent, ResolucaoComponent, ResumoDiaComponent],
+  imports: [IconeComponent, CarregandoComponent, NovoEmblemaComponent, TextoBaseComponent, ResolucaoComponent, ResumoDiaComponent, AnuncioModalComponent],
   templateUrl: './desafio.component.html',
   styleUrl: './desafio.component.css'
 })
@@ -98,6 +101,10 @@ export class DesafioComponent implements OnInit, OnDestroy {
   respondidaEm = '';
   direto = false;
   resumoDia: { resultados: ResultadoArea[]; sequencia: number; xp: number } | null = null;
+  anuncioResumo: Anuncio | null = null;
+  anuncioRedacao: Anuncio | null = null;
+  private anuncioPronto: Partial<Record<EspacoAnuncio, Anuncio>> = {};
+  private anuncios = inject(AnuncioService);
   private proximaDireta = false;
   pecaNova: PecaNova | null = null;
   pecaEspera: PecaEspera | null = null;
@@ -460,6 +467,16 @@ export class DesafioComponent implements OnInit, OnDestroy {
     this.relogio = null;
   }
 
+  /** Busca o anúncio do espaço e já baixa a arte, para o modal abrir sem espera quando chegar a hora. */
+  private prepararAnuncio(espaco: EspacoAnuncio) {
+    delete this.anuncioPronto[espaco];
+    this.anuncios.doEspaco(espaco).pipe(take(1)).subscribe(a => {
+      if (!a) return;
+      new Image().src = a.imagem;
+      this.anuncioPronto[espaco] = a;
+    });
+  }
+
   private depois(fn: () => void, ms: number) {
     this.timers.push(setTimeout(fn, ms));
   }
@@ -615,7 +632,16 @@ export class DesafioComponent implements OnInit, OnDestroy {
         sequencia: res.streakDiasAtivos ?? 0,
         xp: res.xpHoje ?? 0
       };
-      this.depois(() => (this.resumoDia = resumo), novas.length ? 3600 : 2200);
+      this.prepararAnuncio('RESUMO');
+      this.depois(() => {
+        this.anuncioResumo = this.anuncioPronto.RESUMO ?? null;
+        this.resumoDia = resumo;
+      }, novas.length ? 3600 : 2200);
+    }
+
+    if (this.redacao) {
+      this.prepararAnuncio('REDACAO');
+      this.depois(() => (this.anuncioRedacao = this.anuncioPronto.REDACAO ?? null), 1800);
     }
 
     if (this.resultado === 'acerto') {
@@ -740,6 +766,7 @@ export class DesafioComponent implements OnInit, OnDestroy {
     this.xpMostrado = this.xpGanho = this.bonusPct = 0;
     this.revisao = this.direto = false;
     this.resumoDia = null;
+    this.anuncioResumo = this.anuncioRedacao = null;
     window.scrollTo({ top: 0 });
   }
 

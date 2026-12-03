@@ -310,7 +310,11 @@
 </div>
 @if (emblemasNovos.length) {
   <app-novo-emblema [emblemas]="emblemasNovos" (fechar)="emblemasNovos = []" />
+} @else if (resumoDia && anuncioResumo) {
+  <ed-anuncio-modal [anuncio]="anuncioResumo" [espera]="5" rotuloBotao="Resumo do dia" (continuar)="anuncioResumo = null" (fechar)="anuncioResumo = null; resumoDia = null" />
 } @else if (resumoDia) {
   <ed-resumo-dia [resultados]="resumoDia.resultados" [sequencia]="resumoDia.sequencia" [xp]="resumoDia.xp" (fechar)="resumoDia = null" />
+} @else if (anuncioRedacao) {
+  <ed-anuncio-modal [anuncio]="anuncioRedacao" (fechar)="anuncioRedacao = null" />
 }
 }
