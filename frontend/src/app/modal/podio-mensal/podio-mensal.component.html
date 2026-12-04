@@ -39,6 +39,7 @@
       @if (mensagemUsuario) {
         <p class="pm-voce" [class.destaque]="posicaoUsuario > 0 && posicaoUsuario <= 3">{{ mensagemUsuario }}</p>
       }
+      @if (posicaoUsuario > 0 && posicaoUsuario <= 3) { <ed-publicar-daily class="pm-daily" tipo="PODIO" [ref]="idGrupo" [claro]="true" /> }
     } @else {
       <div class="pm-vazio">
         <span class="pm-vazio-ico"><ed-icone nome="trophy" [tamanho]="30" /></span>

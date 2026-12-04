@@ -1,13 +1,14 @@
 import { Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, inject } from '@angular/core';
 import { SomService } from '../som/som.service';
 import { IconeComponent } from '../icone/icone.component';
+import { PublicarDailyComponent } from '../../comunidade/daily/publicar-daily.component';
 
 export interface ResultadoArea { nome: string; cor: string; acertou: boolean; }
 
 @Component({
   selector: 'ed-resumo-dia',
   standalone: true,
-  imports: [IconeComponent],
+  imports: [IconeComponent, PublicarDailyComponent],
   template: `
     <div class="rd" role="dialog" aria-modal="true" aria-labelledby="rd-titulo">
       <div class="rd-fundo" (click)="fechar.emit()"></div>
@@ -43,6 +44,7 @@ export interface ResultadoArea { nome: string; cor: string; acertou: boolean; }
           </button>
           <button class="rd-baixar" type="button" (click)="baixar()" aria-label="Baixar imagem" title="Baixar imagem"><ed-icone nome="download" [tamanho]="20" /></button>
         </div>
+        <ed-publicar-daily class="rd-daily" tipo="RESUMO_DIA" [claro]="true" />
       </section>
     </div>
   `,
@@ -76,6 +78,7 @@ export interface ResultadoArea { nome: string; cor: string; acertou: boolean; }
     .rd-seq b, .rd-xp b { font-size: 34px; font-weight: 800; letter-spacing: -.03em; color: #FFFFFF; font-variant-numeric: tabular-nums; }
     .rd-fogo { align-self: center; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #FF7A1A; color: #FFFFFF; box-shadow: 0 0 0 4px rgba(255, 122, 26, .25); }
     .rd-acoes { width: 100%; margin-top: 4px; display: flex; gap: 10px; }
+    .rd-daily { width: 100%; margin: -10px 0 -8px; }
     .rd-baixar { flex: none; width: 54px; height: 54px; border: 0; border-radius: 16px; display: grid; place-items: center; background: rgba(255, 255, 255, .16); color: #FFFFFF; cursor: pointer; }
     .rd-baixar:active { transform: scale(.96); }
     .rd-compartilhar { flex: 1; min-width: 0; height: 54px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 16px; background: #FFFFFF; color: #2836C6; font: 800 16.5px var(--ed-fonte); cursor: pointer; box-shadow: 0 14px 30px -16px rgba(0, 0, 0, .6); }

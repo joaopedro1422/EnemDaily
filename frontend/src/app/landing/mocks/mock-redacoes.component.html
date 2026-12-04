@@ -37,7 +37,7 @@
               <span class="comp-corpo">
                 <span class="comp-linha">
                   <b>{{ c.info.nome }}</b>
-                  <span class="comp-val">{{ c.media }}<small>/200</small>@if (c.delta) { <em class="delta sobe">+{{ c.delta }}</em> }</span>
+                  <span class="comp-val">{{ c.media }}<small>/200</small></span>
                 </span>
                 <span class="niveis">@for (n of [1, 2, 3, 4, 5]; track n) { <i [class.cheio]="n <= c.nivel"></i> }</span>
                 <span class="comp-sub">@if (foco === c) { <b class="tag-foco">Atenção</b> } {{ c.info.resumo }}</span>

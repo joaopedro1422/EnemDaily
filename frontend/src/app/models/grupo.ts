@@ -19,6 +19,8 @@ export interface UsuarioGrupo {
   acertosExatas?: number;
   diasAtivos?: number;
   primeiraRespostaHoje?: string | null;
+  /** Uma letra por área (LC, CH, CN, MT): a = acertou hoje, e = errou, - = ainda não respondeu. */
+  hoje?: string;
 }
 export interface AtividadeRecente{
   usuario: string;

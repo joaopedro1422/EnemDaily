@@ -1,4 +1,5 @@
 import { SomService } from '../../shared/som/som.service';
+import { PublicarDailyComponent } from '../../comunidade/daily/publicar-daily.component';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { Subscription, filter } from 'rxjs';
@@ -18,7 +19,7 @@ const INTERVALO = 90_000;
 @Component({
   selector: 'app-duelo-avisos',
   standalone: true,
-  imports: [AvatarComponent, IconeComponent, CarregandoComponent, EspadasComponent, DueloConviteComponent],
+  imports: [AvatarComponent, IconeComponent, CarregandoComponent, EspadasComponent, DueloConviteComponent, PublicarDailyComponent],
   templateUrl: './duelo-avisos.component.html',
   styleUrls: ['../../shared/duelo/duelo-modal.css']
 })

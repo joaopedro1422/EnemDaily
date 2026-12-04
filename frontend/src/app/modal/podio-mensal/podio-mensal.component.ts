@@ -1,5 +1,6 @@
 import { AvatarComponent } from '../../shared/avatar/avatar.component';
 import { CarregandoComponent } from '../../shared/carregando/carregando.component';
+import { PublicarDailyComponent } from '../../comunidade/daily/publicar-daily.component';
 import { Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import confetti from 'canvas-confetti';
 import { GrupoService } from '../../services/grupo.service';
@@ -11,7 +12,7 @@ const REVELAR = [2100, 1350, 700];
 
 @Component({
   selector: 'app-podio-mensal',
-  imports: [AvatarComponent, IconeComponent, CarregandoComponent],
+  imports: [AvatarComponent, IconeComponent, CarregandoComponent, PublicarDailyComponent],
   templateUrl: './podio-mensal.component.html',
   styleUrl: './podio-mensal.component.css'
 })

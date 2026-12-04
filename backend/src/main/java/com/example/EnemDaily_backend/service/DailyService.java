@@ -3,12 +3,17 @@ package com.example.EnemDaily_backend.service;
 import com.example.EnemDaily_backend.DTO.comunidade.ComunidadeDTOs;
 import com.example.EnemDaily_backend.DTO.comunidade.DailyDTOs;
 import com.example.EnemDaily_backend.Enum.StatusAmizade;
+import com.example.EnemDaily_backend.Enum.AreaEnum;
+import com.example.EnemDaily_backend.model.Conteudo;
 import com.example.EnemDaily_backend.model.Daily;
 import com.example.EnemDaily_backend.model.Usuario;
 import com.example.EnemDaily_backend.repository.AmizadeRepository;
+import com.example.EnemDaily_backend.repository.ConteudoRepository;
+import com.example.EnemDaily_backend.repository.EstudoAssuntoRepository;
 import com.example.EnemDaily_backend.repository.DailyRepository;
 import com.example.EnemDaily_backend.repository.EventRepository;
 import com.example.EnemDaily_backend.repository.UsuarioRepository;
+import com.example.EnemDaily_backend.service.ia.PromptsQuestao;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -33,8 +38,8 @@ public class DailyService {
     /** Por quantos dias depois do duelo dá para publicar o resultado. */
     static final int DIAS_DUELO = 3;
 
-    public static final String RESUMO_DIA = "RESUMO_DIA", DUELO = "DUELO", SEQUENCIA = "SEQUENCIA", SEMANA = "SEMANA", PODIO = "PODIO";
-    private static final List<String> TIPOS = List.of(RESUMO_DIA, DUELO, SEQUENCIA, SEMANA, PODIO);
+    public static final String RESUMO_DIA = "RESUMO_DIA", DUELO = "DUELO", SEQUENCIA = "SEQUENCIA", SEMANA = "SEMANA", PODIO = "PODIO", CONTEUDO = "CONTEUDO";
+    private static final List<String> TIPOS = List.of(RESUMO_DIA, DUELO, SEQUENCIA, SEMANA, PODIO, CONTEUDO);
     private static final List<String> AREAS = List.of("linguagens", "humanas", "naturezas", "exatas");
 
     private record Opcao(String tipo, String ref, String chave, Map<String, Object> dados) {}
@@ -44,13 +49,18 @@ public class DailyService {
     private final UsuarioRepository usuarios;
     private final EventRepository eventos;
     private final DueloService duelos;
+    private final ConteudoRepository conteudos;
+    private final EstudoAssuntoRepository estudos;
 
-    public DailyService(DailyRepository dailys, AmizadeRepository amizades, UsuarioRepository usuarios, EventRepository eventos, DueloService duelos) {
+    public DailyService(DailyRepository dailys, AmizadeRepository amizades, UsuarioRepository usuarios, EventRepository eventos, DueloService duelos,
+                        ConteudoRepository conteudos, EstudoAssuntoRepository estudos) {
         this.dailys = dailys;
         this.amizades = amizades;
         this.usuarios = usuarios;
         this.eventos = eventos;
         this.duelos = duelos;
+        this.conteudos = conteudos;
+        this.estudos = estudos;
     }
 
     private static ComunidadeDTOs.UsuarioMini mini(Usuario u) {
@@ -103,7 +113,8 @@ public class DailyService {
     public DailyDTOs.Item publicar(Usuario eu, DailyDTOs.Novo novo) {
         if (novo == null || novo.tipo() == null || !TIPOS.contains(novo.tipo())) throw new RegraException(HttpStatus.BAD_REQUEST, "Escolha o que publicar.");
         String ref = novo.ref() == null || novo.ref().isBlank() ? null : novo.ref().trim();
-        Opcao o = opcoes(eu, novo.tipo()).stream().filter(x -> Objects.equals(x.ref(), ref)).findFirst()
+        List<Opcao> possiveis = CONTEUDO.equals(novo.tipo()) ? conteudo(eu, ref).stream().toList() : opcoes(eu, novo.tipo());
+        Opcao o = possiveis.stream().filter(x -> Objects.equals(x.ref(), ref)).findFirst()
                 .orElseThrow(() -> new RegraException(HttpStatus.CONFLICT, "Isso não está mais disponível para publicar."));
         if (dailys.existsByAutorIdAndChave(eu.getId(), o.chave())) throw new RegraException(HttpStatus.CONFLICT, "Você já publicou esse Daily.");
 
@@ -140,6 +151,28 @@ public class DailyService {
         if (tipo == null || SEMANA.equals(tipo)) semana(eu, hoje).ifPresent(o::add);
         if (tipo == null || PODIO.equals(tipo)) o.addAll(podios(eu, hoje));
         return o;
+    }
+
+    /**
+     * Conteúdo marcado como estudado. Não entra no "+": só se publica pelo botão que aparece logo depois de marcar.
+     * ref: "area/slug", a mesma chave da URL.
+     */
+    private Optional<Opcao> conteudo(Usuario eu, String ref) {
+        if (ref == null || ref.indexOf('/') < 1) return Optional.empty();
+        String chaveArea = ref.substring(0, ref.indexOf('/')), slug = ref.substring(ref.indexOf('/') + 1);
+        AreaEnum area = PromptsQuestao.areaPorChave(chaveArea);
+        if (area == null) return Optional.empty();
+        Optional<Conteudo> c = conteudos.findByAreaAndSlugAndPublicadoTrue(area, slug).filter(x -> x.getAssuntoId() != null);
+        if (c.isEmpty()) return Optional.empty();
+        boolean estudou = estudos.findByUsuarioIdAndAssuntoId(eu.getId(), c.get().getAssuntoId()).map(e -> e.getEstudadoEm() != null).orElse(false);
+        if (!estudou) return Optional.empty();
+
+        String chave = PromptsQuestao.AREAS.get(area).chave() + "/" + c.get().getSlug();
+        Map<String, Object> dados = new LinkedHashMap<>();
+        dados.put("area", PromptsQuestao.AREAS.get(area).chave());
+        dados.put("assunto", c.get().getAssunto());
+        dados.put("estudados", estudos.findAllByUsuarioIdAndEstudadoEmIsNotNull(eu.getId()).size());
+        return Optional.of(new Opcao(CONTEUDO, chave, "conteudo:" + chave, dados));
     }
 
     private static String area(Object a) {

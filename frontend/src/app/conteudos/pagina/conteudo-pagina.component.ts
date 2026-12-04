@@ -15,7 +15,7 @@ import { SeoService } from '../seo';
   template: `
     <main class="cp">
       @if (pagina) {
-        <app-conteudo-artigo [pagina]="pagina" [logado]="logado" [estudado]="estudado" (alternarEstudado)="alternarEstudado()" (criarConta)="criarConta()" (irAoDesafio)="irAoDesafio()" />
+        <app-conteudo-artigo [pagina]="pagina" [logado]="logado" [estudado]="estudado" [salvandoEstudo]="salvando" (alternarEstudado)="alternarEstudado()" (criarConta)="criarConta()" (irAoDesafio)="irAoDesafio()" />
       } @else if (naoEncontrado) {
         <div class="cp-vazio">
           <h1>Conteúdo não encontrado</h1>
@@ -48,7 +48,7 @@ export class ConteudoPaginaComponent implements OnInit, OnDestroy {
   /** null até saber; só é carregado para quem está logado. */
   estudado: boolean | null = null;
   private estudados: Set<string> | null = null;
-  private salvando = false;
+  salvando = false;
 
   ngOnInit() {
     this.subs.add(this.auth.usuario$.subscribe(u => {

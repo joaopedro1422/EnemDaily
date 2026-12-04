@@ -59,6 +59,7 @@
           <p>XP do dia · {{ a.duelo.meusAcertos }} × {{ a.duelo.acertosOponente }} acertos</p>
         </header>
         <div class="dm-corpo">
+          @if (a.duelo.meuXp || a.duelo.xpOponente) { <ed-publicar-daily tipo="DUELO" [ref]="a.duelo.id" /> }
           <div class="dm-acoes">
             <button class="dm-sec" type="button" (click)="fecharResultado()">Fechar</button>
             <button class="dm-pri" type="button" (click)="pedirRevanche()"><ed-icone nome="rotate-ccw" [tamanho]="18" />{{ a.duelo.resultado === 'VITORIA' ? 'Duelar de novo' : 'Pedir revanche' }}</button>

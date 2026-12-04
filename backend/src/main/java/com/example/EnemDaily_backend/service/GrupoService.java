@@ -223,6 +223,17 @@ public class GrupoService {
         });
     }
 
+    /** Uma letra por área (LC, CH, CN, MT): "a" acertou hoje, "e" errou hoje, "-" ainda não respondeu. */
+    private String estadoDeHoje(Usuario u) {
+        LocalDate hoje = LocalDate.now();
+        StringBuilder sb = new StringBuilder(4);
+        for (com.example.EnemDaily_backend.model.Area area : List.of(u.getLinguagens(), u.getHumanas(), u.getNaturezas(), u.getExatas())) {
+            if (area == null || !hoje.equals(area.getUltimaResposta())) sb.append('-');
+            else sb.append(area.isAcertoHoje() ? 'a' : 'e');
+        }
+        return sb.toString();
+    }
+
     public GrupoResponseDTO getGrupo(UUID id){
         Grupo grupo = grupoRepository.findById(id)  .orElseThrow(() -> new RuntimeException("grupo não encontrado"));
         List<GrupoUsuario> usuariosGrupo = grupoUsuarioRepository.findAllByGrupo(grupo);
@@ -243,7 +254,8 @@ public class GrupoService {
                                                                                                                         , gu.getUsuario().getNaturezas().getAcertos()
                                                                                                                         , gu.getUsuario().getExatas().getAcertos()
                                                                                                                         , eventRepository.contarDiasAtivos(gu.getUsuario().getId())
-                                                                                                                        , eventRepository.primeiraRespostaHoje(gu.getUsuario().getId()))).toList();
+                                                                                                                        , eventRepository.primeiraRespostaHoje(gu.getUsuario().getId())
+                                                                                                                        , estadoDeHoje(gu.getUsuario()))).toList();
         return new GrupoResponseDTO(
                 grupo.getNome(),
                 grupo.getId(),

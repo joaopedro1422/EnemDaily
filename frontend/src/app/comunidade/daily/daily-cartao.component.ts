@@ -3,6 +3,7 @@ import { AvatarComponent } from '../../shared/avatar/avatar.component';
 import { IconeComponent } from '../../shared/icone/icone.component';
 import { AREAS } from '../../shared/dia';
 import { DadosDaily, TipoDaily } from '../../models/daily';
+import { infoAreaConteudo } from '../../models/conteudo';
 
 interface Pessoa { nome?: string | null; usuario: string; avatar?: string | null; }
 
@@ -30,7 +31,7 @@ export function diaCurto(iso: string | undefined): string {
   imports: [AvatarComponent, IconeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="dc" [class]="'dc t-' + tipo">
+    <div class="dc" [class]="'dc t-' + tipo" [style.--c]="tipo === 'CONTEUDO' ? areaConteudo.cor : null">
       @switch (tipo) {
         @case ('RESUMO_DIA') {
           <span class="dc-marca">enem<i></i>daily · {{ diaCurto(d['dia']) }}</span>
@@ -117,6 +118,15 @@ export function diaCurto(iso: string | undefined): string {
             }
           </ol>
         }
+
+        @case ('CONTEUDO') {
+          <span class="dc-marca"><ed-icone [nome]="areaConteudo.icone" [tamanho]="64" />{{ areaConteudo.curto }}</span>
+          <span class="dc-selo"><ed-icone nome="check" [tamanho]="64" [traco]="3" /></span>
+          <b class="dc-titulo dc-assunto">{{ d['assunto'] }}</b>
+          @if (d['estudados'] > 0) {
+            <span class="dc-chip"><ed-icone nome="book-open" [tamanho]="64" />{{ n(d['estudados']) }} {{ d['estudados'] === 1 ? 'conteúdo estudado' : 'conteúdos estudados' }}</span>
+          }
+        }
       }
     </div>
   `,
@@ -128,6 +138,7 @@ export function diaCurto(iso: string | undefined): string {
     .t-SEQUENCIA { background: radial-gradient(120% 80% at 50% 10%, #FF9A3C 0%, #F2661C 50%, #C13A0E 100%); }
     .t-DUELO { background: radial-gradient(120% 80% at 50% 0%, #4B3BD6 0%, #2A2390 50%, #120F4A 100%); }
     .t-PODIO { background: radial-gradient(120% 80% at 50% 0%, #3A2C9C 0%, #22186B 55%, #100B38 100%); }
+    .t-CONTEUDO { background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--c) 82%, #FFFFFF) 0%, var(--c) 45%, color-mix(in srgb, var(--c) 62%, #000000) 100%); }
     .t-SEMANA { background: radial-gradient(120% 80% at 50% 0%, #2E6FE0 0%, #2142B8 50%, #14246E 100%); }
 
     ed-icone { width: 1em; height: 1em; }
@@ -192,6 +203,9 @@ export function diaCurto(iso: string | undefined): string {
     .dc-lugar.l3 .dc-bloco { height: 16cqw; }
     .dc-bloco b { font-size: 8cqw; font-weight: 800; line-height: 1; }
     .dc-bloco em { font-style: normal; font-size: 3.2cqw; font-weight: 700; color: rgba(255, 255, 255, .8); }
+
+    .dc-selo { display: grid; place-items: center; width: 30cqw; height: 30cqw; border-radius: 50%; background: #FFFFFF; color: var(--c); font-size: 15cqw; box-shadow: 0 0 0 4cqw rgba(255, 255, 255, .18), 0 4cqw 9cqw -4cqw rgba(0, 0, 0, .5); }
+    .dc-assunto { max-width: 100%; margin-top: 3cqw; font-size: 8.6cqw; text-wrap: balance; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 .4cqw 2cqw rgba(0, 0, 0, .18); }
   `]
 })
 export class DailyCartaoComponent {
@@ -207,6 +221,7 @@ export class DailyCartaoComponent {
   readonly diaCurto = diaCurto;
 
   get d(): DadosDaily { return this.dados ?? {}; }
+  get areaConteudo() { return infoAreaConteudo(this.d['area'] ?? ''); }
 
   n(v: unknown): string { return (Number(v) || 0).toLocaleString('pt-BR'); }
   acertou(area: string): boolean { return (this.d['acertos'] ?? []).includes(area); }

@@ -67,7 +67,9 @@
   .art-cta { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 28px; }
 }
 
-.art-estudo { display: flex; justify-content: center; margin-top: 8px; font-family: var(--ed-fonte); }
+.art-estudo { display: flex; flex-direction: column; align-items: center; margin-top: 8px; font-family: var(--ed-fonte); }
+.art-daily { margin-top: 4px; animation: art-daily-entra 260ms var(--ed-curva) both; }
+@keyframes art-daily-entra { from { opacity: 0; transform: translateY(-4px); } }
 .art-estudo-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 22px 0 18px; border-radius: 999px; border: 1.5px solid var(--ed-ok); background: var(--ed-folha); color: var(--ed-ok); font: 800 15px var(--ed-fonte); cursor: pointer; transition: background-color var(--ed-t-rapido), color var(--ed-t-rapido); }
 .art-estudo-btn:hover { background: var(--ed-ok-suave); }
 .art-estudo-btn:focus-visible { outline: 2px solid var(--ed-ok); outline-offset: 2px; }

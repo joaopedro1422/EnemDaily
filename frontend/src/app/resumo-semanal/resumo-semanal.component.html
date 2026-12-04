@@ -144,6 +144,7 @@
           </button>
           <button class="btn-baixar" type="button" [disabled]="gerando" (click)="baixar()" aria-label="Baixar imagem"><ed-icone nome="arrow-up" [tamanho]="18" class="vira" /></button>
         </div>
+        @if (respondidas) { <ed-publicar-daily tipo="SEMANA" /> }
         @if (aviso) { <p class="rs-aviso">{{ aviso }}</p> }
       </div>
     }

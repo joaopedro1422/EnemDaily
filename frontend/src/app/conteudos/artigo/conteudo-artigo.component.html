@@ -51,10 +51,13 @@
 
       @if (logado && !previa && estudado !== null) {
         <div class="art-estudo" [class.on]="estudado">
-          <button type="button" class="art-estudo-btn" [attr.aria-pressed]="estudado" (click)="alternarEstudado.emit()">
+          <button type="button" class="art-estudo-btn" [attr.aria-pressed]="estudado" (click)="clicouEstudado()">
             <span class="art-estudo-marca">@if (estudado) { <ed-icone nome="check" [tamanho]="13" /> }</span>
             {{ estudado ? 'Estudado' : 'Marcar como estudado' }}
           </button>
+          @if (estudado && marcouAgora && !salvandoEstudo) {
+            <ed-publicar-daily class="art-daily" tipo="CONTEUDO" [ref]="pagina.area + '/' + pagina.slug" />
+          }
         </div>
       }
 

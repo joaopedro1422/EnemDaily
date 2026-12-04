@@ -196,10 +196,16 @@
                 <b>{{ ehEu(u) ? 'Você' : u.usuario }}</b>
                 @if (u.titulosMensais > 0) { <span class="tag ouro" title="Títulos mensais"><ed-icone nome="medal" [tamanho]="12" />{{ u.titulosMensais }}</span> }
                 @if (u.isAdm) { <span class="tag" title="Administrador"><ed-icone nome="shield" [tamanho]="12" /></span> }
+                @if (aba === 'hoje' && u.sequenciaAtual > 0) { <span class="tag fogo" title="Dias seguidos"><ed-icone nome="flame" [tamanho]="12" />{{ u.sequenciaAtual }}</span> }
               </span>
               <span class="linha-val">
                 @if (subiu[u.usuario]) { <ed-icone class="seta-sobe" nome="arrow-up" [tamanho]="14" /> }
-                {{ formatarNumero(valorExibido(u)) }} <small>{{ unidade }}</small>
+                @if (aba === 'hoje') {
+                  <ed-simbolo-dia class="hoje-sim" [cores]="cores(u)" [animar]="false" />
+                  <span class="hoje-xp">@if (valorExibido(u) > 0) { +{{ formatarNumero(valorExibido(u)) }} <small>XP</small> }</span>
+                } @else {
+                  {{ formatarNumero(valorExibido(u)) }} <small>{{ unidade }}</small>
+                }
               </span>
               @if (ganhou[u.usuario]) { <span class="mais-xp">+{{ ganhou[u.usuario] }}</span> }
             </button>

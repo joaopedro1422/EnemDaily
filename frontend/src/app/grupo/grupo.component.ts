@@ -14,9 +14,10 @@ import { GrupoConfigComponent } from '../modal/grupo-config/grupo-config.compone
 import { Alert } from '../alerts';
 import { CarregandoComponent } from '../shared/carregando/carregando.component';
 import { IconeComponent } from '../shared/icone/icone.component';
-import { AREAS, InfoArea, formatarNumero } from '../shared/dia';
+import { AREAS, COR_ERRO, InfoArea, coresDoDia, formatarNumero } from '../shared/dia';
+import { SimboloDiaComponent } from '../shared/simbolo-dia/simbolo-dia.component';
 
-type Aba = 'geral' | 'mensal' | 'streaks';
+type Aba = 'geral' | 'mensal' | 'hoje';
 
 export interface Destaque {
   chave: string;
@@ -34,7 +35,7 @@ const TEMPO_DESTAQUE = 6500;
 
 @Component({
   selector: 'app-grupo',
-  imports: [AvatarComponent, AuthModalComponent, PodioMensalComponent, GrupoConfigComponent, IconeComponent, CarregandoComponent],
+  imports: [AvatarComponent, AuthModalComponent, PodioMensalComponent, GrupoConfigComponent, IconeComponent, CarregandoComponent, SimboloDiaComponent],
   templateUrl: './grupo.component.html',
   styleUrl: './grupo.component.css'
 })
@@ -55,7 +56,7 @@ export class GrupoComponent implements OnInit, OnDestroy {
   readonly abas: { chave: Aba; nome: string; icone: string }[] = [
     { chave: 'geral', nome: 'Geral', icone: 'trophy' },
     { chave: 'mensal', nome: 'Mensal', icone: 'medal' },
-    { chave: 'streaks', nome: 'Sequência', icone: 'flame' }
+    { chave: 'hoje', nome: 'Hoje', icone: 'calendar-check' }
   ];
   ranking: UsuarioGrupo[] = [];
   qntMembros = 0;
@@ -120,6 +121,7 @@ export class GrupoComponent implements OnInit, OnDestroy {
     this.subs.unsubscribe();
     this.timers.forEach(clearTimeout);
     clearInterval(this.relogioDestaque);
+    if (this.timerHoje) clearTimeout(this.timerHoje);
   }
 
   fecharPodio() {
@@ -184,7 +186,7 @@ export class GrupoComponent implements OnInit, OnDestroy {
   }
 
   valor(u: UsuarioGrupo, aba: Aba = this.aba): number {
-    return aba === 'geral' ? u.xpGrupo ?? 0 : aba === 'mensal' ? u.xpMensal ?? 0 : u.sequenciaAtual ?? 0;
+    return aba === 'geral' ? u.xpGrupo ?? 0 : aba === 'mensal' ? u.xpMensal ?? 0 : u.xpHoje ?? 0;
   }
 
   valorExibido(u: UsuarioGrupo): number {
@@ -192,7 +194,22 @@ export class GrupoComponent implements OnInit, OnDestroy {
   }
 
   get unidade(): string {
-    return this.aba === 'streaks' ? 'dias' : 'XP';
+    return 'XP';
+  }
+
+  /** Cores das 4 bolinhas do dia; a minha linha usa o estado local, que muda na hora. */
+  cores(u: UsuarioGrupo): (string | null)[] {
+    if (this.ehEu(u) && this.usuario) return coresDoDia(this.usuario);
+    const h = u.hoje ?? '----';
+    return AREAS.map((a, i) => h[i] === 'a' ? a.cor : h[i] === 'e' ? COR_ERRO : null);
+  }
+
+  private feitasHoje(u: UsuarioGrupo): number {
+    return this.cores(u).filter(Boolean).length;
+  }
+
+  private acertosHoje(u: UsuarioGrupo): number {
+    return this.cores(u).filter(c => c && c !== COR_ERRO).length;
   }
 
   ehEu(u: UsuarioGrupo): boolean {
@@ -215,6 +232,13 @@ export class GrupoComponent implements OnInit, OnDestroy {
     if (!this.grupo) return;
     const base = this.grupo.usuariogrupo;
     const aba = this.aba;
+    if (aba === 'hoje') {
+      const inicio = (u: UsuarioGrupo) => u.primeiraRespostaHoje ? new Date(u.primeiraRespostaHoje).getTime() : Infinity;
+      this.ranking = [...base].sort((a, b) =>
+        this.feitasHoje(b) - this.feitasHoje(a) || this.acertosHoje(b) - this.acertosHoje(a)
+        || (b.xpHoje ?? 0) - (a.xpHoje ?? 0) || inicio(a) - inicio(b) || (b.xpGrupo ?? 0) - (a.xpGrupo ?? 0));
+      return;
+    }
     this.ranking = [...base].sort((a, b) => this.valor(b, aba) - this.valor(a, aba) || (b.xpGrupo ?? 0) - (a.xpGrupo ?? 0));
   }
 
@@ -274,10 +298,31 @@ export class GrupoComponent implements OnInit, OnDestroy {
       this.atividades.unshift({ usuario: nome, dataHora: new Date().toISOString() });
     });
     this.contar(nome, valorAntes, this.valor(u));
+    this.atualizarHoje();
     this.depois(() => {
       delete this.ganhou[nome];
       delete this.subiu[nome];
     }, 2600);
+  }
+
+  /** O evento ao vivo só traz o XP; as bolinhas de quem respondeu vêm de uma nova leitura do grupo. */
+  private timerHoje: ReturnType<typeof setTimeout> | null = null;
+  private atualizarHoje() {
+    if (this.timerHoje) clearTimeout(this.timerHoje);
+    this.timerHoje = setTimeout(() => {
+      this.timerHoje = null;
+      this.grupoService.getGrupo(this.idGrupo).subscribe(res => {
+        if (!this.grupo) return;
+        const novo = new Map(res.usuariogrupo.map(x => [x.usuario, x]));
+        const mudou = this.grupo.usuariogrupo.some(u => (novo.get(u.usuario)?.hoje ?? u.hoje) !== u.hoje);
+        const aplicar = () => this.grupo!.usuariogrupo.forEach(u => {
+          const n = novo.get(u.usuario);
+          if (n) { u.hoje = n.hoje; u.primeiraRespostaHoje = n.primeiraRespostaHoje; }
+        });
+        if (mudou && this.aba === 'hoje') this.flip(() => { aplicar(); this.ordenar(); });
+        else { aplicar(); this.cdr.markForCheck(); }
+      });
+    }, 1500);
   }
 
   private contar(nome: string, de: number, ate: number) {

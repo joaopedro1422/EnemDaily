@@ -6,6 +6,7 @@ import { LinhaResumoSemanal, UsuarioService } from '../services/usuario.service'
 import { EstruturasPremiumService } from '../services/estruturas-premium.service';
 import { Usuario } from '../models/usuario';
 import { IconeComponent } from '../shared/icone/icone.component';
+import { PublicarDailyComponent } from '../comunidade/daily/publicar-daily.component';
 import { CarregandoComponent } from '../shared/carregando/carregando.component';
 import { AREAS, COR_ERRO, ChaveArea, InfoArea, MODO_TESTE, formatarNumero } from '../shared/dia';
 import { Progresso, calcularProgresso, paletaDe, progressoDoUsuario, renderizarCampus, totalDePecas } from '../shared/campus/campus';
@@ -32,7 +33,7 @@ const ORDEM_SIMBOLO: ChaveArea[] = ['linguagens', 'humanas', 'naturezas', 'exata
 
 @Component({
   selector: 'app-resumo-semanal',
-  imports: [IconeComponent, CarregandoComponent],
+  imports: [IconeComponent, CarregandoComponent, PublicarDailyComponent],
   templateUrl: './resumo-semanal.component.html',
   styleUrl: './resumo-semanal.component.css'
 })

@@ -70,7 +70,6 @@
                     <b>{{ c.info.nome }}</b>
                     <span class="comp-val">
                       @if (c.qtd) { {{ c.media }}<small>/200</small> } @else { — }
-                      @if (c.delta) { <em class="delta" [class.sobe]="c.delta > 0" [class.cai]="c.delta < 0">{{ sinal(c.delta) }}</em> }
                     </span>
                   </span>
                   <span class="niveis" [attr.aria-label]="'Nível ' + c.nivel + ' de 5'">

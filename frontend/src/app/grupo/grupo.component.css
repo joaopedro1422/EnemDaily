@@ -113,6 +113,9 @@
 .tag.ouro { background: color-mix(in srgb, var(--ouro) 16%, var(--ed-folha)); color: #9A7310; }
 .linha-val { display: inline-flex; align-items: center; gap: 4px; font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .linha-val small { font-size: 11.5px; font-weight: 700; color: var(--ed-tinta-3); }
+.linha-val .hoje-sim { width: 30px; height: 30px; }
+.hoje-xp { min-width: 62px; text-align: right; white-space: nowrap; }
+.tag.fogo { background: color-mix(in srgb, #F97316 14%, var(--ed-folha)); color: #C2410C; }
 .seta-sobe { color: var(--ed-ok); animation: subir-seta 900ms ease-in-out 2; }
 @keyframes subir-seta { 50% { transform: translateY(-3px); } }
 
