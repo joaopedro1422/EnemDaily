@@ -106,7 +106,7 @@ export class LandingComponent implements OnInit, OnDestroy {
     this.exemplo = area;
   }
 
-  criarConta() { this.auth.open(); }
+  criarConta() { this.auth.open('cadastro'); }
 
   irPara(id: string) { document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 }

@@ -15,6 +15,8 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
    Optional<Usuario> findById(UUID uuid);
 
+   java.util.List<Usuario> findByIdIn(java.util.Collection<UUID> ids);
+
     @org.springframework.data.jpa.repository.Query("""
         select u from Usuario u
         where u.demo = false

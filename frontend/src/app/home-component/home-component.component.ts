@@ -171,11 +171,13 @@ export class HomeComponentComponent implements OnInit, OnDestroy {
       if (usuario) this.verificarStreak(usuario);
     });
 
+    let iniciou = false;
     this.subs.add(this.authService.usuario$.subscribe(usuario => {
       const entrou = !this.usuarioLogado && !!usuario;
       this.usuarioLogado = usuario;
       if (!usuario) return;
       if (entrou) {
+        if (iniciou) window.scrollTo(0, 0);
         this.verificarRedirecionamentoFavorito();
         this.talvezAbrirResumo();
         this.carregarAssuntos();
@@ -183,6 +185,7 @@ export class HomeComponentComponent implements OnInit, OnDestroy {
       }
       this.montarPainel(usuario);
     }));
+    iniciou = true;
   }
 
   ngOnDestroy(): void {

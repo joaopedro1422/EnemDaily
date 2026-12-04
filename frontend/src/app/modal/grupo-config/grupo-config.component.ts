@@ -85,7 +85,7 @@ export class GrupoConfigComponent implements OnInit, OnDestroy {
     if (!this.grupo || !this.alterado || !this.valido || this.salvando) return;
     if (this.usuarioDemo) {
       this.close.emit();
-      setTimeout(() => this.authService.open(), 400);
+      setTimeout(() => this.authService.open('cadastro'), 400);
       return;
     }
     this.salvando = true;
@@ -116,7 +116,7 @@ export class GrupoConfigComponent implements OnInit, OnDestroy {
   pedirRemocao(m: UsuarioGrupo) {
     if (this.usuarioDemo) {
       this.close.emit();
-      setTimeout(() => this.authService.open(), 400);
+      setTimeout(() => this.authService.open('cadastro'), 400);
       return;
     }
     this.erro = '';

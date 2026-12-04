@@ -1,4 +1,6 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { ComunidadeService } from '../services/comunidade.service';
+import { Visitante } from '../shared/campus/visitas';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { Usuario } from '../models/usuario';
@@ -65,6 +67,10 @@ export class UniversityComponent implements OnInit, OnDestroy {
   passoEvolucao = 0;
   totalEvolucao = 1;
   private timerEvolucao?: ReturnType<typeof setTimeout>;
+  private comunidade = inject(ComunidadeService);
+  visitas: { visitantes: Visitante[]; novas: number } | null = null;
+  private ateVisitas: string | null = null;
+  private buscouVisitas = false;
 
   constructor(private authService: AuthServiceService, private router: Router, private premiumService: EstruturasPremiumService, private sanitizer: DomSanitizer) {}
 
@@ -73,6 +79,7 @@ export class UniversityComponent implements OnInit, OnDestroy {
     this.sub = this.authService.usuario$.subscribe(usuario => {
       this.usuario = usuario;
       if (!usuario) { this.router.navigate(['/Home']); return; }
+      if (!usuario.demo && !this.buscouVisitas) { this.buscouVisitas = true; this.buscarVisitas(); }
       this.progresso = progressoDoUsuario(usuario);
       this.acesas = { linguagens: !!usuario.lingRespHj, humanas: !!usuario.humRespHj, naturezas: !!usuario.natRespHj, exatas: !!usuario.exatRespHj };
       this.total = totalDePecas(this.progresso);
@@ -95,6 +102,23 @@ export class UniversityComponent implements OnInit, OnDestroy {
   }
 
   private subPremium?: Subscription;
+
+  private buscarVisitas() {
+    this.comunidade.visitas().subscribe({
+      next: v => {
+        this.ateVisitas = v.ate;
+        if (v.novas > 0 && v.visitantes.length) this.visitas = { visitantes: v.visitantes, novas: v.novas };
+        else this.lerVisitas();
+      },
+      error: () => {}
+    });
+  }
+
+  lerVisitas() {
+    const ate = this.ateVisitas;
+    this.ateVisitas = null;
+    if (ate) this.comunidade.lerVisitas(ate).subscribe({ error: () => {} });
+  }
 
   private montarPremium() {
     this.subPremium = this.premiumService.contagem$.subscribe(c => {

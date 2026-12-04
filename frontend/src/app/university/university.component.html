@@ -1,7 +1,7 @@
 @if (usuario) {
   <main class="cp">
     <div class="cp-palco" [class.com-ficha]="fichaAberta">
-      <ed-campus [progresso]="progresso" [memoria]="'campus-' + usuario.id" [modo]="modo" [interativo]="true" [aproximar]="1.25" [foco]="foco" [extras]="extras" [acesas]="acesas" (fichaAberta)="fichaAberta = $event" />
+      <ed-campus [progresso]="progresso" [memoria]="'campus-' + usuario.id" [modo]="modo" [interativo]="true" [aproximar]="1.25" [foco]="foco" [extras]="extras" [acesas]="acesas" [visitas]="visitas" (visitasVistas)="lerVisitas()" (fichaAberta)="fichaAberta = $event" />
       @if (evoluindo && quadro) {
         <div class="cp-evolucao">
           <ed-campus [progresso]="quadro" [modo]="modo" [extras]="extrasQuadro" [avisos]="false" [sons]="false" [passeio]="false" [intervalo]="90" />

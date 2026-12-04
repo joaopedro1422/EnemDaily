@@ -262,6 +262,14 @@ public class DueloService {
         return ativos.stream().filter(d -> ATIVOS.contains(d.getStatus())).min(Comparator.comparing(Duelo::getDia)).map(d -> paraDto(d, eu)).orElse(null);
     }
 
+    /** Duelos terminados a partir de um dia, do mais recente para o mais antigo (fecha os que já passaram do dia). */
+    @Transactional
+    public List<ComunidadeDTOs.Duelo> concluidosDesde(Usuario eu, LocalDate desde) {
+        List<Duelo> todos = dueloRepository.doUsuario(eu, EnumSet.of(StatusDuelo.AGENDADO, StatusDuelo.CONCLUIDO));
+        todos.forEach(this::atualizar);
+        return todos.stream().filter(d -> d.getStatus() == StatusDuelo.CONCLUIDO && !d.getDia().isBefore(desde)).map(d -> paraDto(d, eu)).toList();
+    }
+
     public int[] estatisticas(Usuario u) {
         List<Duelo> c = dueloRepository.doUsuario(u, EnumSet.of(StatusDuelo.CONCLUIDO));
         int v = (int) c.stream().filter(d -> u.getId().equals(d.getVencedorId())).count();

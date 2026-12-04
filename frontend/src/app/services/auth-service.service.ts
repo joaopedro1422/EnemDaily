@@ -13,12 +13,15 @@ export class AuthServiceService {
   private usuarioSubject = new BehaviorSubject<Usuario | null>(this.getUsuario());
   usuario$ = this.usuarioSubject.asObservable();
   isOpen = signal(false);
+  modoInicial: 'login' | 'cadastro' = 'login';
   constructor(private http: HttpClient) { }
-  open() {
+  open(modo: 'login' | 'cadastro' = 'login') {
+    this.modoInicial = modo;
     this.isOpen.set(true);
   }
   close() {
     this.isOpen.set(false);
+    this.modoInicial = 'login';
   }
   login(data: LoginRequest): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.apiUrl}/login`, data).pipe(tap(res => this.salvarAuth(res)));

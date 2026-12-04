@@ -1,14 +1,4 @@
 <main class="cm">
-  <header class="cm-cab">
-    <div>
-      <span class="cm-sobre"><ed-icone nome="users" [tamanho]="15" />Amigos</span>
-      <h1>Estude junto, dispute de verdade</h1>
-      <p>Encontre colegas e marque duelos no desafio diário.</p>
-    </div>
-    @if (logado) {
-      <button class="cm-config" type="button" (click)="abrirPrivacidade()" aria-label="Privacidade"><ed-icone nome="settings-2" [tamanho]="20" /></button>
-    }
-  </header>
 
   @if (!logado) {
     <section class="cm-vazio grande">
@@ -18,13 +8,35 @@
       <button class="btn-pri" type="button" (click)="entrar()">Entrar ou criar conta</button>
     </section>
   } @else {
-    <label class="cm-busca" [class.ativa]="termo.length > 0">
-      <ed-icone nome="search" [tamanho]="20" />
-      <span class="cm-arroba" aria-hidden="true">&#64;</span>
-      <input type="search" [ngModel]="termo" (ngModelChange)="digitar($event)" placeholder="Buscar pelo usuário ou nome" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Buscar pessoas" />
-      @if (buscando) { <ed-carregando [mini]="true" /> }
-      @else if (termo) { <button type="button" class="cm-limpar" (click)="limparBusca()" aria-label="Limpar busca"><ed-icone nome="x" [tamanho]="16" /></button> }
-    </label>
+    <section class="dl" aria-label="Daily">
+      <button class="dl-item" type="button" (click)="publicandoDaily = true">
+        <span class="dl-anel novo"><span class="dl-mais"><ed-icone nome="plus" [tamanho]="26" [traco]="2.5" /></span></span>
+        <small>Publicar</small>
+      </button>
+      @if (dailys?.meus?.length) {
+        <button class="dl-item" type="button" (click)="verDailys(-1)">
+          <span class="dl-anel" [class.visto]="tudoVisto(dailys!.meus)"><ed-avatar [valor]="usuario!.avatar" [nome]="usuario!.nome || usuario!.usuario" [tamanho]="58" /></span>
+          <small>Você</small>
+        </button>
+      }
+      @for (a of amigosDaily; track a.autor.id; let k = $index) {
+        <button class="dl-item" type="button" (click)="verDailys(k)">
+          <span class="dl-anel" [class.visto]="tudoVisto(a.itens)"><ed-avatar [valor]="a.autor.avatar" [nome]="a.autor.nome || a.autor.usuario" [tamanho]="58" /></span>
+          <small>{{ primeiroNome(a.autor) }}</small>
+        </button>
+      }
+    </section>
+
+    <div class="cm-topo">
+      <label class="cm-busca" [class.ativa]="termo.length > 0">
+        <ed-icone nome="search" [tamanho]="20" />
+        <span class="cm-arroba" aria-hidden="true">&#64;</span>
+        <input type="search" [ngModel]="termo" (ngModelChange)="digitar($event)" placeholder="Buscar pelo usuário ou nome" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Buscar pessoas" />
+        @if (buscando) { <ed-carregando [mini]="true" /> }
+        @else if (termo) { <button type="button" class="cm-limpar" (click)="limparBusca()" aria-label="Limpar busca"><ed-icone nome="x" [tamanho]="16" /></button> }
+      </label>
+      <button class="cm-config" type="button" (click)="abrirPrivacidade()" aria-label="Privacidade"><ed-icone nome="settings-2" [tamanho]="20" /></button>
+    </div>
 
     @if (erro) { <p class="cm-erro" role="alert">{{ erro }}</p> }
 
@@ -230,6 +242,14 @@
     }
   }
 </main>
+
+@if (publicandoDaily && usuario) {
+  <ed-daily-publicar [eu]="usuario" (fechar)="publicandoDaily = false" (publicado)="aoPublicarDaily()" />
+}
+
+@if (vendoDaily) {
+  <ed-daily-visor [grupos]="vendoDaily.grupos" [inicio]="vendoDaily.inicio" [vistos]="vistos" (visto)="marcarVisto($event)" (excluir)="excluirDaily($event)" (fechar)="fecharDailys()" />
+}
 
 @if (desafiando) {
   <app-duelo-convite [alvo]="desafiando" (fechar)="desafiando = null" (enviado)="aoEnviarDuelo()" />

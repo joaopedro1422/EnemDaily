@@ -456,7 +456,7 @@ export class HomeSimuladosComponent implements OnInit, AfterViewInit, OnDestroy 
 
   pedirExclusao(id: number) {
     if (this.usuario?.demo) {
-      this.authService.open();
+      this.authService.open('cadastro');
       return;
     }
     this.excluindo = id;

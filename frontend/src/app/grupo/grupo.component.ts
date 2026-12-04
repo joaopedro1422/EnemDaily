@@ -505,7 +505,7 @@ export class GrupoComponent implements OnInit, OnDestroy {
   sairDoGrupo() {
     if (!this.usuario || !this.grupo) return;
     if (this.usuario.demo) {
-      this.authService.open();
+      this.authService.open('cadastro');
       return;
     }
     this.confirmandoSaida = true;

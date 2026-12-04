@@ -1,7 +1,7 @@
 import { DueloAvisosComponent } from './modal/duelo-avisos/duelo-avisos.component';
 import { Component, inject } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
-import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { NavigationEnd, NavigationStart, Router, RouterOutlet } from '@angular/router';
 import { filter, take } from 'rxjs';
 import { HeaderComponent } from './header/header.component';
 import { RelatorioSemanalFabComponent } from './relatorio-semanal-fab/relatorio-semanal-fab.component';
@@ -22,7 +22,8 @@ export class AppComponent {
   public pwa = inject(PwaService);
 
   constructor() {
-    inject(Router).events.pipe(filter(e => e instanceof NavigationEnd), take(1)).subscribe(() => {
+    const router = inject(Router);
+    router.events.pipe(filter(e => e instanceof NavigationEnd), take(1)).subscribe(() => {
       const w = window as any, limite = Date.now() + 4000;
       const esperar = () => {
         const passou = Date.now() - (w.__edInicio ?? 0);
@@ -31,6 +32,15 @@ export class AppComponent {
         else setTimeout(esperar, 80);
       };
       esperar();
+    });
+
+    let caminho = '', voltando = false;
+    router.events.subscribe(e => {
+      if (e instanceof NavigationStart) voltando = e.navigationTrigger === 'popstate';
+      if (!(e instanceof NavigationEnd)) return;
+      const novo = e.urlAfterRedirects.split(/[?#]/)[0];
+      if (caminho && novo !== caminho && !voltando) window.scrollTo(0, 0);
+      caminho = novo;
     });
   }
 

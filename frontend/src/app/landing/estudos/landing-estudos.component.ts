@@ -51,6 +51,6 @@ export class LandingEstudosComponent {
 
   comecar() {
     if (this.logado) this.router.navigate(['/simulados']);
-    else this.auth.open();
+    else this.auth.open('cadastro');
   }
 }

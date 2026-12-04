@@ -203,7 +203,7 @@ export class PerfilComponent implements OnInit, OnDestroy {
     });
   }
 
-  private irParaCadastro() { this.fechar(); setTimeout(() => this.authService.open(), 300); }
+  private irParaCadastro() { this.fechar(); setTimeout(() => this.authService.open('cadastro'), 300); }
 
   fechar() {
     if (this.fechando) return;

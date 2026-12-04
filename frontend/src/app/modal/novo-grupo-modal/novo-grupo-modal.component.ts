@@ -76,7 +76,7 @@ export class NovoGrupoModalComponent implements OnInit, OnDestroy {
     if (!this.valido || this.enviando) return;
     if (this.usuarioDemo) {
       this.close.emit();
-      setTimeout(() => this.authService.open(), 400);
+      setTimeout(() => this.authService.open('cadastro'), 400);
       return;
     }
     this.enviando = true;

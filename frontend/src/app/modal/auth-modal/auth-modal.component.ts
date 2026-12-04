@@ -53,6 +53,7 @@ export class AuthModalComponent implements OnInit, OnDestroy {
   constructor(private authService: AuthServiceService) {}
 
   ngOnInit() {
+    this.modo = this.authService.modoInicial;
     document.body.style.overflow = 'hidden';
   }
 

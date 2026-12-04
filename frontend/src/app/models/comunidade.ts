@@ -57,7 +57,12 @@ export interface PerfilPublico {
   duelosDisputados: number;
   /** Escola, cursinho ou mentoria que a pessoa informou (escondida em perfil privado para quem não é amigo). */
   escola: string | null;
+  /** Total de visitas ao perfil, só no próprio perfil. */
+  visitas: number | null;
 }
+
+/** Visitas ao perfil que o dono ainda não viu: até 6 visitantes, quantos são ao todo e até quando marcar como lidas. */
+export interface Visitas { visitantes: UsuarioMini[]; novas: number; total: number; ate: string | null; }
 
 export interface SolicitacaoAmizade { id: string; usuario: UsuarioMini; criadaEm: string; }
 

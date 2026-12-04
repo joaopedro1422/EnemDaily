@@ -29,9 +29,11 @@ public class ComunidadeService {
     private final EventRepository eventRepository;
     private final DueloService dueloService;
     private final EscolaService escolaService;
+    private final VisitaService visitaService;
 
     public ComunidadeService(UsuarioRepository usuarioRepository, AmizadeRepository amizadeRepository, BloqueioRepository bloqueioRepository,
-                             EventRepository eventRepository, DueloService dueloService, EscolaService escolaService) {
+                             EventRepository eventRepository, DueloService dueloService, EscolaService escolaService, VisitaService visitaService) {
+        this.visitaService = visitaService;
         this.escolaService = escolaService;
         this.usuarioRepository = usuarioRepository;
         this.amizadeRepository = amizadeRepository;
@@ -108,7 +110,8 @@ public class ComunidadeService {
                 eu0 ? new ComunidadeDTOs.Placar(0, 0, 0) : dueloService.placarEntre(eu, u),
                 eu0 ? null : dueloService.ativoEntre(eu, u),
                 est[0], est[1],
-                veCampus ? escolaService.minha(u).map(EscolaService.Opcao::nome).orElse(null) : null);
+                veCampus ? escolaService.minha(u).map(EscolaService.Opcao::nome).orElse(null) : null,
+                eu0 ? visitaService.total(u.getId()) : null);
     }
 
 

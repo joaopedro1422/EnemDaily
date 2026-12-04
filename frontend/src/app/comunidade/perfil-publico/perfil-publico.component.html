@@ -26,7 +26,7 @@
         <span class="pp-av"><ed-avatar [valor]="perfil.avatar" [nome]="perfil.nome || perfil.usuario" [tamanho]="104" [encher]="true" /></span>
         <div class="pp-nome">
           <h1 [attr.title]="perfil.nome || perfil.usuario">{{ nomeCurto }}</h1>
-          <span>&#64;{{ perfil.usuario }}@if (perfil.perfilPrivado) { <i class="pp-privado"><ed-icone nome="lock" [tamanho]="12" />Privado</i> }</span>
+          <span>&#64;{{ perfil.usuario }}@if (perfil.perfilPrivado) { <i class="pp-privado"><ed-icone nome="lock" [tamanho]="12" />Privado</i> }@if (perfil.relacao === 'EU' && perfil.visitas != null) { <i class="pp-privado" [attr.aria-label]="perfil.visitas + ' visitas'"><ed-icone nome="eye" [tamanho]="12" />{{ formatarNumero(perfil.visitas) }} {{ perfil.visitas === 1 ? 'visita' : 'visitas' }}</i> }</span>
         </div>
       </div>
 
@@ -41,7 +41,6 @@
           <button class="pp-pri" type="button" (click)="editando = true"><ed-icone nome="pen-line" [tamanho]="17" />Editar avatar e capa</button>
           @if (perfil.escola) { <span class="pp-escola" [title]="perfil.escola"><ed-icone nome="school" [tamanho]="15" /><span>{{ perfil.escola }}</span></span> }
         </div>
-        <p class="pp-proprio"><ed-icone nome="circle-user" [tamanho]="16" />É assim que os outros veem o seu perfil.</p>
       } @else if (perfil.relacao === 'BLOQUEADO') {
         <div class="pp-acoes">
           <p class="pp-motivo"><ed-icone nome="ban" [tamanho]="16" />Você bloqueou &#64;{{ perfil.usuario }}.</p>

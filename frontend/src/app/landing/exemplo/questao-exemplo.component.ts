@@ -143,7 +143,7 @@ export class QuestaoExemploComponent implements OnInit, OnDestroy {
 
   criarConta() {
     this.sair();
-    setTimeout(() => this.auth.open(), 260);
+    setTimeout(() => this.auth.open('cadastro'), 260);
   }
 
   @HostListener('document:keydown', ['$event'])

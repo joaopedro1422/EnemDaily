@@ -13,7 +13,7 @@
         }
       </div>
       <h2 id="pf-nome">{{ nome }}</h2>
-      <span class="pf-sub">{{ proprio ? 'Seu perfil' : 'Perfil do colega' }}</span>
+      <span class="pf-sub">{{ proprio ? 'Seu perfil' : 'Perfil do colega' }}@if (proprio && visitas !== null) { <i class="pf-visitas"><ed-icone nome="eye" [tamanho]="12" />{{ formatarNumero(visitas) }} {{ visitas === 1 ? 'visita' : 'visitas' }}</i> }</span>
       @if (!proprio && nome) { <a class="pf-completo" [routerLink]="['/u', nome]" (click)="close.emit()"><ed-icone nome="swords" [tamanho]="14" />Abrir perfil completo</a> }
 
       <dl class="pf-stats">

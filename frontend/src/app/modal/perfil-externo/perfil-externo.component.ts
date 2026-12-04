@@ -3,6 +3,7 @@ import { Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output
 import { Router, RouterLink } from '@angular/router';
 import { AsyncPipe } from '@angular/common';
 import { EstruturasPremiumService } from '../../services/estruturas-premium.service';
+import { ComunidadeService } from '../../services/comunidade.service';
 import { Emblema, EMBLEMAS_MOCK, Usuario } from '../../models/usuario';
 import { UsuarioGrupo } from '../../models/grupo';
 import { CampusComponent } from '../../shared/campus/campus.component';
@@ -49,6 +50,8 @@ export class PerfilExternoComponent implements OnInit, OnDestroy {
   readonly formatarNumero = formatarNumero;
 
   readonly extras$ = inject(EstruturasPremiumService).extras$;
+  private comunidade = inject(ComunidadeService);
+  visitas: number | null = null;
 
   constructor(private router: Router) {}
 
@@ -66,6 +69,7 @@ export class PerfilExternoComponent implements OnInit, OnDestroy {
     } else if (this.usuarioSessao) {
       const u = this.usuarioSessao;
       this.proprio = true;
+      if (!u.demo) this.comunidade.visitas().subscribe({ next: v => (this.visitas = v.total), error: () => {} });
       this.nome = u.usuario;
       this.avatar = u.avatar;
       this.xp = u.xpTotal;

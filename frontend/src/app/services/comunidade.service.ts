@@ -2,7 +2,8 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { BehaviorSubject, Observable, tap } from 'rxjs';
 import { APIURL } from '../models/Environment';
-import { Disponibilidade, Duelo, Duelos, Notificacoes, PerfilPublico, Privacidade, Relacao, Solicitacoes, UsuarioComunidade } from '../models/comunidade';
+import { Dailys, DailyItem, DailyOpcao, TipoDaily } from '../models/daily';
+import { Disponibilidade, Duelo, Duelos, Notificacoes, PerfilPublico, Privacidade, Relacao, Solicitacoes, UsuarioComunidade, Visitas } from '../models/comunidade';
 
 @Injectable({ providedIn: 'root' })
 export class ComunidadeService {
@@ -52,6 +53,24 @@ export class ComunidadeService {
   }
   perfil(usuario: string): Observable<PerfilPublico> {
     return this.http.get<PerfilPublico>(`${this.api}/comunidade/perfil/${encodeURIComponent(usuario)}`, { headers: this.headers });
+  }
+  visitas(): Observable<Visitas> {
+    return this.http.get<Visitas>(`${this.api}/comunidade/visitas`, { headers: this.headers });
+  }
+  lerVisitas(ate: string): Observable<void> {
+    return this.http.post<void>(`${this.api}/comunidade/visitas/lidas`, { ate }, { headers: this.headers });
+  }
+  dailys(): Observable<Dailys> {
+    return this.http.get<Dailys>(`${this.api}/comunidade/daily`, { headers: this.headers });
+  }
+  dailyDisponiveis(): Observable<DailyOpcao[]> {
+    return this.http.get<DailyOpcao[]>(`${this.api}/comunidade/daily/disponiveis`, { headers: this.headers });
+  }
+  publicarDaily(tipo: TipoDaily, ref: string | null): Observable<DailyItem> {
+    return this.http.post<DailyItem>(`${this.api}/comunidade/daily`, { tipo, ref }, { headers: this.headers });
+  }
+  excluirDaily(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.api}/comunidade/daily/${id}`, { headers: this.headers });
   }
   amigos(): Observable<UsuarioComunidade[]> {
     return this.http.get<UsuarioComunidade[]>(`${this.api}/comunidade/amigos`, { headers: this.headers });

@@ -53,7 +53,7 @@
 .pp-menu-lista button:hover { background: var(--ed-fundo-2); }
 .pp-menu-lista .perigo { color: var(--ed-erro); }
 
-.pp-motivo, .pp-proprio { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; color: var(--ed-tinta-2); }
+.pp-motivo { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; color: var(--ed-tinta-2); }
 .pp-confirma { display: grid; gap: 10px; padding: 14px; border-radius: 16px; background: var(--ed-erro-suave); }
 .pp-confirma p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ed-tinta); }
 .pp-erro { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--ed-erro-suave); color: var(--ed-erro); font-size: 14px; font-weight: 600; }

@@ -22,7 +22,13 @@ public final class ComunidadeDTOs {
                                 int acertosLinguagens, int acertosHumanas, int acertosNaturezas, int acertosExatas,
                                 String relacao, UUID amizadeId, boolean perfilPrivado,
                                 boolean podeDesafiar, String motivoSemDuelo, boolean podeDuelarHoje,
-                                Placar placar, Duelo dueloAtivo, int duelosVencidos, int duelosDisputados, String escola) {}
+                                Placar placar, Duelo dueloAtivo, int duelosVencidos, int duelosDisputados, String escola,
+                                Long visitas) {}
+
+    /** Visitas ao perfil que o dono ainda não viu no campus: até 6 visitantes, quantos são ao todo e até quando marcar como lidas. */
+    public record Visitas(List<UsuarioMini> visitantes, int novas, long total, String ate) {}
+
+    public record LerVisitas(String ate) {}
 
     public record SolicitacaoAmizade(UUID id, UsuarioMini usuario, String criadaEm) {}
 

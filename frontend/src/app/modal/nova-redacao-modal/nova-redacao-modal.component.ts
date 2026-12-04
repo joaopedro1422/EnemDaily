@@ -144,7 +144,7 @@ export class NovaRedacaoModalComponent implements OnInit, OnDestroy {
     }
     if (this.usuarioDemo) {
       this.close.emit();
-      setTimeout(() => this.authService.open(), 400);
+      setTimeout(() => this.authService.open('cadastro'), 400);
       return;
     }
     if (this.preparando) return;

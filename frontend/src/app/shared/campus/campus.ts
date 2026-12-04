@@ -133,7 +133,9 @@ export interface FichaEstrutura {
   proxima: { titulo: string; quando: string } | null;
   etapas: [number, number] | null;
 }
-export interface Cena { svg: string; caixa: Caixa; ceu: boolean; novas: Peca[]; terreno: Caixa; destaques: Destaque[]; fichas: Record<string, FichaEstrutura>; }
+/** Avenida na frente do campus: de xa a xb, com a borda de cima em y. */
+export interface Avenida { xa: number; xb: number; y: number; }
+export interface Cena { svg: string; caixa: Caixa; ceu: boolean; novas: Peca[]; terreno: Caixa; destaques: Destaque[]; fichas: Record<string, FichaEstrutura>; avenida: Avenida; }
 export interface OpcoesCena { acesas?: Partial<Record<Trilha, boolean>> | null; novasDesde?: Progresso | null; atrasoInicial?: number; intervalo?: number; camera?: Caixa; extras?: ExtrasCampus | null; extrasAntes?: ExtrasCampus | null; }
 
 const BASE_PORTAL: Record<string, number> = { 'Portal de tijolos': 16, 'Portal de concreto': 26, 'Portal com arco': 26 };
@@ -293,7 +295,7 @@ export function renderizarCampus(prog: Progresso, P: Paleta, o: OpcoesCena = {})
   if (!floresPostas) corpo += '%%FLORES%%';
   const flores = Pc.registro ? floresDosCaminhos(Pc.registro, Pc, [[10.4, 10.4, 15.6, 15.6]]) : '';
   corpo = corpo.replace('%%FLORES%%', flores && novosMarcos.has('decoracao') ? `<g class="cv-peca cv-nova cv-nova-surge" style="animation-delay:${atrasoMarcos}ms">${flores}</g>` : flores);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${caixa.map(f1).join(' ')}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Campus com ${totalDePecas(prog)} peças construídas">${praca?.svg ?? ''}${hospital?.svg ?? ''}<g class="cv-terreno">${terreno}${acesso}${ligaLazer}${ligaPraca}</g>${corpo}${distrito?.svg ?? ''}<g class="cv-estrada">${rua}</g>${onibus?.onibus ?? ''}${metro ? `<g data-est="${idEstacao}">${metro.svg}</g>` : ''}${!metro ? onibus?.ponto ?? '' : ''}<g>${marcas}</g></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${caixa.map(f1).join(' ')}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Campus com ${totalDePecas(prog)} peças construídas">${praca?.svg ?? ''}${hospital?.svg ?? ''}<g class="cv-terreno">${terreno}${acesso}${ligaLazer}${ligaPraca}</g>${corpo}${distrito?.svg ?? ''}<g class="cv-estrada">${rua}</g><g class="cv-visitas"></g>${onibus?.onibus ?? ''}${metro ? `<g data-est="${idEstacao}">${metro.svg}</g>` : ''}${!metro ? onibus?.ponto ?? '' : ''}<g>${marcas}</g></svg>`;
   const destaques: Destaque[] = [];
   const meioY = (y0 + y1) / 2;
   upgradesCentro.forEach(m => {
@@ -338,7 +340,7 @@ export function renderizarCampus(prog: Progresso, P: Paleta, o: OpcoesCena = {})
     for (let i = 0; i < negAgora; i++) fichas['loja-' + i] = fichaLoja(i);
     if (PALCO_ATIVO && negAgora >= 4) fichas['palco'] = fichaPalco(negAgora, o.extras?.acertos ?? 0);
   }
-  return { svg, caixa, ceu: visiveis.some(p => p.ceu), novas, terreno: caixaTerreno, destaques, fichas };
+  return { svg, caixa, ceu: visiveis.some(p => p.ceu), novas, terreno: caixaTerreno, destaques, fichas, avenida: { xa: xIni, xb: xFim, y: y1 } };
 }
 
 export function caixaDaRegiao(t: Trilha, prog: Progresso): Caixa | null {

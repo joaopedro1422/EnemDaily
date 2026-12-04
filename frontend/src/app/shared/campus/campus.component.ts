@@ -1,13 +1,16 @@
 import { SomService } from '../som/som.service';
 import { ExtrasCampus } from './especiais';
 import { ChangeDetectorRef, Component, inject, ElementRef, EventEmitter, HostListener, Input, NgZone, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild, ViewEncapsulation } from '@angular/core';
-import { Caixa, Destaque, FichaEstrutura, Peca, Progresso, Trilha, caixaDaRegiao, caixaEm, paletaDe, regiao, renderizarCampus } from './campus';
+import { Avenida, Caixa, Destaque, FichaEstrutura, Peca, Progresso, Trilha, caixaDaRegiao, caixaEm, paletaDe, regiao, renderizarCampus } from './campus';
+import { INTERVALO_CARROS, MAX_CARROS, Visitante, corDoVisitante, duracaoNaAvenida, veiculoDeVisita } from './visitas';
+import { AvatarComponent } from '../avatar/avatar.component';
 
 const NUVENS: [number, number, number, number][] = [[8, 6, 58, 70], [52, 14, 46, 95], [28, 24, 36, 120]];
 
 @Component({
   selector: 'ed-campus',
   standalone: true,
+  imports: [AvatarComponent],
   encapsulation: ViewEncapsulation.None,
   template: `
     <div class="cv-palco ed-campus-palco" [class.cv-noite]="noite" [class.cv-interativo]="interativo" [class.com-ficha]="!!ficha">
@@ -55,8 +58,12 @@ const NUVENS: [number, number, number, number][] = [[8, 6, 58, 70], [52, 14, 46,
       @if (avisos) {
         <div class="ed-campus-aviso" [class.mostra]="!!aviso" aria-live="polite">
           @if (aviso) {
-            <i [style.background]="aviso.cor"></i>
-            <span><small>{{ aviso.rotulo }}</small><b>{{ aviso.nome }}</b></span>
+            @if (aviso.avatares?.length) {
+              <span class="ed-campus-aviso-avs">@for (a of aviso.avatares; track $index) { <ed-avatar [valor]="a.avatar" [nome]="a.nome || a.usuario" [tamanho]="26" /> }</span>
+            } @else {
+              <i [style.background]="aviso.cor"></i>
+            }
+            <span>@if (aviso.rotulo) { <small>{{ aviso.rotulo }}</small> }<b>{{ aviso.nome }}</b></span>
           }
         </div>
       }
@@ -71,6 +78,9 @@ const NUVENS: [number, number, number, number][] = [[8, 6, 58, 70], [52, 14, 46,
     .ed-campus-aviso { position: absolute; left: 50%; bottom: 12px; z-index: 3; transform: translate(-50%, 14px); opacity: 0; display: flex; align-items: center; gap: 10px; background: #121A33; color: #FFFFFF; border-radius: 14px; padding: 9px 14px 9px 12px; max-width: calc(100% - 24px); white-space: nowrap; pointer-events: none; box-shadow: 0 12px 30px -14px rgba(5,10,30,.7); transition: opacity 240ms var(--ed-curva), transform 240ms var(--ed-curva); }
     .ed-campus-aviso.mostra { opacity: 1; transform: translate(-50%, 0); }
     .ed-campus-aviso i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+    .ed-campus-aviso-avs { display: flex; flex: none; margin: -3px 0 -3px -4px; }
+    .ed-campus-aviso-avs ed-avatar { border-radius: 50%; box-shadow: 0 0 0 2px #121A33; }
+    .ed-campus-aviso-avs ed-avatar + ed-avatar { margin-left: -10px; }
     .ed-campus-aviso small { display: block; font-size: 11px; font-weight: 600; color: rgba(255,255,255,.7); }
     .ed-campus-aviso b { display: block; font-size: 13.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
     .com-ficha .ed-campus-aviso { display: none; }
@@ -117,6 +127,10 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
   @Input() intervalo = 520;
   @Input() passeio = true;
   @Input() acesas: Partial<Record<Trilha, boolean>> | null = null;
+  /** Visitas ao perfil que o aluno ainda não viu: passam pela avenida uma vez cada. */
+  @Input() visitas: { visitantes: Visitante[]; novas: number } | null = null;
+  /** Os veículos das visitas terminaram de passar (a página marca como lidas). */
+  @Output() visitasVistas = new EventEmitter<void>();
   @Output() novas = new EventEmitter<Peca[]>();
   /** Avisa a página quando o cartão de uma estrutura abre ou fecha (para esconder os controles por cima). */
   @Output() fichaAberta = new EventEmitter<boolean>();
@@ -125,7 +139,7 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
   readonly nuvens = NUVENS;
   noite = false;
   ceu = false;
-  aviso: { rotulo: string; nome: string; cor: string } | null = null;
+  aviso: { rotulo: string; nome: string; cor: string; avatares?: Visitante[] } | null = null;
   ficha: FichaEstrutura | null = null;
   fechandoFicha = false;
   fichaLarga = false;
@@ -145,24 +159,33 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
   private toque: { x: number; y: number; t: number; id: number } | null = null;
   private quadroPairar = 0;
   private readonly idFoco = 'cv-foco-' + Math.random().toString(36).slice(2, 8);
+  private avenida: Avenida | null = null;
+  private visita: { carros: Visitante[][]; onibus: boolean; inicio: number; atrasos: number[] } | null = null;
+  private timersVisita: ReturnType<typeof setTimeout>[] = [];
+  private visitasTocadas = false;
+  /** Até quando as peças novas estão sendo mostradas: as visitas só passam depois. */
+  private livreEm = 0;
 
   constructor(private zone: NgZone, private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.iniciado = true;
     this.desenhar(true);
+    if (this.visitas) this.agendarVisitas();
   }
 
   ngOnChanges(m: SimpleChanges): void {
     if (!this.iniciado) return;
     if (m['progresso'] || m['modo'] || m['extras'] || m['acesas']) this.desenhar(!!m['progresso'] || !!m['extras']);
     if (m['foco'] && !m['progresso']) this.aplicarFoco(true);
+    if (m['visitas'] && this.visitas && !this.visitasTocadas) this.agendarVisitas();
   }
 
   ngOnDestroy(): void {
     cancelAnimationFrame(this.quadro);
     cancelAnimationFrame(this.quadroPairar);
     this.timers.forEach(clearTimeout);
+    this.timersVisita.forEach(clearTimeout);
   }
 
   private get chaveMemoria() { return this.memoria ? `ed-campus:${this.memoria}` : ''; }
@@ -203,6 +226,8 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
     const terrenoAnterior = this.terreno;
     this.terreno = cena.terreno;
     this.cenaRef.nativeElement.innerHTML = cena.svg;
+    this.avenida = cena.avenida;
+    this.montarVisitas();
     this.fichas = cena.fichas;
     if (this.ficha) this.fichaAberta.emit(false);
     this.ficha = null;
@@ -227,6 +252,10 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
       if (cena.novas.length) this.novas.emit(cena.novas);
     }
     if (mudouProgresso && cena.destaques.length && !this.foco && this.passeio) this.mostrarDestaques(cena.destaques);
+    if (mudouProgresso && (cena.novas.length || cena.destaques.length)) {
+      const fim = Math.max(350 + Math.min(12, cena.novas.length) * 520, ...cena.destaques.map(d => d.atraso + (d.terreno ? 2600 : 1600) + 1200));
+      this.livreEm = performance.now() + fim + 900;
+    }
     this.cdr.markForCheck();
   }
 
@@ -234,8 +263,14 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
     const r = this.foco ? caixaDaRegiao(this.foco, this.progresso) : null;
     if (r) return r;
     const t = this.terreno!;
-    if (this.aproximar <= 1) return t;
-    const w = t[2] / this.aproximar, h = t[3] / this.aproximar;
+    let a = this.aproximar;
+    if (this.interativo) {
+      // no mapa interativo a aproximação nunca corta as laterais do terreno (celular em pé)
+      const r = this.cenaRef.nativeElement.getBoundingClientRect();
+      if (r.width && r.height) a = Math.min(a, Math.max(1, (t[3] * r.width) / (t[2] * r.height)));
+    }
+    if (a <= 1) return t;
+    const w = t[2] / a, h = t[3] / a;
     return [t[0] + (t[2] - w) / 2, t[1] + (t[3] - h) * .6, w, h];
   }
 
@@ -265,6 +300,49 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
     }), d.atraso + 250)));
     const fim = Math.max(350 + pecas.length * 520, ...destaques.map(d => d.atraso + (d.terreno ? 2600 : 1600)));
     this.timers.push(setTimeout(() => this.zone.run(() => { this.aviso = null; this.cdr.markForCheck(); }), fim + 900));
+  }
+
+  // ───────────── visitas ao perfil: veículos na avenida ─────────────
+
+  private agendarVisitas() {
+    const v = this.visitas;
+    if (!v || this.visitasTocadas) return;
+    this.visitasTocadas = true;
+    if (!v.novas || !v.visitantes.length) { this.visitasVistas.emit(); return; }
+    const onibus = v.novas > MAX_CARROS;
+    const carros = onibus ? [v.visitantes] : v.visitantes.map(x => [x]);
+    const espera = Math.max(1400, this.livreEm - performance.now());
+    const atrasos = carros.map((_, i) => espera + i * INTERVALO_CARROS);
+    this.visita = { carros, onibus, inicio: performance.now(), atrasos };
+    this.montarVisitas();
+    const nos = (ms: number, f: () => void) => this.timersVisita.push(setTimeout(() => this.zone.run(() => { f(); this.cdr.markForCheck(); }), ms));
+    // a avenida fica na borda de baixo: mostra o campus inteiro antes do primeiro veículo
+    if (this.interativo) nos(Math.max(0, espera - 900), () => { if (!this.foco && !this.ficha && this.terreno) this.animarCamera(this.terreno, 900); });
+    carros.forEach((grupo, i) => nos(atrasos[i] + 500, () => {
+      const primeiro = (grupo[0].nome?.trim() || grupo[0].usuario).split(/\s+/).slice(0, 2).join(' ');
+      this.aviso = { rotulo: '', nome: onibus ? `${v.novas} pessoas te visitaram` : `${primeiro} te visitou`, cor: corDoVisitante(grupo[0]), avatares: grupo.slice(0, 3) };
+      if (this.sons) this.som.pop();
+    }));
+    const ultimo = atrasos[atrasos.length - 1];
+    nos(ultimo + 500 + 3400, () => { if (this.aviso?.avatares) this.aviso = null; });
+    nos(ultimo + (this.avenida ? duracaoNaAvenida(this.avenida, onibus) : 6000) + 300, () => {
+      this.visita = null;
+      const g = this.cenaRef.nativeElement.querySelector('.cv-visitas');
+      if (g) g.innerHTML = '';
+      this.visitasVistas.emit();
+    });
+  }
+
+  /** Põe os veículos na cena; depois de redesenhar (dia/noite), retoma do ponto em que estavam. */
+  private montarVisitas() {
+    const g = this.cenaRef.nativeElement.querySelector('.cv-visitas');
+    if (!g || !this.visita || !this.avenida) return;
+    const passou = performance.now() - this.visita.inicio, P = paletaDe(this.noite), { carros, onibus, atrasos } = this.visita;
+    // o balão fica com ~28 px na tela, seja o campus pequeno ou enorme
+    const r = this.cenaRef.nativeElement.getBoundingClientRect(), vb = this.terreno ?? this.vb;
+    const px = vb && r.width && r.height ? Math.min(r.width / vb[2], r.height / vb[3]) : 1;
+    const raio = Math.max(11, Math.min(70, 14 / px));
+    g.innerHTML = carros.map((c, i) => veiculoDeVisita(this.avenida!, P, c, onibus, atrasos[i] - passou, raio)).join('');
   }
 
   private mostrarDestaques(destaques: Destaque[]) {

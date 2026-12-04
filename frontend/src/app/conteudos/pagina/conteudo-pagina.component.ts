@@ -79,7 +79,7 @@ export class ConteudoPaginaComponent implements OnInit, OnDestroy {
     this.seo.limpar();
   }
 
-  criarConta() { this.auth.open(); }
+  criarConta() { this.auth.open('cadastro'); }
 
   private atualizarEstudado() {
     this.estudado = this.pagina && this.estudados ? this.estudados.has(`${this.pagina.area}/${this.pagina.slug}`) : null;

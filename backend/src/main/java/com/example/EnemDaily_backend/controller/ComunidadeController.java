@@ -1,10 +1,13 @@
 package com.example.EnemDaily_backend.controller;
 
 import com.example.EnemDaily_backend.DTO.comunidade.ComunidadeDTOs;
+import com.example.EnemDaily_backend.DTO.comunidade.DailyDTOs;
 import com.example.EnemDaily_backend.model.Usuario;
 import com.example.EnemDaily_backend.service.ComunidadeService;
+import com.example.EnemDaily_backend.service.DailyService;
 import com.example.EnemDaily_backend.service.DueloService;
 import com.example.EnemDaily_backend.service.RegraException;
+import com.example.EnemDaily_backend.service.VisitaService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -18,10 +21,14 @@ import java.util.UUID;
 public class ComunidadeController {
     private final ComunidadeService comunidade;
     private final DueloService duelos;
+    private final VisitaService visitas;
+    private final DailyService dailys;
 
-    public ComunidadeController(ComunidadeService comunidade, DueloService duelos) {
+    public ComunidadeController(ComunidadeService comunidade, DueloService duelos, VisitaService visitas, DailyService dailys) {
         this.comunidade = comunidade;
         this.duelos = duelos;
+        this.visitas = visitas;
+        this.dailys = dailys;
     }
 
     private static Usuario eu(Authentication a) {
@@ -43,7 +50,42 @@ public class ComunidadeController {
 
     @GetMapping("/comunidade/perfil/{usuario}")
     public ComunidadeDTOs.PerfilPublico perfil(@PathVariable String usuario, Authentication a) {
-        return comunidade.perfil(eu(a), usuario);
+        Usuario eu = eu(a);
+        ComunidadeDTOs.PerfilPublico p = comunidade.perfil(eu, usuario);
+        if (!"EU".equals(p.relacao())) visitas.registrar(p.id(), eu);
+        return p;
+    }
+
+    @GetMapping("/comunidade/visitas")
+    public ComunidadeDTOs.Visitas visitas(Authentication a) {
+        return visitas.novas(eu(a));
+    }
+
+    @PostMapping("/comunidade/visitas/lidas")
+    public ResponseEntity<Void> visitasLidas(@RequestBody ComunidadeDTOs.LerVisitas corpo, Authentication a) {
+        visitas.marcarLidas(eu(a), corpo == null ? null : corpo.ate());
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/comunidade/daily")
+    public DailyDTOs.Dailys daily(Authentication a) {
+        return dailys.listar(eu(a));
+    }
+
+    @GetMapping("/comunidade/daily/disponiveis")
+    public List<DailyDTOs.Opcao> dailyDisponiveis(Authentication a) {
+        return dailys.disponiveis(eu(a));
+    }
+
+    @PostMapping("/comunidade/daily")
+    public DailyDTOs.Item publicarDaily(@RequestBody DailyDTOs.Novo corpo, Authentication a) {
+        return dailys.publicar(eu(a), corpo);
+    }
+
+    @DeleteMapping("/comunidade/daily/{id}")
+    public ResponseEntity<Void> excluirDaily(@PathVariable Long id, Authentication a) {
+        dailys.excluir(eu(a), id);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/comunidade/amigos")

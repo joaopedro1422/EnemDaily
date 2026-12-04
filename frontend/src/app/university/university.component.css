@@ -1,6 +1,7 @@
 :host { display: block; }
 .cp { display: flex; flex-direction: column; gap: 20px; padding-bottom: 40px; }
 .cp-palco { position: relative; height: calc(100svh - 64px - 56px); min-height: 420px; overflow: hidden; border-bottom: 1px solid var(--ed-pauta); }
+@media (max-width: 639px) { .cp-palco { height: min(calc(100svh - 64px - 56px), 130vw); } }
 .cp-palco ed-campus { position: absolute; inset: 0; }
 .cp-sobre { position: absolute; z-index: 4; left: 12px; right: 12px; top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; pointer-events: none; }
 .cp-sobre > * { pointer-events: auto; }

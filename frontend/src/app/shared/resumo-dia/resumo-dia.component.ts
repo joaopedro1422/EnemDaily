@@ -37,9 +37,12 @@ export interface ResultadoArea { nome: string; cor: string; acertou: boolean; }
           <span class="rd-xp"><b>+{{ xp }}</b>XP</span>
         </div>
 
-        <button class="rd-compartilhar" type="button" (click)="compartilhar()" [disabled]="gerando">
-          <ed-icone nome="arrow-up" [tamanho]="18" />{{ gerando ? 'Preparando...' : copiado ? 'Copiado!' : 'Compartilhar' }}
-        </button>
+        <div class="rd-acoes">
+          <button class="rd-compartilhar" type="button" (click)="compartilhar()" [disabled]="gerando">
+            <ed-icone nome="share" [tamanho]="18" />{{ gerando ? 'Preparando...' : copiado ? 'Copiado!' : 'Compartilhar' }}
+          </button>
+          <button class="rd-baixar" type="button" (click)="baixar()" aria-label="Baixar imagem" title="Baixar imagem"><ed-icone nome="download" [tamanho]="20" /></button>
+        </div>
       </section>
     </div>
   `,
@@ -72,7 +75,10 @@ export interface ResultadoArea { nome: string; cor: string; acertou: boolean; }
     .rd-seq, .rd-xp { display: inline-flex; align-items: baseline; gap: 6px; font-size: 16px; font-weight: 700; color: rgba(255, 255, 255, .85); }
     .rd-seq b, .rd-xp b { font-size: 34px; font-weight: 800; letter-spacing: -.03em; color: #FFFFFF; font-variant-numeric: tabular-nums; }
     .rd-fogo { align-self: center; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #FF7A1A; color: #FFFFFF; box-shadow: 0 0 0 4px rgba(255, 122, 26, .25); }
-    .rd-compartilhar { width: 100%; height: 54px; margin-top: 4px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 16px; background: #FFFFFF; color: #2836C6; font: 800 16.5px var(--ed-fonte); cursor: pointer; box-shadow: 0 14px 30px -16px rgba(0, 0, 0, .6); }
+    .rd-acoes { width: 100%; margin-top: 4px; display: flex; gap: 10px; }
+    .rd-baixar { flex: none; width: 54px; height: 54px; border: 0; border-radius: 16px; display: grid; place-items: center; background: rgba(255, 255, 255, .16); color: #FFFFFF; cursor: pointer; }
+    .rd-baixar:active { transform: scale(.96); }
+    .rd-compartilhar { flex: 1; min-width: 0; height: 54px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 16px; background: #FFFFFF; color: #2836C6; font: 800 16.5px var(--ed-fonte); cursor: pointer; box-shadow: 0 14px 30px -16px rgba(0, 0, 0, .6); }
     .rd-compartilhar:active { transform: scale(.98); }
     @media (prefers-reduced-motion: reduce) { .rd-cartao, .rd-fundo, .rd-bolha.cheia::after { animation: none; transform: none; } }
   `]
@@ -93,6 +99,9 @@ export class ResumoDiaComponent implements OnInit, OnDestroy {
   private timers: ReturnType<typeof setTimeout>[] = [];
   preenchidas = new Set<number>();
 
+  private imagem: Promise<Blob | null> | null = null;
+  private pronta: Blob | null = null;
+
   ngOnInit() {
     this.data = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
     let passo = 0;
@@ -101,34 +110,46 @@ export class ResumoDiaComponent implements OnInit, OnDestroy {
       this.timers.push(setTimeout(() => { this.preenchidas.add(i); this.som.bolinha(nota, r.acertou); }, 650 + nota * 420));
     });
     if (this.sequencia > 1) this.timers.push(setTimeout(() => this.som.fogo(), 650 + passo * 420 + 250));
+    // a imagem fica pronta antes do toque: o seletor de apps só abre se o share sair direto do clique
+    this.imagem = this.gerarImagem().then(b => (this.pronta = b)).catch(() => null);
   }
 
   ngOnDestroy() { this.timers.forEach(clearTimeout); }
 
   @HostListener('document:keydown.escape') aoEsc() { this.fechar.emit(); }
 
-  async compartilhar() {
-    const texto = `Completei o desafio de hoje do enem.daily: ${this.acertos} de 4 acertos, +${this.xp} XP`
+  private get texto(): string {
+    return `Completei o desafio de hoje do enem.daily: ${this.acertos} de 4 acertos, +${this.xp} XP`
       + (this.sequencia > 1 ? ` e ${this.sequencia} dias seguidos 🔥` : '') + `\n${location.origin}`;
-    this.gerando = true;
+  }
+
+  async compartilhar() {
+    const texto = this.texto;
+    const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
+    let imagem = this.pronta;
+    if (!imagem) { this.gerando = true; imagem = (await this.imagem) ?? (await this.gerarImagem()); this.gerando = false; }
+    const arquivo = imagem ? new File([imagem], 'enem-daily-hoje.png', { type: 'image/png' }) : null;
     try {
-      const imagem = await this.gerarImagem();
-      const arquivo = imagem ? new File([imagem], 'enem-daily-hoje.png', { type: 'image/png' }) : null;
-      const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
-      if (arquivo && nav.canShare?.({ files: [arquivo] })) {
-        await navigator.share({ files: [arquivo], text: texto });
-      } else if (navigator.share) {
-        await navigator.share({ text: texto });
-      } else if (imagem) {
-        const url = URL.createObjectURL(imagem);
-        const a = document.createElement('a');
-        a.href = url; a.download = 'enem-daily-hoje.png'; a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 2000);
-        await navigator.clipboard?.writeText(texto).catch(() => {});
-        this.copiado = true;
-      }
-    } catch {}
-    this.gerando = false;
+      if (arquivo && nav.canShare?.({ files: [arquivo] })) { await navigator.share({ files: [arquivo], text: texto }); return; }
+      if (navigator.share) { await navigator.share({ text: texto }); return; }
+    } catch (e) {
+      if ((e as DOMException)?.name === 'AbortError') return;
+    }
+    if (imagem) this.salvar(imagem);
+    await navigator.clipboard?.writeText(texto).catch(() => {});
+    this.copiado = true;
+  }
+
+  async baixar() {
+    const imagem = this.pronta ?? (await this.imagem) ?? (await this.gerarImagem());
+    if (imagem) this.salvar(imagem);
+  }
+
+  private salvar(imagem: Blob) {
+    const url = URL.createObjectURL(imagem);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'enem-daily-hoje.png'; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
 
   private gerarImagem(): Promise<Blob | null> {

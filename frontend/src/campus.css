@@ -76,16 +76,26 @@
   43.8%, 100% { transform: translate(var(--fx), var(--fy)); opacity: 0; }
 }
 
-/* Ônibus: passa a cada 60 s (o trem passa a cada 40 s), para no ponto por uns 5 s e segue. */
+/* Ônibus: passa a cada 60 s (o trem passa a cada 40 s), anda devagar (uns 8 s até o ponto), para por uns 5 s e segue. */
 .cv-onibus { opacity: 0; animation: cv-onibus 60s linear infinite; animation-delay: 4s; }
 @keyframes cv-onibus {
   0% { transform: translate(0, 0); opacity: 0; animation-timing-function: linear; }
   1% { transform: translate(0, 0); opacity: 1; animation-timing-function: cubic-bezier(.25, .6, .35, 1); }
-  9% { transform: translate(var(--ex), var(--ey)); opacity: 1; animation-timing-function: linear; }
-  17% { transform: translate(var(--ex), var(--ey)); opacity: 1; animation-timing-function: cubic-bezier(.6, 0, .75, .4); }
-  25% { transform: translate(var(--fx), var(--fy)); opacity: 1; }
-  26%, 100% { transform: translate(var(--fx), var(--fy)); opacity: 0; }
+  15% { transform: translate(var(--ex), var(--ey)); opacity: 1; animation-timing-function: linear; }
+  23% { transform: translate(var(--ex), var(--ey)); opacity: 1; animation-timing-function: cubic-bezier(.6, 0, .75, .4); }
+  37% { transform: translate(var(--fx), var(--fy)); opacity: 1; }
+  38%, 100% { transform: translate(var(--fx), var(--fy)); opacity: 0; }
 }
+
+/* Visita ao perfil: o veículo atravessa a avenida uma vez só, com o balão do avatar balançando em cima. */
+.cv-visita { opacity: 0; animation-name: cv-visita; animation-timing-function: linear; animation-fill-mode: both; animation-iteration-count: 1; }
+@keyframes cv-visita {
+  0% { transform: translate(0, 0); opacity: 0; }
+  5%, 94% { opacity: 1; }
+  100% { transform: translate(var(--fx), var(--fy)); opacity: 0; }
+}
+.cv-balao { animation: cv-balao 1.3s ease-in-out infinite alternate; }
+@keyframes cv-balao { to { transform: translateY(-2.5px); } }
 
 @media (prefers-reduced-motion: reduce) {
   .cv-onibus { animation: none !important; opacity: 1; transform: translate(var(--ex), var(--ey)); }
