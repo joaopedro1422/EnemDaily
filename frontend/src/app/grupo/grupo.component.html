@@ -61,8 +61,16 @@
 <main class="gp" [class.atras]="mostrarConvite" [attr.aria-hidden]="mostrarConvite || null">
 
   <header class="hero">
-    <div class="hero-barra">
-      <button class="btn-ico" type="button" (click)="voltar()" aria-label="Voltar aos grupos"><ed-icone class="volta" nome="chevron-right" [tamanho]="20" /></button>
+    <h1>{{ grupo.nome }}</h1>
+    <div class="hero-corpo">
+      <img class="hero-img" [src]="grupo.img" alt="" />
+      <div class="chips">
+        <div>
+          <span><ed-icone nome="users" [tamanho]="13" />{{ qntMembros }} {{ qntMembros === 1 ? 'membro' : 'membros' }}</span>
+          <span class="chip-icone" [attr.title]="grupo.publico ? 'Grupo público' : 'Grupo privado'" [attr.aria-label]="grupo.publico ? 'Grupo público' : 'Grupo privado'"><ed-icone [nome]="grupo.publico ? 'globe' : 'lock'" [tamanho]="14" /></span>
+        </div>
+        <span><ed-icone nome="zap" [tamanho]="13" />{{ formatarNumero(mediaXp) }} XP de média</span>
+      </div>
       <div class="hero-acoes">
         <button class="btn-ico" type="button" (click)="copiarConvite()" [attr.aria-label]="copiado ? 'Link copiado' : 'Copiar link de convite'">
           <ed-icone [nome]="copiado ? 'check' : 'link'" [tamanho]="18" />
@@ -71,17 +79,8 @@
           <button class="btn-ico" type="button" (click)="exibirConfig = true" aria-label="Configurações do grupo"><ed-icone nome="settings-2" [tamanho]="18" /></button>
         }
       </div>
+      <button class="btn-convidar" type="button" (click)="compartilharWhatsApp()"><ed-icone nome="message-circle" [tamanho]="18" />Convidar amigos</button>
     </div>
-    <h1>{{ grupo.nome }}</h1>
-    <div class="hero-corpo">
-      <img class="hero-img" [src]="grupo.img" alt="" />
-      <div class="chips">
-        <span><ed-icone nome="users" [tamanho]="13" />{{ qntMembros }} {{ qntMembros === 1 ? 'membro' : 'membros' }}</span>
-        <span class="chip-icone" [attr.title]="grupo.publico ? 'Grupo público' : 'Grupo privado'" [attr.aria-label]="grupo.publico ? 'Grupo público' : 'Grupo privado'"><ed-icone [nome]="grupo.publico ? 'globe' : 'lock'" [tamanho]="14" /></span>
-        <span><ed-icone nome="zap" [tamanho]="13" />{{ formatarNumero(mediaXp) }} XP de média</span>
-      </div>
-    </div>
-    <button class="btn-convidar" type="button" (click)="compartilharWhatsApp()"><ed-icone nome="message-circle" [tamanho]="18" />Convidar amigos</button>
     @if (copiado) { <span class="toast-copia">Link de convite copiado</span> }
   </header>
 

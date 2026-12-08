@@ -152,6 +152,7 @@ export class DesafioComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.registrarAbandono();
     document.body.classList.remove('modo-prova');
     this.pararRelogio();
     this.timers.forEach(clearTimeout);
@@ -408,7 +409,7 @@ export class DesafioComponent implements OnInit, OnDestroy {
     return this.preenchidas.filter((_, k) => this.estadoLacuna(k) === 'certa').length;
   }
 
-  private abrirRevisao() {
+  private abrirRevisao(registrar = true) {
     this.revisao = true;
     this.questaoService.getRevisao(this.area).subscribe({
       next: r => {
@@ -425,7 +426,12 @@ export class DesafioComponent implements OnInit, OnDestroy {
         const hoje = hojeISO();
         this.proxima = AREAS.find(a => a.chave !== this.area && this.usuario?.[a.chave]?.ultimaResposta !== hoje) ?? null;
       },
-      error: () => this.router.navigate(['/Home'])
+      error: (e: HttpErrorResponse) => {
+        if (e.status !== 404 || !registrar) { this.router.navigate(['/Home']); return; }
+        // Fechou a página no meio da questão e o servidor não ficou sabendo: registra como errada e mostra a correção.
+        const abrir = () => this.abrirRevisao(false);
+        this.questaoService.enviarResposta({ area: this.area.toUpperCase(), alternativa: null, tempoGasto: TEMPO_TOTAL }).subscribe({ next: abrir, error: abrir });
+      }
     });
   }
 
@@ -458,6 +464,7 @@ export class DesafioComponent implements OnInit, OnDestroy {
     }, 1000);
     if (this.usuario && !this.bonus && !this.redacao) {
       this.usuario[this.area].ultimaResposta = hojeISO();
+      this.usuario[this.area].acertoHoje = false;
       this.authService.atualizarUsuario(this.usuario);
     }
   }
@@ -729,6 +736,13 @@ export class DesafioComponent implements OnInit, OnDestroy {
       return;
     }
     this.voltar();
+  }
+
+  /** Saiu no meio de uma das 4 questões do dia (pelo X ou pelo voltar do navegador): conta como errada. */
+  private registrarAbandono() {
+    if (this.fase !== 'prova' || !this.questao || this.bonus || this.redacao || this.revisao || this.historico) return;
+    this.questaoService.enviarResposta({ area: this.area.toUpperCase(), alternativa: null, tempoGasto: this.limite - this.tempoRestante })
+      .subscribe({ error: () => {} });
   }
 
   confirmarSaida() {
