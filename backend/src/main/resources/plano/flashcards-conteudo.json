@@ -1,0 +1,890 @@
+[
+  { "area": 0, "nome": "Desequilíbrios ambientais: poluição, eutrofização e espécies invasoras", "flashcards": [
+    {"pergunta": "Na eutrofização, o que realmente mata os peixes?", "resposta": "A falta de oxigênio: as bactérias consomem o O₂ da água ao decompor as algas mortas."},
+    {"pergunta": "Um rio tem DBO alta. O que isso indica?", "resposta": "Muita matéria orgânica na água: as bactérias precisam de muito oxigênio para decompô-la. DBO alta = água poluída."},
+    {"pergunta": "Que características fazem um poluente se acumular na cadeia alimentar?", "resposta": "Não se degrada e não é eliminado pelo corpo, pois fica retido nos tecidos. Ex.: mercúrio e DDT."},
+    {"pergunta": "Qual a diferença entre biorremediação e controle biológico?", "resposta": "Biorremediação usa seres vivos para degradar poluentes. Controle biológico usa inimigos naturais para conter pragas."}
+  ] },
+  { "area": 0, "nome": "Bactérias, protozoários e parasitoses", "flashcards": [
+    {"pergunta": "Como decidir se a prevenção de uma doença é combater o vetor ou fazer saneamento?", "resposta": "Veja a transmissão: por picada, combate ao vetor; por água, alimento ou fezes, saneamento e higiene."},
+    {"pergunta": "Qual a diferença entre hospedeiro definitivo e intermediário?", "resposta": "No definitivo, o parasita se reproduz de forma sexuada. No intermediário, de forma assexuada ou só como larva."},
+    {"pergunta": "Como se pega teníase e como se pega cisticercose?", "resposta": "Teníase: comendo carne malcozida com larvas. Cisticercose: ingerindo ovos da tênia em água ou alimentos contaminados."},
+    {"pergunta": "Quais são causadas por bactérias: cólera, malária, tuberculose, dengue e leptospirose?", "resposta": "Cólera, tuberculose e leptospirose. Malária é causada por protozoário e dengue, por vírus."}
+  ] },
+  { "area": 0, "nome": "Fisiologia humana: digestão, circulação, respiração e excreção", "flashcards": [
+    {"pergunta": "Onde começa a digestão química do amido, das proteínas e das gorduras?", "resposta": "Amido: na boca. Proteínas: no estômago. Gorduras: principalmente no intestino delgado."},
+    {"pergunta": "A bile é uma enzima?", "resposta": "Não. Ela quebra a gordura em gotículas, o que facilita a ação da lipase. É produzida no fígado."},
+    {"pergunta": "Qual gás regula o ritmo da respiração?", "resposta": "O CO₂: quando ele aumenta, o sangue fica mais ácido e o bulbo acelera a respiração."},
+    {"pergunta": "Toda artéria leva sangue rico em oxigênio?", "resposta": "Não. Artéria é o vaso que sai do coração. A artéria pulmonar leva sangue pobre em O₂ até os pulmões."}
+  ] },
+  { "area": 0, "nome": "Relações ecológicas", "flashcards": [
+    {"pergunta": "Quais são os 2 passos para classificar qualquer relação ecológica?", "resposta": "1) É entre a mesma espécie ou espécies diferentes? 2) Quem ganha (+), quem perde (−) e quem não é afetado (0)?"},
+    {"pergunta": "Qual a diferença entre habitat e nicho ecológico?", "resposta": "Habitat é onde a espécie vive. Nicho é o modo de vida: o que come, quando é ativa, com quem interage."},
+    {"pergunta": "O que acontece quando duas espécies ocupam o mesmo nicho?", "resposta": "Elas competem, e uma tende a ser eliminada, migrar ou mudar de nicho (exclusão competitiva)."},
+    {"pergunta": "No gráfico predador × presa, qual população varia primeiro?", "resposta": "A da presa. A do predador acompanha com atraso, porque depende dela para se alimentar."}
+  ] },
+  { "area": 0, "nome": "Citologia: célula, organelas e divisão celular", "flashcards": [
+    {"pergunta": "Qual é o caminho de uma proteína que a célula vai exportar?", "resposta": "Retículo rugoso (produz) → complexo golgiense (modifica e empacota) → vesícula → fora da célula."},
+    {"pergunta": "Como diferenciar transporte passivo de ativo?", "resposta": "Passivo: a favor do gradiente, sem gasto de ATP (difusão, osmose). Ativo: contra o gradiente, com ATP."},
+    {"pergunta": "Em água pura, a célula animal estoura e a vegetal não. Por quê?", "resposta": "A parede celular resiste à pressão da água que entra por osmose. A célula vegetal só fica túrgida."},
+    {"pergunta": "O que falta numa célula bacteriana, em relação à nossa?", "resposta": "Núcleo e organelas com membrana, como mitocôndrias. Ela tem DNA circular, ribossomos e parede celular."}
+  ] },
+  { "area": 0, "nome": "DNA, síntese de proteínas e mutações", "flashcards": [
+    {"pergunta": "\"Cientistas decifraram o código genético do tomate.\" O que há de errado?", "resposta": "O código genético é praticamente o mesmo em todos os seres vivos. O que cada espécie tem de próprio é o genoma."},
+    {"pergunta": "A fita molde do DNA é TAC GGA. Qual é o RNA mensageiro?", "resposta": "AUG CCU. No RNA não há T: o A do DNA pareia com U."},
+    {"pergunta": "Neurônio e célula da pele têm o mesmo DNA. Por que são tão diferentes?", "resposta": "Porque cada tipo de célula ativa genes diferentes e produz proteínas diferentes."},
+    {"pergunta": "Quando uma mutação pode passar para os filhos?", "resposta": "Só quando atinge as células que formam os gametas. Mutação na pele, por exemplo, não é herdada."}
+  ] },
+  { "area": 0, "nome": "Genética mendeliana e heredogramas", "flashcards": [
+    {"pergunta": "Pais normais têm um filho com doença recessiva. Qual a chance de o próximo também ter?", "resposta": "1/4. Os dois são Aa, e cada gestação é independente das anteriores."},
+    {"pergunta": "Um casal Aa × Aa tem um filho normal. Qual a chance de ele ser portador?", "resposta": "2/3. Sabendo que não é aa, restam AA, Aa e Aa."},
+    {"pergunta": "O que entrega, no heredograma, que a herança é dominante?", "resposta": "Pai e mãe afetados com um filho normal: os dois são Aa."},
+    {"pergunta": "Como reconhecer uma herança recessiva ligada ao X?", "resposta": "Atinge muito mais homens, e o pai não a passa para o filho homem. A mãe portadora passa, em média, para metade dos meninos."}
+  ] },
+  { "area": 0, "nome": "Vírus e viroses", "flashcards": [
+    {"pergunta": "Por que a vacina da gripe precisa ser atualizada todo ano?", "resposta": "O vírus sofre mutações que mudam suas proteínas de superfície, e os anticorpos antigos deixam de reconhecê-lo bem."},
+    {"pergunta": "O que o HIV faz de diferente por ser um retrovírus?", "resposta": "Usa a transcriptase reversa para produzir DNA a partir do seu RNA e o integra ao DNA da célula."},
+    {"pergunta": "Ter HIV é o mesmo que ter aids?", "resposta": "Não. Aids é o estágio em que a queda dos linfócitos T CD4 permite infecções oportunistas."},
+    {"pergunta": "Como se transmitem febre amarela, sarampo e hepatite A?", "resposta": "Febre amarela: picada de mosquito. Sarampo: pelo ar. Hepatite A: água e alimentos contaminados."}
+  ] },
+  { "area": 0, "nome": "Cadeias alimentares e fluxo de energia", "flashcards": [
+    {"pergunta": "Qual a diferença entre o caminho da energia e o da matéria no ecossistema?", "resposta": "A energia segue num só sentido e se perde como calor. A matéria é reciclada pelos decompositores."},
+    {"pergunta": "Quem come o produtor é consumidor de que ordem e está em que nível trófico?", "resposta": "Consumidor primário, no 2º nível trófico. O nível é sempre um número acima da ordem."},
+    {"pergunta": "Qual pirâmide ecológica nunca fica invertida?", "resposta": "A de energia, porque sempre há perda entre os níveis. As de números e de biomassa podem se inverter."},
+    {"pergunta": "Os produtores têm 10.000 kcal. Quanto chega, em média, ao consumidor secundário?", "resposta": "Cerca de 100 kcal: passam mais ou menos 10% por nível (10.000 → 1.000 → 100)."}
+  ] },
+  { "area": 0, "nome": "Ciclos Biogeoquímicos", "flashcards": [
+    {"pergunta": "O que acontece na fixação, na nitrificação e na desnitrificação?", "resposta": "Fixação: N₂ vira amônia. Nitrificação: amônia vira nitrito e nitrato. Desnitrificação: nitrato volta a N₂."},
+    {"pergunta": "As plantas absorvem nitrogênio direto do ar?", "resposta": "Não. Absorvem do solo, principalmente como nitrato (NO₃⁻). Quem capta o N₂ do ar são bactérias."},
+    {"pergunta": "Etanol e gasolina emitem CO₂. Por que o etanol pesa menos no clima?", "resposta": "O CO₂ do etanol foi retirado do ar pela cana. O da gasolina estava fora do ciclo há milhões de anos."},
+    {"pergunta": "Que processos liberam e quais retiram CO₂ do ar?", "resposta": "Liberam: respiração, decomposição e combustão. Retiram: fotossíntese e dissolução nos oceanos."}
+  ] },
+  { "area": 0, "nome": "Bioquímica: moléculas da vida e enzimas", "flashcards": [
+    {"pergunta": "O que muda numa proteína desnaturada?", "resposta": "A forma e, com ela, a função. A sequência de aminoácidos continua a mesma."},
+    {"pergunta": "O que a enzima faz com a energia de ativação? Ela é gasta na reação?", "resposta": "Ela diminui a energia de ativação e não é consumida: sai pronta para agir de novo."},
+    {"pergunta": "No gráfico de atividade da enzima × temperatura, o que significam o pico e a queda?", "resposta": "O pico é a temperatura ótima. A queda brusca depois dele é a desnaturação."},
+    {"pergunta": "Quais vitaminas se acumulam no corpo quando há excesso?", "resposta": "As lipossolúveis (A, D, E e K), guardadas na gordura. O excesso de vitamina C sai pela urina."}
+  ] },
+  { "area": 0, "nome": "Metabolismo energético: fotossíntese e respiração", "flashcards": [
+    {"pergunta": "O O₂ liberado na fotossíntese vem do CO₂ ou da água?", "resposta": "Da água, quebrada na etapa que depende da luz."},
+    {"pergunta": "O que é o ponto de compensação fótico?", "resposta": "A intensidade de luz em que a fotossíntese se iguala à respiração. A planta só cresce se receber mais do que isso."},
+    {"pergunta": "A planta só respira à noite?", "resposta": "Não. Respira o tempo todo. De dia, a fotossíntese costuma superar a respiração."},
+    {"pergunta": "Por que a respiração aeróbica rende mais ATP do que a fermentação?", "resposta": "Ela quebra a glicose por completo, até CO₂ e água. A fermentação quebra só em parte e rende 2 ATP."}
+  ] },
+  { "area": 0, "nome": "Biotecnologia e engenharia genética", "flashcards": [
+    {"pergunta": "Para que servem as enzimas de restrição e a ligase?", "resposta": "As de restrição cortam o DNA em pontos específicos e a ligase une os pedaços. Assim se monta o DNA recombinante."},
+    {"pergunta": "Como ler as bandas de um teste de paternidade?", "resposta": "Separe as bandas do filho que vieram da mãe. Todas as que sobram precisam estar no pai."},
+    {"pergunta": "Por que uma bactéria consegue produzir insulina humana?", "resposta": "O código genético é universal: ela lê o gene humano e monta a mesma proteína."},
+    {"pergunta": "Num clone como a Dolly, de quem é o DNA do núcleo?", "resposta": "De quem doou o núcleo da célula do corpo, e não de quem doou o óvulo nem de quem gestou."}
+  ] },
+  { "area": 0, "nome": "Evolução e seleção natural", "flashcards": [
+    {"pergunta": "Corrija: \"o inseto criou resistência para sobreviver ao inseticida\".", "resposta": "Já havia insetos resistentes. O veneno matou os outros, e os resistentes deixaram mais descendentes."},
+    {"pergunta": "Qual a diferença entre órgãos homólogos e análogos?", "resposta": "Homólogos: mesma origem (braço humano e asa de morcego). Análogos: mesma função, origens diferentes (asa de ave e de inseto)."},
+    {"pergunta": "O que cria a variabilidade e o que a seleciona?", "resposta": "Mutação e recombinação criam variação ao acaso. O ambiente favorece as variações vantajosas."},
+    {"pergunta": "No cladograma, como achar os parentes mais próximos?", "resposta": "Procure o ancestral comum (nó) mais recente. Estar desenhado lado a lado não quer dizer nada."}
+  ] },
+  { "area": 0, "nome": "Sistema imunológico e vacinas", "flashcards": [
+    {"pergunta": "Como reconhecer o segundo contato com o antígeno num gráfico de anticorpos?", "resposta": "A resposta é mais rápida e mais alta, graças às células de memória."},
+    {"pergunta": "Vacina, soro, infecção e leite materno: qual imunidade é ativa e qual é passiva?", "resposta": "Ativa, o corpo produz: infecção e vacina. Passiva, recebe pronto: soro e leite materno."},
+    {"pergunta": "Qual a diferença entre antígeno e anticorpo?", "resposta": "Antígeno é o que provoca a defesa. Anticorpo é a proteína de defesa, específica para aquele antígeno."},
+    {"pergunta": "Qual é o papel dos linfócitos B e dos linfócitos T?", "resposta": "Os B originam as células que produzem anticorpos. Os T coordenam a defesa (CD4) ou destroem células infectadas (CD8)."}
+  ] },
+  { "area": 0, "nome": "Zoologia", "flashcards": [
+    {"pergunta": "Qual a diferença entre animais ectotérmicos e endotérmicos?", "resposta": "Ectotérmicos dependem do calor do ambiente (répteis, anfíbios). Endotérmicos geram o próprio calor e precisam de mais alimento (aves, mamíferos)."},
+    {"pergunta": "Por que o gráfico de crescimento dos artrópodes tem forma de degraus?", "resposta": "O exoesqueleto não cresce. Eles só aumentam de tamanho quando o trocam (muda ou ecdise)."},
+    {"pergunta": "Qual é a vantagem de larva e adulto serem muito diferentes?", "resposta": "Ocupam nichos diferentes e não competem pelo mesmo alimento."},
+    {"pergunta": "Amônia, ureia e ácido úrico: qual excreta gasta mais água e qual gasta menos?", "resposta": "Amônia gasta mais (peixes ósseos), ureia é intermediária (mamíferos) e ácido úrico gasta menos (aves, répteis e insetos)."}
+  ] },
+  { "area": 0, "nome": "Biomas e sucessão ecológica", "flashcards": [
+    {"pergunta": "O que aumenta ao longo da sucessão e o que fica perto de zero no clímax?", "resposta": "Aumentam a biodiversidade e a biomassa. A produtividade líquida se aproxima de zero: quase tudo o que é produzido é consumido."},
+    {"pergunta": "Qual a diferença entre sucessão primária e secundária?", "resposta": "Primária começa sem solo nem vida (rocha, lava). Secundária, onde já havia vida (área queimada, pasto abandonado)."},
+    {"pergunta": "Se o solo da Amazônia é pobre, como a floresta se mantém?", "resposta": "A matéria orgânica que cai se decompõe rápido e devolve os nutrientes. Sem a mata, o solo se esgota."},
+    {"pergunta": "Para que serve um corredor ecológico?", "resposta": "Liga fragmentos de mata, permite o cruzamento entre populações e evita a perda de variabilidade genética."}
+  ] },
+  { "area": 0, "nome": "Saúde pública e saneamento", "flashcards": [
+    {"pergunta": "Qual a diferença entre incidência e prevalência de uma doença?", "resposta": "Incidência: casos novos num período. Prevalência: todos os casos existentes, novos e antigos."},
+    {"pergunta": "Por que comparar cidades pela taxa por 100 mil habitantes, e não pelo total de casos?", "resposta": "O total depende do tamanho da população. A taxa permite comparar o risco."},
+    {"pergunta": "O que a taxa de mortalidade infantil revela sobre um lugar?", "resposta": "As condições de saneamento, pré-natal, nutrição e renda. Conta mortes antes de 1 ano a cada mil nascidos vivos."},
+    {"pergunta": "Em que três pontos uma ação de prevenção pode agir?", "resposta": "Na fonte (tratar doentes), na transmissão (vetor, água, contato) ou em quem pode adoecer (vacina)."}
+  ] },
+  { "area": 0, "nome": "Sistemas nervoso e endócrino", "flashcards": [
+    {"pergunta": "Insulina e glucagon: o que cada um faz com a glicose do sangue?", "resposta": "Insulina diminui (leva a glicose às células). Glucagon aumenta (quebra o glicogênio do fígado)."},
+    {"pergunta": "Por que tomar anabolizante reduz a produção natural de testosterona?", "resposta": "Feedback negativo: com muito hormônio no sangue, o cérebro para de estimular os testículos."},
+    {"pergunta": "Qual é o caminho do arco reflexo?", "resposta": "Receptor → neurônio sensitivo → medula → neurônio motor → músculo. O cérebro só é informado depois."},
+    {"pergunta": "O que acontece com a urina quando o ADH cai?", "resposta": "Aumenta de volume e fica diluída, porque os rins reabsorvem menos água. O álcool inibe o ADH."}
+  ] },
+  { "area": 0, "nome": "Reprodução humana e métodos contraceptivos", "flashcards": [
+    {"pergunta": "Qual hormônio dispara a ovulação e qual mantém o endométrio?", "resposta": "O pico de LH dispara a ovulação. A progesterona mantém o endométrio."},
+    {"pergunta": "O que provoca a menstruação?", "resposta": "A queda de progesterona e estrógeno quando não há gravidez: o endométrio descama."},
+    {"pergunta": "Que hormônio o teste de gravidez detecta e o que ele faz?", "resposta": "O hCG. Ele mantém o corpo lúteo produzindo progesterona no início da gestação."},
+    {"pergunta": "Vasectomia e laqueadura alteram os hormônios?", "resposta": "Não. Elas só bloqueiam a passagem dos gametas."}
+  ] },
+  { "area": 0, "nome": "Botânica e fisiologia vegetal", "flashcards": [
+    {"pergunta": "O que o xilema e o floema transportam?", "resposta": "Xilema: água e sais, da raiz para as folhas. Floema: açúcares, das folhas para toda a planta."},
+    {"pergunta": "Por que tirar um anel completo da casca mata a árvore?", "resposta": "O anel remove o floema: o açúcar não chega às raízes, que morrem."},
+    {"pergunta": "Por que podar a ponta do ramo faz surgir galhos laterais?", "resposta": "A ponta produz auxina, que inibe as gemas laterais. Sem ela, as laterais brotam."},
+    {"pergunta": "Fechar os estômatos na seca economiza água. Qual é o custo?", "resposta": "Entra menos CO₂, e a fotossíntese diminui."}
+  ] },
+  { "area": 0, "nome": "Ondulatória: ondas e som", "flashcards": [
+    {"pergunta": "Quando a onda muda de meio, o que muda e o que não muda?", "resposta": "Mudam a velocidade e o comprimento de onda. A frequência não muda, pois depende só da fonte."},
+    {"pergunta": "Onda que contorna um obstáculo, que bate e volta e que muda de meio: que fenômenos são?", "resposta": "Difração, reflexão e refração, nessa ordem."},
+    {"pergunta": "Quando ocorre ressonância?", "resposta": "Quando um corpo recebe energia na sua frequência natural. A amplitude da vibração cresce."},
+    {"pergunta": "O que acontece quando duas ondas iguais se encontram em fase? E em oposição de fase?", "resposta": "Em fase, se reforçam (interferência construtiva). Em oposição, se anulam (destrutiva)."}
+  ] },
+  { "area": 0, "nome": "Calorimetria e mudanças de estado", "flashcards": [
+    {"pergunta": "O que significa o patamar num gráfico temperatura × calor?", "resposta": "Mudança de estado: o calor continua entrando, mas a temperatura não sobe."},
+    {"pergunta": "Gelo a −10 °C vira água a 20 °C. Quantas contas você faz?", "resposta": "Três, e soma: aquecer o gelo (m·c·ΔT), derreter (m·L) e aquecer a água (m·c·ΔT)."},
+    {"pergunta": "A questão dá a potência do aquecedor. Como achar o tempo?", "resposta": "Iguale P·t ao calor total Q. Com P em watts, Q precisa estar em joules."},
+    {"pergunta": "O que a pressão faz com a temperatura de ebulição?", "resposta": "Mais pressão, ebulição em temperatura maior (panela de pressão). Menos pressão, menor (altitude)."}
+  ] },
+  { "area": 0, "nome": "Eletrodinâmica: corrente, resistência e potência", "flashcards": [
+    {"pergunta": "Quando usar P = R·i² e quando usar P = U²/R?", "resposta": "R·i² quando a corrente é a mesma (série). U²/R quando a tensão é a mesma (tomada, paralelo)."},
+    {"pergunta": "Um aparelho resistivo de 220 V é ligado em 110 V. O que acontece com a potência?", "resposta": "Cai para 1/4: em P = U²/R, a tensão foi à metade e está ao quadrado."},
+    {"pergunta": "Como o comprimento e a espessura do fio mudam a resistência?", "resposta": "R = ρ·L/A: fio longo resiste mais, fio grosso resiste menos. Dobrar o diâmetro divide R por 4."},
+    {"pergunta": "Uma bateria de 3.000 mAh alimenta um aparelho de 500 mA por quanto tempo?", "resposta": "6 horas. mAh é carga (corrente × tempo): 3.000 ÷ 500."}
+  ] },
+  { "area": 0, "nome": "Circuitos Elétricos", "flashcards": [
+    {"pergunta": "O que é igual em série? E em paralelo?", "resposta": "Série: mesma corrente, a tensão se divide. Paralelo: mesma tensão, a corrente se divide."},
+    {"pergunta": "Duas lâmpadas de resistências diferentes: qual brilha mais em série? E em paralelo?", "resposta": "Série: a de maior resistência (P = R·i²). Paralelo: a de menor (P = U²/R)."},
+    {"pergunta": "Ao ligar mais um aparelho em paralelo, o que acontece com a resistência e com a corrente total?", "resposta": "A resistência equivalente cai e a corrente total sobe. Por isso o fio pode esquentar."},
+    {"pergunta": "Como reconhecer um curto-circuito no desenho?", "resposta": "Um fio sem resistência liga os dois lados do componente. A corrente passa por ele e o componente não funciona."}
+  ] },
+  { "area": 0, "nome": "Leis de Newton e forças", "flashcards": [
+    {"pergunta": "Um corpo anda em linha reta com velocidade constante. Qual é a força resultante?", "resposta": "Zero. Força resultante muda a velocidade, não mantém o movimento."},
+    {"pergunta": "Por que a roda que não trava freia melhor?", "resposta": "Sem deslizar, age o atrito estático, cujo máximo é maior que o atrito cinético."},
+    {"pergunta": "Qual é o roteiro para qualquer questão de forças?", "resposta": "Desenhe as forças no corpo, some na direção do movimento e iguale a m·a (ou a zero, se houver equilíbrio)."},
+    {"pergunta": "O que cada polia móvel faz com a força e com a corda?", "resposta": "Divide a força por 2 e dobra o comprimento de corda puxado. O trabalho é o mesmo."}
+  ] },
+  { "area": 0, "nome": "Óptica: reflexão, refração e lentes", "flashcards": [
+    {"pergunta": "Quais são as 2 condições da reflexão total?", "resposta": "A luz vai do meio mais refringente para o menos refringente e incide com ângulo maior que o limite."},
+    {"pergunta": "Espelho côncavo ou convexo: qual aumenta o campo de visão e qual amplia o objeto próximo?", "resposta": "Convexo aumenta o campo e mostra a imagem menor. Côncavo amplia o objeto próximo."},
+    {"pergunta": "Qual imagem pode ser projetada numa tela: a real ou a virtual?", "resposta": "A real, formada pelo encontro dos próprios raios, como no projetor e na retina."},
+    {"pergunta": "Que cor tem um objeto verde iluminado só com luz vermelha?", "resposta": "Preto: ele absorve o vermelho e não há luz verde para refletir."}
+  ] },
+  { "area": 0, "nome": "Cinemática: MU, MUV e lançamentos", "flashcards": [
+    {"pergunta": "O que a inclinação mostra num gráfico posição × tempo?", "resposta": "A velocidade. Reta inclinada: constante. Horizontal: parado. Curva: velocidade variando."},
+    {"pergunta": "Se a velocidade dobra, o que acontece com a distância de frenagem?", "resposta": "Quadruplica. Sem o tempo, use Torricelli: v² = v₀² + 2·a·Δs."},
+    {"pergunta": "Metade do caminho a 60 km/h e metade a 40 km/h. Por que a média não é 50?", "resposta": "Passa-se mais tempo na velocidade menor. Distância total ÷ tempo total dá 48 km/h."},
+    {"pergunta": "Como separar um lançamento horizontal ou oblíquo?", "resposta": "Na horizontal, velocidade constante. Na vertical, aceleração g. O tempo é o mesmo nas duas."}
+  ] },
+  { "area": 0, "nome": "Trabalho, energia e potência mecânica", "flashcards": [
+    {"pergunta": "Se a velocidade dobra, o que acontece com a energia cinética?", "resposta": "Quadruplica: Ec = m·v²/2."},
+    {"pergunta": "Como achar a velocidade no fim de uma descida sem atrito, sem saber o tempo?", "resposta": "Partindo do repouso, iguale m·g·h = m·v²/2. Dá v = √(2·g·h), e a massa não importa."},
+    {"pergunta": "Como calcular a potência de uma queda-d'água?", "resposta": "Massa por segundo × g × h × rendimento. Lembre: 1 m³ de água = 1.000 kg."},
+    {"pergunta": "Com atrito, como achar a energia dissipada?", "resposta": "Energia mecânica inicial menos a final. A diferença virou principalmente calor."}
+  ] },
+  { "area": 0, "nome": "Termodinâmica e máquinas térmicas", "flashcards": [
+    {"pergunta": "O que a área do gráfico pressão × volume representa?", "resposta": "O trabalho. Num ciclo, é a área de dentro."},
+    {"pergunta": "Isotérmica, isovolumétrica e adiabática: o que vale zero em cada uma, num gás ideal?", "resposta": "Isotérmica: ΔU = 0. Isovolumétrica: trabalho = 0. Adiabática: calor = 0."},
+    {"pergunta": "Qual a diferença entre motor térmico e geladeira?", "resposta": "O motor usa calor para gerar trabalho. A geladeira gasta trabalho para levar calor do frio para o quente."},
+    {"pergunta": "Que equação liga pressão, volume e temperatura de um gás? Qual é a pegadinha?", "resposta": "P₁·V₁/T₁ = P₂·V₂/T₂. A temperatura tem de estar em kelvin (°C + 273)."}
+  ] },
+  { "area": 0, "nome": "Consumo de energia elétrica (kWh)", "flashcards": [
+    {"pergunta": "O que conferir antes de multiplicar potência por tempo?", "resposta": "Potência em kW (watts ÷ 1.000) e tempo em horas (minutos ÷ 60)."},
+    {"pergunta": "A etiqueta só traz tensão e corrente. Como chegar ao consumo?", "resposta": "P = U·i dá a potência em watts. Passe para kW e multiplique pelas horas."},
+    {"pergunta": "Quantos joules há em 1 kWh?", "resposta": "3,6 milhões: 1.000 W × 3.600 s. kWh é energia, não potência."},
+    {"pergunta": "Como saber em quanto tempo a troca por um aparelho econômico se paga?", "resposta": "Preço do aparelho ÷ economia mensal (diferença de kWh × tarifa)."}
+  ] },
+  { "area": 0, "nome": "Eletromagnetismo e indução", "flashcards": [
+    {"pergunta": "Qual é a relação entre tensão e espiras no transformador?", "resposta": "U₁/U₂ = N₁/N₂: mais espiras, mais tensão. A corrente faz o contrário, pois a potência se mantém."},
+    {"pergunta": "Por que a energia é transmitida em alta tensão?", "resposta": "Para a mesma potência, tensão alta significa corrente baixa, e a perda nos fios é R·i²."},
+    {"pergunta": "O que aumenta a corrente induzida numa bobina?", "resposta": "Variar o campo mais rápido, ter mais espiras ou usar um ímã mais forte. Com tudo parado, a corrente é zero."},
+    {"pergunta": "O que diz a lei de Lenz?", "resposta": "A corrente induzida se opõe à variação que a criou. Por isso o ímã em queda num tubo de cobre é freado."}
+  ] },
+  { "area": 0, "nome": "Propagação do calor e dilatação", "flashcards": [
+    {"pergunta": "Como descobrir se é condução, convecção ou irradiação?", "resposta": "Passa por contato, sem levar matéria: condução. O fluido circula: convecção. Dispensa meio material: irradiação."},
+    {"pergunta": "O que aumenta e o que diminui o fluxo de calor por uma parede?", "resposta": "Aumentam: área, diferença de temperatura e condutividade. Diminui: espessura. Φ = k·A·ΔT/e."},
+    {"pergunta": "Como calcular a dilatação de comprimento, área e volume?", "resposta": "ΔL = L₀·α·ΔT. Para área, use 2α. Para volume, 3α."},
+    {"pergunta": "Aquecida, a lâmina bimetálica se curva para que lado?", "resposta": "Para o lado do metal que dilata menos, porque o outro fica mais comprido. Ao esfriar, inverte."}
+  ] },
+  { "area": 0, "nome": "Fontes de energia e usinas", "flashcards": [
+    {"pergunta": "Energia renovável é o mesmo que energia limpa?", "resposta": "Não. Biomassa é renovável e emite CO₂ ao queimar. Nuclear quase não emite, mas não é renovável."},
+    {"pergunta": "Qual fonte gera eletricidade sem girar uma turbina?", "resposta": "A solar fotovoltaica, que converte a luz direto em corrente."},
+    {"pergunta": "Qual é a principal limitação da solar e da eólica?", "resposta": "São intermitentes: dependem de sol e vento e pedem armazenamento ou outra fonte de apoio."},
+    {"pergunta": "Qual a diferença entre fissão e fusão nuclear?", "resposta": "Fissão divide núcleos pesados, como o urânio, e move as usinas atuais. Fusão une núcleos leves, como no Sol."}
+  ] },
+  { "area": 0, "nome": "Hidrostática: pressão e empuxo", "flashcards": [
+    {"pergunta": "A pressão no fundo depende do formato do recipiente?", "resposta": "Não. Depende da altura da coluna e da densidade do líquido: p = p_atm + d·g·h."},
+    {"pergunta": "Qual é a pressão total a 30 m de profundidade na água?", "resposta": "Cerca de 4 atm: 1 da atmosfera mais 1 a cada 10 m."},
+    {"pergunta": "No cálculo do empuxo, qual densidade e qual volume entram?", "resposta": "Densidade do líquido e volume submerso: E = d·V·g. Não use a densidade do corpo."},
+    {"pergunta": "Como achar a fração submersa de um corpo que flutua?", "resposta": "Densidade do corpo ÷ densidade do líquido. Corpo de 0,8 g/cm³ na água: 80% submerso."}
+  ] },
+  { "area": 0, "nome": "Eletrostática", "flashcards": [
+    {"pergunta": "Que sinais ficam na eletrização por atrito, por contato e por indução?", "resposta": "Atrito: opostos. Contato: iguais. Indução: oposto ao do corpo que induziu."},
+    {"pergunta": "Se a distância entre duas cargas dobra, o que acontece com a força?", "resposta": "Cai para 1/4: ela depende do inverso do quadrado da distância."},
+    {"pergunta": "Dois corpos se atraem. Os dois estão carregados?", "resposta": "Não necessariamente: um corpo carregado também atrai um neutro. Só a repulsão prova que os dois têm carga."},
+    {"pergunta": "O que é o poder das pontas?", "resposta": "As cargas se concentram nas partes pontudas do condutor, onde o campo é mais forte. É a base do para-raios."}
+  ] },
+  { "area": 0, "nome": "Química ambiental: poluição e tratamento de água", "flashcards": [
+    {"pergunta": "Ozônio é bom ou ruim?", "resposta": "Na estratosfera, filtra o UV. Perto do solo, é poluente formado por gases de escapamento e luz solar."},
+    {"pergunta": "O catalisador do carro elimina o CO₂?", "resposta": "Não. Ele transforma gases tóxicos (CO, NOₓ e hidrocarbonetos) em CO₂, N₂ e água."},
+    {"pergunta": "No tratamento da água, qual etapa elimina os micro-organismos?", "resposta": "A desinfecção (cloro, ozônio ou UV). Floculação, decantação e filtração retiram partículas."},
+    {"pergunta": "Que tipo de substância retém gases ácidos, como SO₂, na chaminé?", "resposta": "Uma base ou óxido básico, como CaO: reação de neutralização."}
+  ] },
+  { "area": 0, "nome": "Polaridade, forças intermoleculares e propriedades dos materiais", "flashcards": [
+    {"pergunta": "Qual é a ordem crescente das forças entre moléculas de tamanho parecido?", "resposta": "Dipolo induzido < dipolo-dipolo < ligação de hidrogênio."},
+    {"pergunta": "Quando uma molécula faz ligação de hidrogênio com outras iguais?", "resposta": "Quando tem H ligado diretamente a F, O ou N."},
+    {"pergunta": "Como comparar o ponto de ebulição de duas substâncias?", "resposta": "Primeiro, o tipo de força entre as moléculas. Se for igual, ferve mais alto a maior e menos ramificada."},
+    {"pergunta": "Como saber, pela fórmula, se uma vitamina se dissolve em água ou em gordura?", "resposta": "Muitos grupos OH e cadeia curta: água. Cadeia carbônica longa e poucos grupos polares: gordura."}
+  ] },
+  { "area": 0, "nome": "Funções Orgânicas", "flashcards": [
+    {"pergunta": "Na fórmula em bastão, o que existe em cada ponta e em cada vértice?", "resposta": "Um carbono, com os hidrogênios que faltam para completar 4 ligações."},
+    {"pergunta": "Como diferenciar amina de amida?", "resposta": "Nas duas há nitrogênio. Na amida, ele está ligado direto a um C=O."},
+    {"pergunta": "Como diferenciar éter de éster?", "resposta": "Nos dois há um oxigênio entre carbonos. No éster, um desses carbonos tem C=O."},
+    {"pergunta": "O que procurar para achar isomeria óptica e isomeria geométrica?", "resposta": "Óptica: carbono com 4 ligantes diferentes. Geométrica (cis-trans): C=C com 2 ligantes diferentes em cada carbono."}
+  ] },
+  { "area": 0, "nome": "Estequiometria", "flashcards": [
+    {"pergunta": "Qual é o caminho da massa de um reagente até a massa do produto?", "resposta": "Divida pela massa molar (mols), aplique a proporção dos coeficientes e multiplique pela massa molar do produto."},
+    {"pergunta": "Como achar o reagente limitante?", "resposta": "Divida os mols de cada reagente pelo coeficiente. O menor resultado é o limitante, e a conta parte dele."},
+    {"pergunta": "A reação acontece em etapas. Como fazer uma conta só?", "resposta": "Ajuste os coeficientes, some as equações e cancele o que se forma numa etapa e é gasto na outra."},
+    {"pergunta": "1 mol equivale a quantas partículas e a quantos gramas?", "resposta": "6·10²³ partículas e a massa molar em gramas. Água: 18 g."}
+  ] },
+  { "area": 0, "nome": "Reações orgânicas e polímeros", "flashcards": [
+    {"pergunta": "Ácido carboxílico + álcool produzem o quê?", "resposta": "Éster + água (esterificação). A reação inversa é a hidrólise."},
+    {"pergunta": "O que se forma ao oxidar um álcool primário? E um secundário?", "resposta": "Primário: aldeído e depois ácido carboxílico. Secundário: cetona."},
+    {"pergunta": "O que a hidrogenação faz com um óleo vegetal?", "resposta": "Adiciona H₂ às duplas ligações, e o óleo fica sólido. A hidrogenação parcial gera gordura trans."},
+    {"pergunta": "Como achar o monômero de um polímero de adição?", "resposta": "Pegue a unidade que se repete e recoloque a dupla entre os dois carbonos da cadeia."}
+  ] },
+  { "area": 0, "nome": "Equilíbrio químico e pH", "flashcards": [
+    {"pergunta": "Como escrever a constante de equilíbrio Kc?", "resposta": "Produtos sobre reagentes, cada concentração elevada ao seu coeficiente. Sólidos puros não entram."},
+    {"pergunta": "Se [H⁺] = 10⁻⁵ mol/L, qual é o pH? E o pOH, a 25 °C?", "resposta": "pH 5 (o expoente sem o sinal) e pOH 9, pois pH + pOH = 14."},
+    {"pergunta": "Qual é o único fator que muda o valor de K?", "resposta": "A temperatura. Aquecer favorece o sentido endotérmico."},
+    {"pergunta": "O que o aumento de pressão e o catalisador fazem com o equilíbrio?", "resposta": "Pressão: desloca para o lado com menos mols de gás. Catalisador: não desloca, só faz chegar antes."}
+  ] },
+  { "area": 0, "nome": "Eletroquímica: pilhas e eletrólise", "flashcards": [
+    {"pergunta": "Com a tabela de potenciais de redução, como saber quem oxida na pilha?", "resposta": "O de menor potencial de redução oxida (ânodo). O de maior reduz (cátodo)."},
+    {"pergunta": "Como calcular a tensão da pilha?", "resposta": "Maior potencial de redução menos o menor. Não multiplique os potenciais pelos coeficientes."},
+    {"pergunta": "Quem se oxida ganha ou perde elétrons? E o que acontece com o nox?", "resposta": "Perde elétrons, e o nox aumenta. Ele é o agente redutor."},
+    {"pergunta": "Como calcular a massa depositada na eletrólise?", "resposta": "Q = i·t. Divida por 96.500 para achar os mols de elétrons e use a proporção da semirreação."}
+  ] },
+  { "area": 0, "nome": "Funções inorgânicas: ácidos, bases, sais e óxidos", "flashcards": [
+    {"pergunta": "Como saber se um óxido é ácido ou básico?", "resposta": "Com ametal, em geral é ácido (CO₂, SO₃). Com metal alcalino ou alcalinoterroso, é básico (CaO)."},
+    {"pergunta": "Como prever se um sal deixa a água ácida ou básica?", "resposta": "Veja de que ácido e de que base ele veio: vence o mais forte. Se os dois são fortes, fica neutra."},
+    {"pergunta": "Quais são os ácidos e as bases fortes mais cobrados?", "resposta": "Ácidos: HCl, HNO₃ e H₂SO₄. Bases: NaOH, KOH e Ca(OH)₂."},
+    {"pergunta": "Quantos mols de NaOH neutralizam 1 mol de H₂SO₄?", "resposta": "2. O ácido libera 2 H⁺, e cada NaOH fornece 1 OH⁻."}
+  ] },
+  { "area": 0, "nome": "Soluções e concentração", "flashcards": [
+    {"pergunta": "Na diluição C₁·V₁ = C₂·V₂, o que é o V₂?", "resposta": "O volume final total, e não a quantidade de água adicionada."},
+    {"pergunta": "Como passar de g/L para mol/L?", "resposta": "Divida pela massa molar. Para voltar, multiplique."},
+    {"pergunta": "O que significa soro a 0,9%? Quanto dá em g/L?", "resposta": "0,9 g de sal em 100 mL de solução. Em 1 litro, 9 g."},
+    {"pergunta": "No gráfico de solubilidade, o que indica um ponto abaixo da curva? E acima?", "resposta": "Abaixo: insaturada, ainda dissolve mais. Acima: há mais soluto do que cabe, e o excesso tende a ir para o fundo."}
+  ] },
+  { "area": 0, "nome": "Termoquímica", "flashcards": [
+    {"pergunta": "Como calcular o ΔH com entalpias de formação?", "resposta": "Soma dos produtos menos soma dos reagentes, com os coeficientes. Substância simples na forma mais estável vale zero."},
+    {"pergunta": "Como calcular o ΔH com energias de ligação?", "resposta": "Ligações quebradas menos ligações formadas. Quebrar absorve energia e formar libera."},
+    {"pergunta": "Na lei de Hess, o que fazer com o ΔH ao inverter ou multiplicar a equação?", "resposta": "Inverteu, troque o sinal. Multiplicou, multiplique o ΔH também."},
+    {"pergunta": "No gráfico de entalpia, onde leio o ΔH e onde leio a energia de ativação?", "resposta": "ΔH: diferença entre produtos e reagentes. Ativação: dos reagentes até o pico."}
+  ] },
+  { "area": 0, "nome": "Cinética química", "flashcards": [
+    {"pergunta": "Como achar o expoente da lei da velocidade numa tabela?", "resposta": "Compare linhas em que só um reagente dobra: velocidade igual, expoente 0; dobra, 1; quadruplica, 2."},
+    {"pergunta": "Numa reação em etapas, qual define a velocidade?", "resposta": "A mais lenta. Se ela for a primeira, a lei da velocidade usa os reagentes dela."},
+    {"pergunta": "O catalisador aumenta a quantidade de produto ou muda o ΔH?", "resposta": "Nenhum dos dois. Ele só abaixa a energia de ativação e acelera a reação."},
+    {"pergunta": "Em N₂ + 3 H₂ → 2 NH₃, se 1 mol de N₂ é gasto por minuto, quanto NH₃ se forma?", "resposta": "2 mols por minuto. As velocidades seguem a proporção dos coeficientes."}
+  ] },
+  { "area": 0, "nome": "Modelos atômicos e tabela periódica", "flashcards": [
+    {"pergunta": "Qual é a palavra-chave de Dalton, Thomson, Rutherford e Bohr?", "resposta": "Dalton: esfera maciça. Thomson: elétrons. Rutherford: núcleo. Bohr: níveis de energia."},
+    {"pergunta": "O cálcio tem número atômico 20. Quantos elétrons tem o íon Ca²⁺?", "resposta": "18. O cátion perde elétrons, e os 20 prótons não mudam."},
+    {"pergunta": "Para onde crescem, na tabela, o raio atômico e a eletronegatividade?", "resposta": "Raio: para baixo e para a esquerda. Eletronegatividade: para cima e para a direita, sem os gases nobres."},
+    {"pergunta": "Como achar o período e a família pela distribuição eletrônica?", "resposta": "Período: número de camadas. Família A: elétrons na última camada."}
+  ] },
+  { "area": 0, "nome": "Ligações químicas", "flashcards": [
+    {"pergunta": "Como prever o tipo de ligação pelos elementos?", "resposta": "Metal + ametal: iônica. Ametal + ametal: covalente. Metal + metal: metálica."},
+    {"pergunta": "Sólido quebradiço, funde muito quente e só conduz fundido ou dissolvido. Qual é a ligação?", "resposta": "Iônica. Os íons só conduzem quando podem se mover."},
+    {"pergunta": "O CO₂ tem ligações polares. Por que a molécula é apolar?", "resposta": "Ela é linear, e as polaridades se anulam. Na água, que é angular, não se anulam."},
+    {"pergunta": "Grafite e diamante são só carbono. Por que são tão diferentes?", "resposta": "São alótropos: muda o arranjo dos átomos. No grafite sobram elétrons livres, e por isso ele conduz."}
+  ] },
+  { "area": 0, "nome": "Tipos de reações químicas e balanceamento", "flashcards": [
+    {"pergunta": "Em que ordem balancear uma equação por tentativa?", "resposta": "Metais, ametais, carbono, hidrogênio e, por último, oxigênio (MACHO)."},
+    {"pergunta": "Qual é o nox do enxofre em H₂SO₄?", "resposta": "+6. A soma é zero: H vale +1 (×2), O vale −2 (×4), e falta +6."},
+    {"pergunta": "Como diferenciar simples troca de dupla troca?", "resposta": "Simples: um elemento sozinho toma o lugar de outro (A + BC → AC + B). Dupla: dois compostos trocam as partes."},
+    {"pergunta": "O que a combustão incompleta produz e por que é pior?", "resposta": "CO, que é tóxico, e fuligem. Também libera menos energia que a completa."}
+  ] },
+  { "area": 0, "nome": "Separação de Misturas", "flashcards": [
+    {"pergunta": "Que propriedade exploram a filtração, a decantação, a destilação e a extração por solvente?", "resposta": "Tamanho das partículas, densidade, ponto de ebulição e solubilidade, nessa ordem."},
+    {"pergunta": "Filtrar água com sal dissolvido separa o sal?", "resposta": "Não. O filtro comum só retém o que não está dissolvido. Use evaporação ou destilação."},
+    {"pergunta": "Numa destilação, quem sai primeiro?", "resposta": "O de menor ponto de ebulição. Na torre de petróleo, as frações mais leves saem no topo."},
+    {"pergunta": "Como separar areia, sal e limalha de ferro?", "resposta": "Ímã tira o ferro, água dissolve o sal, filtração tira a areia e evaporação recupera o sal."}
+  ] },
+  { "area": 0, "nome": "Radioatividade", "flashcards": [
+    {"pergunta": "Quanto resta de uma amostra depois de 3 meias-vidas?", "resposta": "1/8 (12,5%). Divida por 2 a cada meia-vida: n = tempo ÷ meia-vida."},
+    {"pergunta": "O que a emissão alfa e a emissão beta mudam no núcleo?", "resposta": "Alfa: massa −4 e número atômico −2. Beta: massa igual e número atômico +1."},
+    {"pergunta": "Qual a diferença entre ser irradiado e ser contaminado?", "resposta": "Irradiado recebe a radiação e não se torna radioativo. Contaminado carrega o material, que continua emitindo."},
+    {"pergunta": "Aquecer ou reagir um material radioativo reduz a radiação dele?", "resposta": "Não. O decaimento acontece no núcleo e não depende de temperatura nem de reação química."}
+  ] },
+  { "area": 1, "nome": "Filosofia Política", "flashcards": [
+    {"pergunta": "Para que serve o contrato social em Hobbes, Locke e Rousseau?", "resposta": "Hobbes: garantir segurança com poder absoluto. Locke: proteger vida, liberdade e propriedade. Rousseau: realizar a vontade geral."},
+    {"pergunta": "Qual contratualista defende que o povo pode derrubar o governo que viola direitos?", "resposta": "Locke: é o direito de resistência."},
+    {"pergunta": "Em Rousseau, vontade geral é a soma das vontades de todos?", "resposta": "Não. Vontade geral é o bem comum. A soma de interesses particulares é só a \"vontade de todos\"."},
+    {"pergunta": "Para Habermas, o que torna uma decisão política legítima?", "resposta": "Resultar do debate público, livre e racional entre os cidadãos (ação comunicativa)."}
+  ] },
+  { "area": 1, "nome": "Filosofia antiga: pré-socráticos, Sócrates, Platão e Aristóteles", "flashcards": [
+    {"pergunta": "Heráclito e Parmênides: quem defende a mudança e quem a nega?", "resposta": "Heráclito: tudo flui. Parmênides: o ser é único e imutável, e a mudança é ilusão dos sentidos."},
+    {"pergunta": "O que separa Sócrates dos sofistas?", "resposta": "Sofistas ensinavam a arte de convencer e viam a verdade como relativa. Sócrates buscava a verdade pelo diálogo."},
+    {"pergunta": "Na alegoria da caverna, o que são as sombras e a saída?", "resposta": "Sombras: as aparências captadas pelos sentidos. Saída: o conhecimento verdadeiro, alcançado pela razão."},
+    {"pergunta": "Por que Aristóteles chama o ser humano de \"animal político\"?", "resposta": "Porque ele só se realiza plenamente na vida em comunidade (pólis), voltada ao bem comum."}
+  ] },
+  { "area": 1, "nome": "Filosofia moderna: racionalismo, empirismo e Kant", "flashcards": [
+    {"pergunta": "Para que Descartes duvida de tudo?", "resposta": "A dúvida é um método: serve para achar uma certeza indubitável. Ele não é cético."},
+    {"pergunta": "Para Hume, por que acreditamos em causa e efeito?", "resposta": "Por hábito. Só vemos um fato vir depois do outro, nunca a causa em si."},
+    {"pergunta": "O que Francis Bacon propõe para a ciência?", "resposta": "Partir da experiência e da indução, livre de preconceitos (\"ídolos\"), para dominar a natureza: saber é poder."},
+    {"pergunta": "Para Kant, o que é esclarecimento?", "resposta": "Sair da menoridade: ter coragem de pensar por si mesmo, sem a tutela de outra pessoa."}
+  ] },
+  { "area": 1, "nome": "Moral e ética", "flashcards": [
+    {"pergunta": "Mentir para salvar alguém: o que diriam Kant e um utilitarista?", "resposta": "Kant: é errado, porque o dever não admite exceção. Utilitarista: é certo, se gerar mais bem-estar."},
+    {"pergunta": "Qual é o caminho da vida feliz para Epicuro e para os estoicos?", "resposta": "Epicuro: prazer moderado e ausência de dor. Estoicos: viver pela razão e aceitar o que não depende de nós."},
+    {"pergunta": "Qual a diferença entre moral e ética?", "resposta": "Moral são as regras e os costumes de um grupo. Ética é a reflexão crítica sobre eles."},
+    {"pergunta": "O que Hans Jonas propõe com o princípio da responsabilidade?", "resposta": "Agir pensando nas gerações futuras, porque a técnica pode ameaçar a vida no planeta."}
+  ] },
+  { "area": 1, "nome": "Filosofia contemporânea", "flashcards": [
+    {"pergunta": "O que Nietzsche critica na moral tradicional?", "resposta": "Ela nega a vida e iguala todos pela obediência (moral de rebanho). Ele propõe criar os próprios valores."},
+    {"pergunta": "Em Foucault, o que o panóptico ensina sobre o poder?", "resposta": "Quem pode ser vigiado a qualquer momento passa a vigiar a si mesmo. O poder disciplina sem usar a força."},
+    {"pergunta": "Para Sartre, por que culpar o destino é \"má-fé\"?", "resposta": "Porque somos livres e responsáveis pelo que fazemos. Não escolher também é uma escolha."},
+    {"pergunta": "O que a Escola de Frankfurt chama de razão instrumental?", "resposta": "A razão reduzida a achar meios eficientes, sem questionar os fins. Vira instrumento de dominação."}
+  ] },
+  { "area": 1, "nome": "Filosofia medieval", "flashcards": [
+    {"pergunta": "Para Santo Agostinho, de onde vem o mal?", "resposta": "Do mau uso do livre-arbítrio. O mal não foi criado por Deus: é ausência do bem."},
+    {"pergunta": "Em que filósofo grego se apoia Agostinho? E Tomás de Aquino?", "resposta": "Agostinho (patrística): Platão. Tomás de Aquino (escolástica): Aristóteles."},
+    {"pergunta": "O que é a iluminação divina em Agostinho?", "resposta": "A verdade já está na alma, e a luz de Deus permite enxergá-la. Lembra as ideias de Platão."},
+    {"pergunta": "Como Tomás de Aquino tenta provar que Deus existe?", "resposta": "Pela razão, a partir do mundo sensível: tudo o que se move foi movido, até chegar a um primeiro motor."}
+  ] },
+  { "area": 1, "nome": "Urbanização", "flashcards": [
+    {"pergunta": "Urbanização é o mesmo que crescimento da cidade?", "resposta": "Não. Há urbanização quando a população urbana cresce mais que a rural e aumenta sua proporção no total."},
+    {"pergunta": "O que é gentrificação?", "resposta": "A valorização de um bairro que encarece o custo de vida e expulsa os moradores mais pobres."},
+    {"pergunta": "Qual a diferença entre megacidade e cidade global?", "resposta": "Megacidade: mais de 10 milhões de habitantes. Cidade global: influência econômica e financeira no mundo."},
+    {"pergunta": "Como a especulação imobiliária piora a cidade?", "resposta": "Terrenos ficam vazios à espera de valorização, e os mais pobres vão morar longe, com menos infraestrutura."}
+  ] },
+  { "area": 1, "nome": "Agropecuária e agronegócio", "flashcards": [
+    {"pergunta": "O que diferencia agropecuária intensiva de extensiva?", "resposta": "O uso de capital e tecnologia e a produtividade, não o tamanho da propriedade."},
+    {"pergunta": "Por que a modernização do campo brasileiro é chamada de conservadora?", "resposta": "Trouxe máquinas e insumos sem mudar a concentração de terras. O resultado foi o êxodo rural."},
+    {"pergunta": "Por que depender de commodities deixa um país vulnerável?", "resposta": "O preço é definido no mercado mundial e o valor agregado é baixo."},
+    {"pergunta": "O que plantio direto, curvas de nível e rotação de culturas protegem?", "resposta": "O solo: a palha cobre, as curvas freiam a água da chuva e a rotação evita o esgotamento dos nutrientes."}
+  ] },
+  { "area": 1, "nome": "Questões ambientais e sustentabilidade", "flashcards": [
+    {"pergunta": "Qual a diferença entre unidade de proteção integral e de uso sustentável?", "resposta": "Integral: só uso indireto, como pesquisa e visita (parque nacional). Uso sustentável: admite moradia e extração controladas (reserva extrativista)."},
+    {"pergunta": "Arenização e desertificação são a mesma coisa?", "resposta": "Não. Arenização ocorre em clima úmido, no sudoeste gaúcho. Desertificação, em áreas secas, como o semiárido."},
+    {"pergunta": "Qual a diferença entre Estocolmo-72 e Rio-92?", "resposta": "Estocolmo abriu o debate ambiental mundial. A Rio-92 consolidou o desenvolvimento sustentável e criou a Agenda 21."},
+    {"pergunta": "Como funciona o crédito de carbono e qual é a crítica a ele?", "resposta": "Quem reduz emissões vende créditos a quem emite demais. Crítica: permite pagar para continuar poluindo."}
+  ] },
+  { "area": 1, "nome": "Globalização e neoliberalismo", "flashcards": [
+    {"pergunta": "Qual é a ordem de integração dos blocos econômicos?", "resposta": "Livre comércio → união aduaneira (tarifa externa comum) → mercado comum (pessoas e capitais circulam) → união monetária."},
+    {"pergunta": "Por que as multinacionais espalham a produção pelo mundo?", "resposta": "Para aproveitar mão de obra barata, incentivos fiscais e leis mais frouxas. O comando e a pesquisa ficam na sede."},
+    {"pergunta": "O que Milton Santos chama de globalização como fábula e como perversidade?", "resposta": "Fábula: o discurso do mundo unido e sem fronteiras. Perversidade: a desigualdade que ela de fato aumenta."},
+    {"pergunta": "Na divisão internacional do trabalho atual, quem faz o quê?", "resposta": "Países centrais concentram tecnologia e finanças. Periféricos fornecem matérias-primas e montagem barata."}
+  ] },
+  { "area": 1, "nome": "Geologia e relevo", "flashcards": [
+    {"pergunta": "O que fazem os agentes internos e os externos do relevo?", "resposta": "Internos (tectonismo, vulcanismo) criam o relevo. Externos (chuva, rios, vento) desgastam e modelam."},
+    {"pergunta": "O que acontece quando as placas se chocam, se afastam e deslizam lado a lado?", "resposta": "Choque: cordilheiras e fossas. Afastamento: dorsais oceânicas. Deslizamento: terremotos."},
+    {"pergunta": "Em que estrutura geológica se procura petróleo? E minério de ferro?", "resposta": "Petróleo: bacias sedimentares. Ferro: escudos cristalinos antigos."},
+    {"pergunta": "O que separa planalto de planície: a altitude?", "resposta": "Não, é o processo: no planalto predomina a erosão e na planície, a deposição de sedimentos."}
+  ] },
+  { "area": 1, "nome": "Demografia e migrações", "flashcards": [
+    {"pergunta": "Qual a diferença entre neomalthusianos e reformistas?", "resposta": "Neomalthusianos: a natalidade alta causa pobreza. Reformistas: a pobreza causa a natalidade alta."},
+    {"pergunta": "Como calcular o crescimento vegetativo? Migração entra?", "resposta": "Natalidade menos mortalidade. Migração não entra."},
+    {"pergunta": "O que é bônus demográfico?", "resposta": "O período em que a população em idade de trabalhar supera os dependentes. É passageiro."},
+    {"pergunta": "Qual a diferença entre país populoso e país povoado?", "resposta": "Populoso: muita gente no total. Povoado: muita gente por km². O Brasil é populoso e pouco povoado."}
+  ] },
+  { "area": 1, "nome": "Questão agrária e conflitos no campo", "flashcards": [
+    {"pergunta": "Quais são as raízes históricas da concentração de terras no Brasil?", "resposta": "As sesmarias e a Lei de Terras de 1850, que só dava acesso à terra por compra."},
+    {"pergunta": "O que é a função social da terra?", "resposta": "Produzir respeitando o ambiente e os trabalhadores. O imóvel rural que não cumpre pode ser desapropriado para reforma agrária."},
+    {"pergunta": "Qual a diferença entre posseiro e grileiro?", "resposta": "Posseiro vive e trabalha na terra sem ter o título. Grileiro se apropria dela com documentos falsos."},
+    {"pergunta": "O que caracteriza o trabalho análogo à escravidão?", "resposta": "Trabalho forçado, jornada exaustiva, condições degradantes ou restrição por dívida. Basta um deles."}
+  ] },
+  { "area": 1, "nome": "Desenvolvimento econômico e indicadores sociais", "flashcards": [
+    {"pergunta": "Qual a diferença entre crescimento e desenvolvimento econômico?", "resposta": "Crescimento: o PIB aumenta. Desenvolvimento: melhora a vida da população, com saúde, educação e renda."},
+    {"pergunta": "Um país tem IDH alto e Gini alto. O que isso mostra?", "resposta": "Boas médias, mas mal distribuídas: a média esconde a desigualdade."},
+    {"pergunta": "A divisão entre Norte e Sul do mundo segue a linha do Equador?", "resposta": "Não. O critério é socioeconômico: a Austrália, por exemplo, está no grupo do Norte."},
+    {"pergunta": "O subdesenvolvimento é só uma etapa antes do desenvolvimento?", "resposta": "Não. É resultado histórico da colonização e da posição dependente na economia mundial."}
+  ] },
+  { "area": 1, "nome": "Geopolítica e conflitos mundiais", "flashcards": [
+    {"pergunta": "Quem tem poder de veto no Conselho de Segurança da ONU e o que ele causa?", "resposta": "EUA, Rússia, China, França e Reino Unido. Um único veto bloqueia a decisão."},
+    {"pergunta": "Qual a diferença entre Estado e nação?", "resposta": "Nação: povo com identidade comum. Estado: instituição que governa um território. Os curdos são uma nação sem Estado."},
+    {"pergunta": "O que investigar num conflito apresentado como religioso ou étnico?", "resposta": "Os interesses em jogo: território, petróleo, água e rotas. A identidade raramente é a única causa."},
+    {"pergunta": "Qual a diferença entre hard power e soft power?", "resposta": "Hard: força militar e pressão econômica. Soft: influência pela cultura, pelos valores e pela diplomacia."}
+  ] },
+  { "area": 1, "nome": "Cartografia e leitura de mapas", "flashcards": [
+    {"pergunta": "Num mapa 1:250.000, quanto valem 8 cm no terreno?", "resposta": "20 km. Corte 5 zeros para passar de cm para km: 1 cm vale 2,5 km."},
+    {"pergunta": "Mercator e Peters: o que cada projeção preserva?", "resposta": "Mercator: as formas, mas exagera áreas longe do Equador. Peters: as áreas, mas deforma os contornos."},
+    {"pergunta": "O que indicam curvas de nível próximas? E afastadas?", "resposta": "Próximas: terreno íngreme. Afastadas: terreno suave."},
+    {"pergunta": "Latitude e longitude: qual influencia o clima e qual define o fuso?", "resposta": "Latitude (distância do Equador): clima. Longitude (distância de Greenwich): fuso."}
+  ] },
+  { "area": 1, "nome": "Climatologia", "flashcards": [
+    {"pergunta": "O que procurar primeiro num climograma?", "resposta": "Se existe estação seca (colunas baixas) e o quanto a temperatura varia no ano (linha)."},
+    {"pergunta": "O que acontece com a temperatura quando aumentam a latitude ou a altitude?", "resposta": "Diminui nos dois casos."},
+    {"pergunta": "Por que o litoral varia menos de temperatura que o interior?", "resposta": "A água aquece e esfria devagar (maritimidade). Longe do mar, a amplitude térmica é maior."},
+    {"pergunta": "Como diferenciar chuva convectiva, orográfica e frontal?", "resposta": "Convectiva: ar quente que sobe, comum em tardes de verão. Orográfica: a serra barra o ar úmido. Frontal: encontro de massas de ar."}
+  ] },
+  { "area": 1, "nome": "Hidrografia e recursos hídricos", "flashcards": [
+    {"pergunta": "O que é uma bacia hidrográfica e o que a separa de outra?", "resposta": "A área drenada por um rio principal e seus afluentes. O limite é o relevo mais alto, o divisor de águas."},
+    {"pergunta": "Como a retirada da mata ciliar afeta o rio?", "resposta": "A terra escorre para o leito (assoreamento). O rio fica mais raso e transborda com mais facilidade."},
+    {"pergunta": "Rio de planalto e rio de planície: para que cada um serve melhor?", "resposta": "Planalto, com quedas: energia. Planície, com pouca inclinação: navegação."},
+    {"pergunta": "O que é água virtual?", "resposta": "A água gasta para produzir algo. Quem exporta soja e carne exporta água indiretamente."}
+  ] },
+  { "area": 1, "nome": "Domínios morfoclimáticos e vegetação", "flashcards": [
+    {"pergunta": "Folha larga e sempre verde, espinhos e folha em agulha: que clima cada uma indica?", "resposta": "Folha larga: quente e úmido (Amazônia). Espinhos: semiárido (Caatinga). Agulha: subtropical (Araucárias)."},
+    {"pergunta": "Por que o domínio dos Mares de Morros tem tantos deslizamentos?", "resposta": "Junta encostas, muita chuva e solo espesso. Sem a mata e com ocupação, a terra desce."},
+    {"pergunta": "O que são as faixas de transição?", "resposta": "Áreas entre domínios, com características misturadas, como o Pantanal, o Agreste e a Mata dos Cocais."},
+    {"pergunta": "O solo do Cerrado é ácido e pobre. Por que virou área agrícola?", "resposta": "A calagem corrigiu a acidez, a pesquisa adaptou sementes e o relevo plano facilitou as máquinas."}
+  ] },
+  { "area": 1, "nome": "Industrialização e espaço industrial", "flashcards": [
+    {"pergunta": "O que é industrialização por substituição de importações?", "resposta": "Passar a fabricar aqui o que vinha de fora. Ganhou força com a crise de 1929 e a Segunda Guerra."},
+    {"pergunta": "Qual era o tripé da industrialização no governo JK?", "resposta": "Estado: base e infraestrutura. Capital estrangeiro: bens duráveis, como carros. Capital nacional: bens de consumo mais simples."},
+    {"pergunta": "O que é um tecnopolo?", "resposta": "Cidade que reúne universidade, pesquisa e indústria de ponta, como Campinas e São José dos Campos."},
+    {"pergunta": "O que é guerra fiscal e qual é o seu custo?", "resposta": "Estados cortam impostos para atrair empresas. Ganham empregos, mas perdem arrecadação."}
+  ] },
+  { "area": 1, "nome": "Brasil Colônia: economia e sociedade", "flashcards": [
+    {"pergunta": "O que era o pacto colonial?", "resposta": "A colônia só podia comerciar com a metrópole: vendia barato e comprava caro."},
+    {"pergunta": "Por que Portugal criou as capitanias e depois o governo-geral?", "resposta": "Capitanias: ocupar com dinheiro de particulares. Governo-geral: centralizar e apoiar, já que poucas prosperaram."},
+    {"pergunta": "O que diferencia a Conjuração Baiana da Inconfidência Mineira?", "resposta": "A Baiana teve participação popular e defendia o fim da escravidão. A Mineira foi da elite, contra os impostos."},
+    {"pergunta": "Qual é a relação entre as bandeiras e o território brasileiro?", "resposta": "Buscando indígenas para escravizar e ouro, os bandeirantes passaram da linha de Tordesilhas e ampliaram a ocupação."}
+  ] },
+  { "area": 1, "nome": "Escravidão, resistência e abolição", "flashcards": [
+    {"pergunta": "Por que Portugal preferiu a escravização de africanos?", "resposta": "O tráfico atlântico dava enorme lucro à metrópole. A escravidão indígena continuou existindo, apesar das restrições."},
+    {"pergunta": "Além dos quilombos, como os escravizados resistiam?", "resposta": "Com fugas, sabotagens, revoltas, negociação, compra de alforria, irmandades e preservação da cultura."},
+    {"pergunta": "A abolição foi um presente da princesa Isabel?", "resposta": "Não. Veio da pressão dos escravizados e do movimento abolicionista, de nomes como Luiz Gama e José do Patrocínio."},
+    {"pergunta": "Que efeito o fim do tráfico (1850) teve na economia?", "resposta": "Encareceu os cativos, levou muitos do Nordeste para o café do Sudeste e liberou capital para outros negócios."}
+  ] },
+  { "area": 1, "nome": "Primeira República (República Velha)", "flashcards": [
+    {"pergunta": "Por que a democracia da Primeira República era tão restrita?", "resposta": "Analfabetos, a maioria, não votavam, as mulheres ficavam de fora e o voto aberto facilitava a pressão."},
+    {"pergunta": "O que era a política dos governadores?", "resposta": "O presidente apoiava as oligarquias estaduais e, em troca, elas garantiam deputados aliados."},
+    {"pergunta": "O que Canudos e Contestado têm em comum?", "resposta": "Sertanejos pobres reunidos em torno de líderes religiosos, contra o abandono e a falta de terra, massacrados pelo Exército."},
+    {"pergunta": "O que foi o Convênio de Taubaté (1906)?", "resposta": "Os governos passaram a comprar o excedente de café para segurar o preço: lucro privado, prejuízo público."}
+  ] },
+  { "area": 1, "nome": "Era Vargas", "flashcards": [
+    {"pergunta": "Quem ficou fora das leis trabalhistas de Vargas?", "resposta": "Trabalhadores rurais, domésticos e informais. O direito dependia da carteira assinada."},
+    {"pergunta": "Como Vargas deu direitos e controlou os trabalhadores ao mesmo tempo?", "resposta": "Atrelou os sindicatos ao Estado e apresentou os direitos como um presente do governo."},
+    {"pergunta": "O que fazia o DIP?", "resposta": "Censurava a imprensa e as artes e promovia a imagem de Vargas, principalmente pelo rádio."},
+    {"pergunta": "Qual a diferença entre as Constituições de 1934 e 1937?", "resposta": "1934: democrática, com voto secreto e feminino. 1937: imposta, autoritária e de inspiração fascista."}
+  ] },
+  { "area": 1, "nome": "Ditadura Civil-Militar", "flashcards": [
+    {"pergunta": "O que era a Doutrina de Segurança Nacional?", "resposta": "A ideia de que o inimigo estava dentro do país. Servia para perseguir opositores como \"subversivos\"."},
+    {"pergunta": "Por que havia partido de oposição numa ditadura?", "resposta": "O MDB era consentido e, com a ARENA, dava aparência de legalidade ao regime."},
+    {"pergunta": "O que significa abertura \"lenta, gradual e segura\"?", "resposta": "Os próprios militares controlaram o fim do regime para evitar uma ruptura."},
+    {"pergunta": "O que fez a Comissão Nacional da Verdade?", "resposta": "Investigou e registrou violações de direitos humanos pelo direito à memória. Não tinha poder de punir."}
+  ] },
+  { "area": 1, "nome": "Patrimônio, memória e história pública", "flashcards": [
+    {"pergunta": "Qual a diferença entre tombamento e registro?", "resposta": "Tombamento protege bens materiais, como prédios. Registro reconhece bens imateriais, como festas e saberes."},
+    {"pergunta": "Qual a diferença entre memória e história?", "resposta": "Memória é lembrança, afetiva e seletiva. História é análise crítica, com método e fontes."},
+    {"pergunta": "O que faz uma prática virar patrimônio cultural?", "resposta": "Ser referência de identidade para um grupo. Beleza e antiguidade não são o critério."},
+    {"pergunta": "O que é apagamento na memória oficial?", "resposta": "Escolher o que lembrar também é escolher o que esquecer, em geral os grupos dominados."}
+  ] },
+  { "area": 1, "nome": "História e cultura afro-brasileira e indígena", "flashcards": [
+    {"pergunta": "O que determinam as leis 10.639/2003 e 11.645/2008?", "resposta": "O ensino obrigatório de história e cultura afro-brasileira e indígena nas escolas."},
+    {"pergunta": "Por que o sincretismo também foi uma forma de resistência?", "resposta": "Associar orixás a santos católicos ajudou a manter vivas religiões que eram perseguidas."},
+    {"pergunta": "O que a terra significa para os povos indígenas, na visão que a prova cobra?", "resposta": "Mais que meio de produção: é base da cultura, da memória e da sobrevivência do grupo."},
+    {"pergunta": "Qual é o problema de falar \"o índio brasileiro\", no singular?", "resposta": "Apaga a diversidade: são centenas de povos, com línguas e culturas próprias, vivendo no presente."}
+  ] },
+  { "area": 1, "nome": "Segundo Reinado", "flashcards": [
+    {"pergunta": "O que era o \"parlamentarismo às avessas\"?", "resposta": "O imperador escolhia o governo primeiro, e a eleição, manipulada, garantia a maioria depois."},
+    {"pergunta": "Liberais e conservadores eram muito diferentes?", "resposta": "Pouco. Os dois representavam a elite proprietária e mantiveram a escravidão."},
+    {"pergunta": "Como a Guerra do Paraguai abalou o Império?", "resposta": "Fortaleceu o Exército, aumentou a dívida e expôs a contradição de ter ex-escravizados defendendo o país."},
+    {"pergunta": "O que impulsionou o surto industrial da Era Mauá?", "resposta": "A Tarifa Alves Branco, que encareceu importados, e o capital liberado pelo fim do tráfico."}
+  ] },
+  { "area": 1, "nome": "Absolutismo, Iluminismo e Revolução Francesa", "flashcards": [
+    {"pergunta": "Quais são as marcas do mercantilismo?", "resposta": "Intervenção do Estado, acúmulo de metais, exportar mais que importar e explorar colônias."},
+    {"pergunta": "O que o Iluminismo combatia e o que defendia?", "resposta": "Combatia o absolutismo, os privilégios e a intolerância. Defendia razão, liberdade e igualdade perante a lei."},
+    {"pergunta": "Por que o terceiro estado se revoltou na França?", "resposta": "Sustentava o reino com impostos, enquanto clero e nobreza tinham privilégios de nascimento."},
+    {"pergunta": "Qual a diferença entre girondinos e jacobinos?", "resposta": "Girondinos: alta burguesia, moderados. Jacobinos: apoio popular, mais radicais, ligados ao período do Terror."}
+  ] },
+  { "area": 1, "nome": "Revolução Industrial e movimento operário", "flashcards": [
+    {"pergunta": "Por que a Revolução Industrial começou na Inglaterra?", "resposta": "Tinha capital acumulado, carvão e ferro, burguesia forte e mão de obra expulsa do campo pelos cercamentos."},
+    {"pergunta": "O que a fábrica mudou na relação com o tempo?", "resposta": "O relógio substituiu o ritmo da natureza: tempo virou disciplina e dinheiro."},
+    {"pergunta": "Qual a diferença entre ludismo e cartismo?", "resposta": "Ludismo quebrava máquinas. Cartismo exigia direitos políticos, como o voto para os operários."},
+    {"pergunta": "O que separa o marxismo do anarquismo?", "resposta": "O marxismo propõe que os trabalhadores tomem o Estado numa transição. O anarquismo quer o fim imediato do Estado."}
+  ] },
+  { "area": 1, "nome": "Antiguidade clássica: Grécia e Roma", "flashcards": [
+    {"pergunta": "Quais são as marcas de Atenas e de Esparta?", "resposta": "Atenas: democracia, comércio e debate. Esparta: oligarquia e formação militar."},
+    {"pergunta": "Qual a diferença entre a escravidão antiga e a moderna?", "resposta": "Antiga: por guerra ou dívida, sem critério de cor. Moderna: racializada e ligada ao comércio atlântico."},
+    {"pergunta": "O que os plebeus conquistaram em Roma, e como?", "resposta": "Tribunos da plebe, leis escritas (Doze Tábuas) e fim da escravidão por dívida, com pressão organizada."},
+    {"pergunta": "Qual era o papel da palavra na pólis grega?", "resposta": "Decidir: o poder passou a depender do debate público na ágora e na assembleia, não da força."}
+  ] },
+  { "area": 1, "nome": "Renascimento, Reformas religiosas e Grandes Navegações", "flashcards": [
+    {"pergunta": "Como Lutero e Calvino entendem a salvação?", "resposta": "Lutero: pela fé. Calvino: pela predestinação, com valorização do trabalho e da disciplina."},
+    {"pergunta": "O que foi a Contrarreforma?", "resposta": "A reação católica: Concílio de Trento, Inquisição, lista de livros proibidos e jesuítas, que vieram catequizar a América."},
+    {"pergunta": "O que mudou no conhecimento com Copérnico e Galileu?", "resposta": "A observação e a matemática passaram a valer mais que a autoridade da Igreja e dos antigos."},
+    {"pergunta": "Por que Portugal saiu na frente nas navegações?", "resposta": "Centralizou o poder cedo, tinha boa posição no Atlântico, experiência náutica e apoio da burguesia."}
+  ] },
+  { "area": 1, "nome": "Guerra Fria", "flashcards": [
+    {"pergunta": "Qual a diferença entre a Doutrina Truman e o Plano Marshall?", "resposta": "Truman: conter o avanço do comunismo. Marshall: financiar a reconstrução da Europa para o mesmo fim."},
+    {"pergunta": "O que foram as guerras por procuração?", "resposta": "Conflitos como Coreia, Vietnã e Afeganistão, em que EUA e URSS apoiavam lados sem se enfrentar diretamente."},
+    {"pergunta": "O que a Conferência de Bandung (1955) defendeu?", "resposta": "O não alinhamento aos dois blocos e a independência dos povos da Ásia e da África."},
+    {"pergunta": "Qual a diferença entre glasnost e perestroika?", "resposta": "Glasnost: abertura política. Perestroika: reforma econômica. Aceleraram o fim da URSS."}
+  ] },
+  { "area": 1, "nome": "Segunda Guerra Mundial", "flashcards": [
+    {"pergunta": "O que fez o nazismo crescer na Alemanha?", "resposta": "A crise de 1929, a humilhação de Versalhes, o medo do comunismo e a propaganda que culpava os judeus."},
+    {"pergunta": "O que diferencia o totalitarismo de uma ditadura comum?", "resposta": "Ele quer controlar também a vida privada e o pensamento, com partido único, terror e massas mobilizadas."},
+    {"pergunta": "O que foi a política de apaziguamento?", "resposta": "Inglaterra e França cederam a Hitler (Munique, 1938) para evitar a guerra, e ele continuou avançando."},
+    {"pergunta": "O que era a eugenia e para que foi usada?", "resposta": "Falsa ciência de \"melhoria da raça\", usada para justificar esterilizações, segregação e extermínio."}
+  ] },
+  { "area": 1, "nome": "Independência, Primeiro Reinado e Regências", "flashcards": [
+    {"pergunta": "O que a abertura dos portos (1808) mudou?", "resposta": "Acabou, na prática, com o pacto colonial e beneficiou o comércio da Inglaterra."},
+    {"pergunta": "Como a Revolução do Porto (1820) acelerou a independência?", "resposta": "As Cortes queriam reduzir a autonomia do Brasil, e a elite reagiu apoiando D. Pedro."},
+    {"pergunta": "Quem votava pela Constituição de 1824?", "resposta": "Homens livres com renda mínima (voto censitário). A escravidão foi mantida."},
+    {"pergunta": "Malês e Farroupilha: quem se revoltou e por quê?", "resposta": "Malês: africanos muçulmanos, contra a escravidão. Farroupilha: elite gaúcha, contra impostos e o poder central."}
+  ] },
+  { "area": 1, "nome": "Redemocratização e Constituição de 1988", "flashcards": [
+    {"pergunta": "Como foi eleito o primeiro presidente civil depois da ditadura?", "resposta": "De forma indireta, pelo Colégio Eleitoral (Tancredo, 1985). A emenda das diretas tinha sido rejeitada."},
+    {"pergunta": "Qual a diferença entre plebiscito e referendo?", "resposta": "Plebiscito: o povo decide antes da lei. Referendo: aprova ou rejeita uma lei já feita."},
+    {"pergunta": "Como a população participou da Constituinte?", "resposta": "Com emendas populares e pressão de sindicatos, indígenas, mulheres, movimento negro e outros grupos."},
+    {"pergunta": "O que são cláusulas pétreas?", "resposta": "Partes que nenhuma emenda pode abolir: voto direto e secreto, separação dos poderes, federação e direitos individuais."}
+  ] },
+  { "area": 1, "nome": "Idade Média e feudalismo", "flashcards": [
+    {"pergunta": "Qual a diferença entre suserania e servidão?", "resposta": "Suserania: laço de fidelidade entre nobres. Servidão: camponês preso à terra, que paga com trabalho e produtos."},
+    {"pergunta": "Como a sociedade medieval justificava a desigualdade?", "resposta": "Pela vontade de Deus: uns rezam, outros guerreiam e outros trabalham."},
+    {"pergunta": "É correto chamar a Idade Média de \"Idade das Trevas\"?", "resposta": "Não. É uma visão preconceituosa do Renascimento. Houve universidades, arte gótica e avanços agrícolas."},
+    {"pergunta": "O que o renascimento comercial e urbano mudou?", "resposta": "Cresceram as cidades, a moeda e a burguesia, o que enfraqueceu a economia fechada dos feudos."}
+  ] },
+  { "area": 1, "nome": "Imperialismo e neocolonialismo", "flashcards": [
+    {"pergunta": "Qual a diferença entre o colonialismo do século XVI e o do XIX?", "resposta": "XVI: América, metais e mercantilismo. XIX: África e Ásia, matérias-primas e mercados para a indústria."},
+    {"pergunta": "O que era o \"fardo do homem branco\"?", "resposta": "O discurso que apresentava a dominação como missão civilizadora. É um exemplo de etnocentrismo."},
+    {"pergunta": "Os povos dominados aceitaram o imperialismo?", "resposta": "Não. Houve revoltas como a dos Cipaios (Índia) e a dos Boxers (China), e a Etiópia derrotou a Itália."},
+    {"pergunta": "O que a Guerra do Ópio mostra sobre o imperialismo?", "resposta": "Que o livre comércio foi imposto à força: a Inglaterra obrigou a China a abrir seus portos."}
+  ] },
+  { "area": 1, "nome": "Primeira Guerra Mundial", "flashcards": [
+    {"pergunta": "Como um atentado em Sarajevo virou guerra mundial?", "resposta": "As alianças puxaram as potências: Tríplice Aliança de um lado, Tríplice Entente do outro."},
+    {"pergunta": "Qual é a ligação entre a guerra e a Revolução Russa de 1917?", "resposta": "Derrotas e fome derrubaram o czar. Os bolcheviques prometeram \"paz, pão e terra\" e saíram da guerra."},
+    {"pergunta": "Quem saiu fortalecido na economia?", "resposta": "Os EUA, que viraram credores de uma Europa destruída e endividada."},
+    {"pergunta": "O que a guerra mudou na vida das mulheres?", "resposta": "Elas ocuparam postos nas fábricas e nos serviços, o que deu força à luta pelo voto."}
+  ] },
+  { "area": 1, "nome": "América Latina no século XX", "flashcards": [
+    {"pergunta": "O que queria a Revolução Mexicana e o que conquistou?", "resposta": "Terra para os camponeses (Zapata e Villa). A Constituição de 1917 previu reforma agrária e direitos trabalhistas."},
+    {"pergunta": "O que aconteceu no Chile de Allende?", "resposta": "Socialista eleito em 1970, foi derrubado em 1973 por Pinochet, com apoio dos EUA. A ditadura adotou o neoliberalismo."},
+    {"pergunta": "Quem são as Mães da Praça de Maio?", "resposta": "Mulheres que cobram o paradeiro dos desaparecidos da ditadura argentina. São símbolo da luta por memória e justiça."},
+    {"pergunta": "Big Stick, Boa Vizinhança e Aliança para o Progresso: o que cada política dos EUA fazia?", "resposta": "Big Stick: intervenção armada. Boa Vizinhança: aproximação cultural. Aliança para o Progresso: ajuda para conter o comunismo."}
+  ] },
+  { "area": 1, "nome": "República populista (1945–1964)", "flashcards": [
+    {"pergunta": "Nos anos 1950, o que separava nacionalistas e defensores do capital estrangeiro?", "resposta": "Nacionalistas: Estado à frente (Petrobras). Os outros: multinacionais no país (Plano de Metas)."},
+    {"pergunta": "Que efeito político teve o suicídio de Vargas em 1954?", "resposta": "A comoção popular voltou-se contra a oposição e adiou a tomada do poder por ela."},
+    {"pergunta": "Por que o Brasil virou parlamentarista em 1961?", "resposta": "Foi o acordo para Jango assumir com menos poderes após a renúncia de Jânio. Um plebiscito desfez em 1963."},
+    {"pergunta": "Por que o populismo é visto como ambíguo?", "resposta": "Os trabalhadores ganharam direitos e voz, mas sob a tutela do líder e do Estado."}
+  ] },
+  { "area": 1, "nome": "Cultura e Sociedade", "flashcards": [
+    {"pergunta": "Qual a diferença entre cultura popular, erudita e de massa?", "resposta": "Popular: nasce das tradições do povo. Erudita: ligada à formação das elites. De massa: feita pela indústria para o consumo."},
+    {"pergunta": "O que é contracultura?", "resposta": "Movimento que contesta os valores dominantes, como os hippies nos anos 1960."},
+    {"pergunta": "O que é socialização?", "resposta": "O processo de aprender normas e valores: primeiro na família, depois na escola, no trabalho e nos grupos."},
+    {"pergunta": "O que é hibridismo cultural?", "resposta": "A mistura de culturas que cria algo novo, com marcas das duas. Cultura não é pura nem parada no tempo."}
+  ] },
+  { "area": 1, "nome": "Identidade, diversidade e relações étnico-raciais", "flashcards": [
+    {"pergunta": "Qual a diferença entre sexo biológico e gênero?", "resposta": "Sexo: características do corpo. Gênero: papéis e expectativas criados pela sociedade."},
+    {"pergunta": "O que Simone de Beauvoir quis dizer com \"não se nasce mulher, torna-se mulher\"?", "resposta": "Que o papel feminino é construído pela sociedade, não é destino biológico."},
+    {"pergunta": "O que é interseccionalidade?", "resposta": "A ideia de que raça, gênero e classe se cruzam e somam desigualdades, como no caso da mulher negra e pobre."},
+    {"pergunta": "Se raças humanas não existem na biologia, por que o conceito ainda é usado?", "resposta": "Porque raça é uma construção social com efeitos reais na renda, na violência e nas oportunidades."}
+  ] },
+  { "area": 1, "nome": "Cidadania e direitos humanos", "flashcards": [
+    {"pergunta": "Qual a diferença entre igualdade e equidade?", "resposta": "Igualdade: o mesmo para todos. Equidade: dar mais a quem parte de condições piores."},
+    {"pergunta": "Voto, saúde pública e liberdade de expressão: que tipo de direito é cada um?", "resposta": "Voto: político. Saúde: social. Liberdade de expressão: civil."},
+    {"pergunta": "Para José Murilo de Carvalho, o que a ordem dos direitos teve de diferente no Brasil?", "resposta": "Os sociais vieram primeiro, em plena ditadura Vargas. Por isso foram vistos como favor, não como conquista."},
+    {"pergunta": "Por que a frase \"direitos humanos para humanos direitos\" contraria a Declaração de 1948?", "resposta": "Porque eles são universais: valem para todos, sem depender da conduta."}
+  ] },
+  { "area": 1, "nome": "Política, Estado e poder", "flashcards": [
+    {"pergunta": "República, federação e presidencialismo: o que cada palavra define?", "resposta": "República: forma de governo. Federação: forma de Estado. Presidencialismo: sistema de governo."},
+    {"pergunta": "O que são freios e contrapesos? Dê um exemplo.", "resposta": "Cada poder limita os outros: o presidente veta leis, o Congresso derruba vetos e o STF anula leis inconstitucionais."},
+    {"pergunta": "Qual a diferença entre patrimonialismo e clientelismo?", "resposta": "Patrimonialismo: tratar o que é público como particular. Clientelismo: trocar favores por apoio político."},
+    {"pergunta": "O que o Estado faz no modelo liberal e no de bem-estar social?", "resposta": "Liberal: intervém pouco e protege liberdades. Bem-estar: garante saúde, educação e proteção social."}
+  ] },
+  { "area": 1, "nome": "Movimentos Sociais", "flashcards": [
+    {"pergunta": "Que 3 perguntas resolvem uma questão sobre movimento social?", "resposta": "Quem se organiza? O que reivindica? Como pressiona?"},
+    {"pergunta": "O que marcou cada onda do feminismo?", "resposta": "1ª: direito ao voto. 2ª: corpo, trabalho e vida privada. 3ª: diversidade entre as mulheres (raça, classe, sexualidade)."},
+    {"pergunta": "O que é desobediência civil?", "resposta": "Descumprir uma lei injusta de forma pública e pacífica, como fizeram Gandhi e Martin Luther King."},
+    {"pergunta": "O que as redes sociais mudaram nos movimentos?", "resposta": "Mobilizam rápido e sem liderança central, mas têm mais dificuldade de manter a organização."}
+  ] },
+  { "area": 1, "nome": "Trabalho e sociedade", "flashcards": [
+    {"pergunta": "Qual a diferença entre taylorismo e fordismo?", "resposta": "Taylorismo: controla tempos e separa quem planeja de quem executa. Fordismo: soma a esteira e a produção em massa."},
+    {"pergunta": "Como Weber liga o protestantismo ao capitalismo?", "resposta": "O calvinismo valorizou o trabalho, a disciplina e a poupança, o que favoreceu o espírito capitalista."},
+    {"pergunta": "Qual a diferença entre desemprego estrutural e conjuntural?", "resposta": "Estrutural: a tecnologia ou a organização elimina a função. Conjuntural: vem da crise e recua com a retomada."},
+    {"pergunta": "O que a flexibilização e a terceirização costumam causar, nos textos da prova?", "resposta": "Reduzem custos para a empresa e enfraquecem vínculos, direitos e sindicatos (precarização)."}
+  ] },
+  { "area": 1, "nome": "Desigualdade social", "flashcards": [
+    {"pergunta": "O que é capital cultural, para Bourdieu?", "resposta": "Conhecimentos, hábitos e gostos herdados da família que dão vantagem na escola e no trabalho."},
+    {"pergunta": "Como Marx e Weber explicam as classes sociais?", "resposta": "Marx: pela posse dos meios de produção. Weber: pela renda, somada a prestígio e poder político."},
+    {"pergunta": "Qual é a crítica sociológica à meritocracia?", "resposta": "Ela ignora que as pessoas partem de condições desiguais e trata vantagem herdada como mérito."},
+    {"pergunta": "Por que o imposto sobre consumo aumenta a desigualdade?", "resposta": "Todos pagam o mesmo valor, que pesa mais para quem ganha menos. É um imposto regressivo."}
+  ] },
+  { "area": 1, "nome": "Clássicos da sociologia: Durkheim, Weber e Marx", "flashcards": [
+    {"pergunta": "Qual é o ponto de partida de cada clássico?", "resposta": "Durkheim: a sociedade que molda o indivíduo. Weber: o sentido da ação do indivíduo. Marx: o conflito de classes."},
+    {"pergunta": "Qual a diferença entre solidariedade mecânica e orgânica, em Durkheim?", "resposta": "Mecânica: coesão pela semelhança (sociedades tradicionais). Orgânica: pela divisão do trabalho (modernas)."},
+    {"pergunta": "O que é anomia, para Durkheim?", "resposta": "O enfraquecimento das normas sociais, comum em crises e mudanças rápidas."},
+    {"pergunta": "Quais são os 4 tipos de ação social de Weber?", "resposta": "Racional com fins (cálculo), racional com valores (convicção), afetiva (emoção) e tradicional (costume)."}
+  ] },
+  { "area": 1, "nome": "Meios de comunicação e indústria cultural", "flashcards": [
+    {"pergunta": "Como Adorno e Benjamin veem a arte reproduzida em massa?", "resposta": "Adorno: padroniza e acomoda o público. Benjamin: perde a aura, mas pode se tornar acessível e política."},
+    {"pergunta": "O que Bauman chama de modernidade líquida?", "resposta": "Um tempo de relações, empregos e identidades instáveis, tratados como descartáveis."},
+    {"pergunta": "Como a mídia influencia mesmo sem dizer o que pensar?", "resposta": "Escolhendo sobre o que se fala: o tema que ganha espaço vira o debate público."},
+    {"pergunta": "Na sociedade de consumo, o que se compra além do produto?", "resposta": "Um símbolo: status, estilo de vida e pertencimento a um grupo."}
+  ] },
+  { "area": 1, "nome": "Capitalismo, socialismo e sistemas econômicos", "flashcards": [
+    {"pergunta": "O que são infraestrutura e superestrutura, para Marx?", "resposta": "Infraestrutura: a base econômica. Superestrutura: leis, política, religião e ideias, condicionadas por essa base."},
+    {"pergunta": "Como reconhecer as fases comercial, industrial e financeira do capitalismo?", "resposta": "Comercial: lucro na troca (séculos XV a XVIII). Industrial: na fábrica. Financeira: em bancos, ações e monopólios."},
+    {"pergunta": "Qual a diferença entre cartel, truste e holding?", "resposta": "Cartel: concorrentes combinam preços. Truste: empresas se fundem. Holding: uma controla as ações das outras."},
+    {"pergunta": "Em Marx, qual a diferença entre socialismo e comunismo?", "resposta": "Socialismo: transição, com o Estado controlando os meios de produção. Comunismo: sem classes e sem Estado."}
+  ] },
+  { "area": 2, "nome": "Razão e Proporção", "flashcards": [
+    {"pergunta": "Numa turma, a razão entre meninos e meninas é 3 para 5. Que fração da turma são meninos?", "resposta": "3/8. A razão compara parte com parte. Para o todo, some as partes (3 + 5)."},
+    {"pergunta": "Como dividir R$ 100 em partes inversamente proporcionais a 2 e 3?", "resposta": "Inverta: partes diretas a 1/2 e 1/3, ou seja, 3 e 2. Fica R$ 60 e R$ 40."},
+    {"pergunta": "Como comparar várias razões de uma vez (melhor preço, maior rendimento)?", "resposta": "Reduza todas a \"por 1\": preço por kg, km por litro. Depois é só comparar os números."},
+    {"pergunta": "A razão é 3 para 5 e a turma tem 40 alunos. Quantos há em cada grupo?", "resposta": "40 ÷ 8 partes = 5 por parte. São 15 e 25."}
+  ] },
+  { "area": 2, "nome": "Regra de três e grandezas proporcionais", "flashcards": [
+    {"pergunta": "6 máquinas fazem um serviço em 10 dias. Em quantos dias 4 máquinas fazem?", "resposta": "15. São inversas, então o produto é constante: 6 × 10 = 4 × 15."},
+    {"pergunta": "5 pedreiros fazem 100 m² em 4 dias. Em quantos dias 10 pedreiros fazem 300 m²?", "resposta": "6. Mude uma grandeza por vez: o dobro de pedreiros leva 2 dias, e o triplo da área leva 6."},
+    {"pergunta": "Uma torneira enche o tanque em 3 h e outra em 6 h. Juntas, em quanto tempo?", "resposta": "2 h. Some o que fazem por hora: 1/3 + 1/6 = 1/2 do tanque. Nunca some os tempos."},
+    {"pergunta": "O táxi cobra bandeirada mais o valor por km. Dá para usar regra de três no total?", "resposta": "Não. O valor fixo quebra a proporção. Tire a bandeirada antes ou use função afim."}
+  ] },
+  { "area": 2, "nome": "Geometria espacial: áreas e volumes", "flashcards": [
+    {"pergunta": "Quais são o volume e a área da esfera?", "resposta": "V = 4πr³/3 e A = 4πr²."},
+    {"pergunta": "O raio de um cilindro dobra e a altura cai pela metade. O que acontece com o volume?", "resposta": "Dobra. O raio está ao quadrado (× 4) e a altura divide por 2."},
+    {"pergunta": "Um objeto é mergulhado num recipiente. Como achar o volume dele?", "resposta": "Se ficar todo submerso, é a área da base do recipiente × o quanto o nível subiu."},
+    {"pergunta": "Como calcular a área total de um cilindro?", "resposta": "Abra a lateral: retângulo de 2πr por h, mais 2 círculos de πr²."}
+  ] },
+  { "area": 2, "nome": "Estatística: leitura de gráficos e tabelas", "flashcards": [
+    {"pergunta": "Um setor do gráfico de pizza tem 90°. Que porcentagem ele representa?", "resposta": "25%. Cada 1% vale 3,6°."},
+    {"pergunta": "Como calcular a média numa tabela de frequência?", "resposta": "Multiplique cada valor pela frequência, some e divida pelo total de elementos, não pelo número de linhas."},
+    {"pergunta": "De 10 para 20 ou de 100 para 130: qual cresceu mais?", "resposta": "Em valor, o segundo (+30). Em porcentagem, o primeiro (+100% contra +30%). Veja o que a pergunta pede."},
+    {"pergunta": "No gráfico de linhas, como achar o período de maior crescimento?", "resposta": "Procure o trecho com maior subida entre dois pontos, e não o ponto mais alto."}
+  ] },
+  { "area": 2, "nome": "Operações básicas, frações e potências", "flashcards": [
+    {"pergunta": "Quando usar MMC e quando usar MDC?", "resposta": "MMC: quando eventos que se repetem vão coincidir. MDC: dividir em partes iguais, do maior tamanho possível."},
+    {"pergunta": "Quanto é 10⁵ · 10⁻²? E (10³)²?", "resposta": "10³ e 10⁶. Na multiplicação, some os expoentes. Na potência de potência, multiplique."},
+    {"pergunta": "3/4 de um valor é 60. Qual é o valor?", "resposta": "80. Divida pelo numerador (60 ÷ 3 = 20) e multiplique pelo denominador (20 × 4)."},
+    {"pergunta": "Qual é maior: 3/8 ou 5/12? Como ver rápido?", "resposta": "5/12. Multiplique cruzado: 3 × 12 = 36 e 5 × 8 = 40."}
+  ] },
+  { "area": 2, "nome": "Média, moda, mediana e desvio padrão", "flashcards": [
+    {"pergunta": "A média de 4 provas é 6. Que nota na 5ª leva a média a 6,5?", "resposta": "8,5. Trabalhe com a soma: 5 × 6,5 = 32,5 menos 4 × 6 = 24."},
+    {"pergunta": "Como calcular a média ponderada?", "resposta": "Some cada valor vezes o seu peso e divida pela soma dos pesos."},
+    {"pergunta": "Como achar a mediana numa tabela de frequência?", "resposta": "Ache a posição central e vá somando as frequências até chegar nela."},
+    {"pergunta": "Se todos os valores aumentam 5, o que acontece com a média e com o desvio padrão?", "resposta": "A média sobe 5 e o desvio não muda. Se todos dobram, os dois dobram."}
+  ] },
+  { "area": 2, "nome": "Probabilidade", "flashcards": [
+    {"pergunta": "Como resolver \"pelo menos um\"?", "resposta": "1 − P(nenhum). Pelo menos uma cara em 3 moedas: 1 − 1/8 = 7/8."},
+    {"pergunta": "Quando multiplicar e quando somar probabilidades?", "resposta": "\"E\": multiplique. \"OU\": some e desconte o que foi contado duas vezes."},
+    {"pergunta": "Há 3 bolas vermelhas entre 10. Qual a chance de tirar 2 vermelhas sem reposição?", "resposta": "3/10 × 2/9 = 1/15. Na segunda retirada, o total e as favoráveis diminuem."},
+    {"pergunta": "Como calcular a chance de exatamente 2 acertos em 3 tentativas?", "resposta": "3 · p² · (1 − p). O 3 conta em qual tentativa vem o erro, e é ele que se costuma esquecer."}
+  ] },
+  { "area": 2, "nome": "Porcentagem", "flashcards": [
+    {"pergunta": "Por quanto multiplicar para aumentar 15%? E para descontar 15%?", "resposta": "1,15 e 0,85. Com o fator, você faz tudo numa conta só."},
+    {"pergunta": "Com 20% de desconto, um produto custa R$ 120. Qual era o preço?", "resposta": "R$ 150: divida por 0,8. Somar 20% a 120 está errado."},
+    {"pergunta": "Quanto é 30% de 40%?", "resposta": "12%. Multiplique: 0,3 × 0,4 = 0,12."},
+    {"pergunta": "Uma taxa vai de 10% para 15%. Aumentou 5% ou 50%?", "resposta": "50%, ou 5 pontos percentuais. Compare sempre com o valor inicial."}
+  ] },
+  { "area": 2, "nome": "Grandezas, unidades de medida e escalas", "flashcards": [
+    {"pergunta": "1 m² tem quantos cm²? E 1 m³, quantos cm³?", "resposta": "10.000 e 1.000.000. O fator 100 vai ao quadrado na área e ao cubo no volume."},
+    {"pergunta": "Na escala 1:200, uma área de 10 cm² na planta vale quanto na realidade?", "resposta": "40 m². Na área, a escala vai ao quadrado: 10 × 200² = 400.000 cm²."},
+    {"pergunta": "Quanto é 1,2 hora em horas e minutos?", "resposta": "1 h 12 min, e não 1 h 20. Multiplique a parte decimal por 60."},
+    {"pergunta": "1 mL equivale a quantos cm³? E 1 hectare, a quantos m²?", "resposta": "1 mL = 1 cm³. 1 hectare = 10.000 m²."}
+  ] },
+  { "area": 2, "nome": "Áreas e Perímetros", "flashcards": [
+    {"pergunta": "Quais são as áreas do triângulo equilátero e do hexágono regular de lado L?", "resposta": "L²√3/4. O hexágono são 6 desses triângulos."},
+    {"pergunta": "Como achar a área de um setor circular de 60°?", "resposta": "É a fração do círculo: 60/360 = 1/6 de πr²."},
+    {"pergunta": "Com 40 m de cerca, qual retângulo tem a maior área?", "resposta": "O quadrado: 10 × 10 = 100 m². Com perímetro fixo, sempre é ele."},
+    {"pergunta": "Os lados de um retângulo aumentam 10%. Quanto aumenta a área?", "resposta": "21%: 1,1 × 1,1 = 1,21."}
+  ] },
+  { "area": 2, "nome": "Análise combinatória", "flashcards": [
+    {"pergunta": "Como calcular quantos grupos de 2 saem de 5 pessoas?", "resposta": "Combinação: 5 × 4 ÷ 2! = 10. Divide-se porque a ordem não importa."},
+    {"pergunta": "Quantos anagramas tem ARARA?", "resposta": "10: 5! ÷ (3! · 2!). Divida pelo fatorial de cada letra repetida."},
+    {"pergunta": "A contagem tem restrição (número par, começa com vogal). Por onde começar?", "resposta": "Pela posição restrita. Depois preencha as outras."},
+    {"pergunta": "De quantos modos 5 pessoas fazem fila com 2 delas sempre juntas?", "resposta": "48. Trate as duas como um bloco (4!) e multiplique pelas ordens dentro dele (2!)."}
+  ] },
+  { "area": 2, "nome": "Geometria plana: ângulos, polígonos e circunferência", "flashcards": [
+    {"pergunta": "Qual é a relação entre ângulo central e ângulo inscrito?", "resposta": "O inscrito é metade do central que vê o mesmo arco. Se o arco é meia volta, ele é reto."},
+    {"pergunta": "Qual é o jeito rápido de achar o ângulo interno de um polígono regular?", "resposta": "180° − 360°/n. No hexágono: 180 − 60 = 120°."},
+    {"pergunta": "Retas paralelas cortadas por outra reta: quantos ângulos diferentes aparecem?", "resposta": "No máximo dois: os que são iguais e os que somam 180° com eles."},
+    {"pergunta": "Como achar quantas voltas uma roda dá num percurso?", "resposta": "Distância ÷ 2πr, com tudo na mesma unidade."}
+  ] },
+  { "area": 2, "nome": "Equações e sistemas do 1º grau", "flashcards": [
+    {"pergunta": "Como escrever \"x excede y em 5\"?", "resposta": "x = y + 5. O 5 vai do lado do menor."},
+    {"pergunta": "No estacionamento há 20 veículos e 64 rodas. Quantos são carros e quantas são motos?", "resposta": "12 carros e 8 motos. Se fossem só motos, seriam 40 rodas. Sobram 24, 2 por carro."},
+    {"pergunta": "No sistema, quando usar substituição e quando usar adição?", "resposta": "Substituição: se uma letra já está isolada. Adição: se somar ou subtrair as equações cancela uma letra."},
+    {"pergunta": "Quando vale testar as alternativas em vez de montar a equação?", "resposta": "Quando são números simples. Comece pela do meio e veja se precisa de mais ou de menos."}
+  ] },
+  { "area": 2, "nome": "Função afim", "flashcards": [
+    {"pergunta": "A reta passa por (2, 7) e (4, 11). Qual é a função?", "resposta": "f(x) = 2x + 3. Primeiro a = variação de y ÷ variação de x. Depois use um ponto para achar b."},
+    {"pergunta": "O que significa um gráfico horizontal que depois começa a subir?", "resposta": "Valor fixo até um limite (franquia) e cobrança por uso a partir dali."},
+    {"pergunta": "Depois do ponto em que dois planos empatam, qual compensa?", "resposta": "O de menor inclinação, isto é, o que cobra menos por unidade."},
+    {"pergunta": "Quando uma função afim é diretamente proporcional?", "resposta": "Só quando b = 0: a reta passa pela origem."}
+  ] },
+  { "area": 2, "nome": "Matemática financeira: juros simples e compostos", "flashcards": [
+    {"pergunta": "2% ao mês em juros compostos dá 24% ao ano?", "resposta": "Não, dá mais: 1,02¹² ≈ 1,268, ou 26,8%."},
+    {"pergunta": "Como trazer uma parcela futura para o valor de hoje?", "resposta": "Divida por (1 + i)ⁿ. Para levar ao futuro, multiplique."},
+    {"pergunta": "Qual é a fórmula dos juros simples e o cuidado principal?", "resposta": "J = C·i·t. Taxa e tempo na mesma unidade: ao mês com meses, ao ano com anos."},
+    {"pergunta": "Num financiamento, sobre o que incidem os juros do mês?", "resposta": "Sobre o saldo devedor, não sobre o valor inicial. Por isso, com amortização constante, a parcela diminui."}
+  ] },
+  { "area": 2, "nome": "Semelhança de triângulos e Teorema de Pitágoras", "flashcards": [
+    {"pergunta": "Como provar rápido que dois triângulos são semelhantes?", "resposta": "Ache dois ângulos iguais. Uma reta paralela a um lado já cria um triângulo semelhante ao maior."},
+    {"pergunta": "Se as medidas aumentam k vezes, o que acontece com a área e com o volume?", "resposta": "Área × k² e volume × k³."},
+    {"pergunta": "Qual é o erro mais comum ao montar a proporção?", "resposta": "Usar só um pedaço do lado do triângulo maior. Use o lado inteiro e compare lados opostos a ângulos iguais."},
+    {"pergunta": "Qual é a diagonal do quadrado e a altura do triângulo equilátero de lado L?", "resposta": "L√2 e L√3/2. As duas saem de Pitágoras."}
+  ] },
+  { "area": 2, "nome": "Vistas, projeções e planificações", "flashcards": [
+    {"pergunta": "Como achar a projeção de um trajeto no chão?", "resposta": "Desça cada ponto na vertical, como uma sombra ao meio-dia. Um trecho só vertical vira um ponto."},
+    {"pergunta": "Quantas faces, vértices e arestas tem um prisma cuja base tem n lados? E uma pirâmide?", "resposta": "Prisma: n + 2, 2n e 3n. Pirâmide: n + 1, n + 1 e 2n."},
+    {"pergunta": "Que figuras formam a planificação do cilindro e a do cone?", "resposta": "Cilindro: retângulo e 2 círculos. Cone: setor circular e 1 círculo."},
+    {"pergunta": "Que figura aparece ao cortar um cone com um plano paralelo à base? E passando pelo vértice e pela base?", "resposta": "Um círculo. Um triângulo."}
+  ] },
+  { "area": 2, "nome": "Função quadrática", "flashcards": [
+    {"pergunta": "Como achar o x do vértice sem a fórmula?", "resposta": "É a média das raízes. Em (x − 2)(10 − x), raízes 2 e 10, vértice em x = 6."},
+    {"pergunta": "O gráfico mostra as raízes e mais um ponto. Como achar a função?", "resposta": "Escreva f(x) = a(x − x₁)(x − x₂) e use o ponto para achar a."},
+    {"pergunta": "A cada R$ 1 de aumento, perdem-se 10 clientes. Como montar a receita?", "resposta": "Preço × quantidade, os dois com x: (preço + x)(clientes − 10x). O máximo está no vértice."},
+    {"pergunta": "Como achar por quanto tempo o objeto fica acima de uma altura h?", "resposta": "Resolva f(t) = h e subtraia as duas raízes."}
+  ] },
+  { "area": 2, "nome": "Funções exponencial e logarítmica", "flashcards": [
+    {"pergunta": "Quais são as 3 propriedades de log que resolvem quase tudo?", "resposta": "log(a·b) = log a + log b. log(a/b) = log a − log b. log aⁿ = n·log a."},
+    {"pergunta": "Como descobrir o expoente em 1,1ᵗ = 2?", "resposta": "Aplique log dos dois lados: t = log 2 ÷ log 1,1."},
+    {"pergunta": "Com log 2 = 0,3, quanto valem log 20 e log 5?", "resposta": "1,3 (log 2 + log 10) e 0,7 (log 10 − log 2)."},
+    {"pergunta": "Uma quantidade dobra a cada T horas. Qual é a função? E se ela cair à metade?", "resposta": "N₀ · 2^(t/T). Se cai à metade, N₀ · (1/2)^(t/T)."}
+  ] },
+  { "area": 2, "nome": "Conjuntos numéricos", "flashcards": [
+    {"pergunta": "Num diagrama com 3 conjuntos, por onde começar?", "resposta": "Pela interseção dos três. Depois as de dois, descontando o centro, e por último os exclusivos."},
+    {"pergunta": "40 pessoas leem o jornal A e 15 leem A e B. Quantas leem só A?", "resposta": "25. \"Lê A\" inclui quem também lê B. \"Só A\", não."},
+    {"pergunta": "O que significa o intervalo [2, 5[?", "resposta": "De 2 a 5, com o 2 e sem o 5. Colchete virado para fora exclui."},
+    {"pergunta": "Como ordenar frações e decimais misturados?", "resposta": "Passe tudo para decimal com o mesmo número de casas: 1/3 = 0,333 é maior que 0,33."}
+  ] },
+  { "area": 2, "nome": "Equações do 2º Grau", "flashcards": [
+    {"pergunta": "Quais são as raízes de x² − 7x + 12 = 0, sem Bhaskara?", "resposta": "3 e 4: números com soma 7 (−b/a) e produto 12 (c/a)."},
+    {"pergunta": "Em x² = 5x, posso cortar o x?", "resposta": "Não, você perde a raiz 0. Passe tudo para um lado: x(x − 5) = 0 dá 0 e 5."},
+    {"pergunta": "Como resolver 3x² − 48 = 0 sem Bhaskara?", "resposta": "Isole: x² = 16, então x = 4 ou x = −4. Não esqueça a negativa."},
+    {"pergunta": "Um terreno de 40 m² tem um lado 3 m maior que o outro. Quais são as medidas?", "resposta": "x(x + 3) = 40 dá x = 5 (−8 não serve). São 5 m e 8 m."}
+  ] },
+  { "area": 2, "nome": "Sequências: PA e PG", "flashcards": [
+    {"pergunta": "Como somar os termos de uma PA?", "resposta": "(primeiro + último) × quantidade ÷ 2. De 1 a 100: 101 × 50 = 5.050."},
+    {"pergunta": "Qual é o termo geral da PG?", "resposta": "aₙ = a₁ · qⁿ⁻¹. O expoente é n − 1 porque o primeiro termo ainda não foi multiplicado."},
+    {"pergunta": "Um padrão se repete a cada 7 figuras. Qual é a 100ª?", "resposta": "Igual à 2ª: 100 ÷ 7 deixa resto 2. Se o resto é 0, é a última do ciclo."},
+    {"pergunta": "Juros simples e compostos: qual é PA e qual é PG?", "resposta": "Simples: PA, soma sempre o mesmo valor. Compostos: PG, multiplica sempre pelo mesmo fator."}
+  ] },
+  { "area": 2, "nome": "Trigonometria no triângulo retângulo", "flashcards": [
+    {"pergunta": "Uma escada de 4 m faz 60° com o chão. A que altura chega?", "resposta": "A altura é o lado oposto e a escada é a hipotenusa: use o seno. 4 × √3/2 ≈ 3,5 m."},
+    {"pergunta": "O que significa uma rampa com inclinação de 8%?", "resposta": "Sobe 8 cm a cada 100 cm na horizontal. É a tangente do ângulo."},
+    {"pergunta": "Quanto valem as tangentes de 30°, 45° e 60°?", "resposta": "√3/3, 1 e √3."},
+    {"pergunta": "Em f(x) = A + B·sen(x), com B positivo, qual é o maior e o menor valor?", "resposta": "A + B e A − B, porque o seno vai de −1 a 1."}
+  ] },
+  { "area": 3, "nome": "Arte: movimentos artísticos e arte contemporânea", "flashcards": [
+    {"pergunta": "Qual é a marca visual do Cubismo, do Expressionismo, do Surrealismo e do Futurismo?", "resposta": "Cubismo: formas geométricas e vários ângulos. Expressionismo: deformação e angústia. Surrealismo: sonho. Futurismo: velocidade."},
+    {"pergunta": "O que Duchamp questionou ao expor um objeto comum?", "resposta": "O que é arte. No ready-made, a ideia e o contexto valem mais que a habilidade manual."},
+    {"pergunta": "Qual a diferença entre instalação e performance?", "resposta": "Instalação: a obra ocupa o espaço, e o público circula por ela. Performance: a obra é a ação do corpo do artista."},
+    {"pergunta": "O que o Impressionismo mudou na pintura?", "resposta": "Trocou o retrato fiel pelo efeito da luz num instante, com pinceladas soltas."}
+  ] },
+  { "area": 3, "nome": "Práticas corporais, esporte e saúde", "flashcards": [
+    {"pergunta": "Qual a diferença entre jogo e esporte?", "resposta": "Jogo: regras que o grupo combina e muda. Esporte: regras oficiais, competição e instituições."},
+    {"pergunta": "Esporte de rendimento, de participação e educacional: qual é o objetivo de cada um?", "resposta": "Rendimento: resultado. Participação: lazer e saúde. Educacional: formação e inclusão."},
+    {"pergunta": "Qual a diferença entre exercício aeróbico e anaeróbico?", "resposta": "Aeróbico: moderado e prolongado, como a caminhada. Anaeróbico: intenso e curto, como a musculação."},
+    {"pergunta": "O que é saúde, no sentido amplo que a prova usa?", "resposta": "Não é só ausência de doença: inclui bem-estar, lazer, alimentação, renda e condições de vida."}
+  ] },
+  { "area": 3, "nome": "Gêneros literários e análise de poemas", "flashcards": [
+    {"pergunta": "Como reconhecer narrador personagem, observador e onisciente?", "resposta": "Personagem: participa (1ª pessoa). Observador: só conta o que vê. Onisciente: sabe o que os personagens pensam."},
+    {"pergunta": "O que é discurso indireto livre?", "resposta": "A fala ou o pensamento do personagem se mistura à voz do narrador, sem aspas nem \"ele disse que\"."},
+    {"pergunta": "Quais são os 3 passos para ler um poema na prova?", "resposta": "1) Quem fala e sobre o quê? 2) Que imagem ou som se repete? 3) Que efeito isso cria?"},
+    {"pergunta": "Qual a diferença entre conto e romance?", "resposta": "Conto: breve, com um conflito central. Romance: longo, com vários conflitos e personagens desenvolvidos."}
+  ] },
+  { "area": 3, "nome": "Modernismo", "flashcards": [
+    {"pergunta": "Qual é a marca de cada fase do Modernismo?", "resposta": "1ª: ruptura e humor. 2ª: crítica social e regionalismo. 3ª: mergulho psicológico e invenção na linguagem."},
+    {"pergunta": "O que une Graciliano Ramos, Rachel de Queiroz e Jorge Amado?", "resposta": "O romance de 30: denúncia da seca, da miséria e da exploração, em linguagem próxima do real."},
+    {"pergunta": "Como diferenciar Clarice Lispector de Guimarães Rosa?", "resposta": "Clarice: fluxo de consciência e revelações no cotidiano. Rosa: sertão, neologismos e questões universais."},
+    {"pergunta": "Como diferenciar Drummond de João Cabral de Melo Neto?", "resposta": "Drummond: o eu deslocado diante do mundo, com ironia. João Cabral: verso objetivo e construído, sem sentimentalismo."}
+  ] },
+  { "area": 3, "nome": "Romantismo", "flashcards": [
+    {"pergunta": "Quais marcas denunciam um texto romântico?", "resposta": "Emoção acima da razão, idealização do amor e da mulher, subjetividade e nacionalismo."},
+    {"pergunta": "Como a natureza aparece no Romantismo e no Arcadismo?", "resposta": "Romantismo: reflete o estado de espírito do eu. Arcadismo: cenário calmo e equilibrado."},
+    {"pergunta": "Que recursos Castro Alves usa e para quê?", "resposta": "Hipérboles, exclamações e apelos ao público, para comover e denunciar a escravidão."},
+    {"pergunta": "Como o indígena muda do Romantismo para o Modernismo?", "resposta": "Romantismo: herói idealizado, com valores europeus. Modernismo: releitura crítica e bem-humorada, como em Macunaíma."}
+  ] },
+  { "area": 3, "nome": "Realismo e Naturalismo", "flashcards": [
+    {"pergunta": "O que esperar do narrador de Machado de Assis?", "resposta": "Ironia, conversa com o leitor e uma versão pouco confiável dos fatos. Leia o que ele deixa nas entrelinhas."},
+    {"pergunta": "Qual a diferença entre Realismo e Naturalismo?", "resposta": "Realismo: análise psicológica e hipocrisia da burguesia. Naturalismo: instinto e meio determinando as pessoas."},
+    {"pergunta": "Em O Cortiço, por que o próprio cortiço é tratado como personagem?", "resposta": "Porque, no determinismo, o ambiente molda o comportamento de quem vive nele."},
+    {"pergunta": "Como diferenciar Parnasianismo de Simbolismo?", "resposta": "Parnasianismo: forma perfeita e descrição objetiva. Simbolismo: musicalidade, sugestão e mistério (Cruz e Sousa)."}
+  ] },
+  { "area": 3, "nome": "Inglês: interpretação de texto", "flashcards": [
+    {"pergunta": "O que significam however, although, therefore e unless?", "resposta": "Porém, embora, portanto e a menos que. São as palavras que viram o sentido do texto."},
+    {"pergunta": "O que significam attend, realize e support?", "resposta": "Frequentar, perceber e apoiar. Não são atender, realizar nem suportar."},
+    {"pergunta": "Que diferença de sentido há entre must, should e might?", "resposta": "Must: obrigação ou certeza. Should: conselho. Might: possibilidade."},
+    {"pergunta": "Numa tirinha em inglês, onde costuma estar a resposta?", "resposta": "Na quebra de expectativa do último quadro, e não na tradução palavra por palavra."}
+  ] },
+  { "area": 3, "nome": "Espanhol: interpretação de texto", "flashcards": [
+    {"pergunta": "O que significam sin embargo, aunque e mientras?", "resposta": "Porém, embora e enquanto. São as palavras que mostram a direção do argumento."},
+    {"pergunta": "O que significam todavía e luego?", "resposta": "Ainda e depois. Todavía não é \"todavia\"."},
+    {"pergunta": "Qual a diferença entre el e lo em espanhol?", "resposta": "El é o artigo masculino (el libro). Lo forma expressões neutras: lo importante = o que é importante."},
+    {"pergunta": "O que é voseo?", "resposta": "O uso de vos no lugar de tú, comum na Argentina e no Uruguai. É variação e identidade, não erro."}
+  ] },
+  { "area": 3, "nome": "Interpretação de Texto", "flashcards": [
+    {"pergunta": "Quando uma alternativa verdadeira está errada?", "resposta": "Quando o que ela diz não está no texto ou não responde ao comando."},
+    {"pergunta": "Qual a diferença entre pressuposto e subentendido?", "resposta": "Pressuposto: marcado na frase (\"parou de fumar\" = fumava). Subentendido: depende do contexto e do leitor."},
+    {"pergunta": "O que muda quando o comando pede \"identificar\" e quando pede \"inferir\"?", "resposta": "Identificar: a resposta está escrita. Inferir: é preciso concluir a partir das pistas do texto."},
+    {"pergunta": "Como resolver uma questão com dois textos?", "resposta": "Ache o tema em comum e decida: concordam, discordam ou um completa o outro?"}
+  ] },
+  { "area": 3, "nome": "Gêneros Textuais", "flashcards": [
+    {"pergunta": "Qual a diferença entre gênero e tipo textual?", "resposta": "Tipo: modo de organizar (narrar, descrever, argumentar, expor, instruir). Gênero: o texto com função social (receita, carta)."},
+    {"pergunta": "Um anúncio escrito em forma de receita é de que gênero?", "resposta": "Anúncio. Quando os gêneros se misturam, vale a função, não a forma."},
+    {"pergunta": "Qual a diferença entre resumo e resenha?", "resposta": "Resumo só sintetiza. Resenha sintetiza e avalia."},
+    {"pergunta": "Que pergunta resolve uma questão sobre a finalidade do texto?", "resposta": "\"O que o autor quer que o leitor faça, saiba ou pense depois de ler?\""}
+  ] },
+  { "area": 3, "nome": "Semântica e efeitos de sentido", "flashcards": [
+    {"pergunta": "Qual a diferença entre denotação e conotação?", "resposta": "Denotação: sentido literal. Conotação: sentido figurado, criado pelo contexto."},
+    {"pergunta": "Qual a diferença entre polissemia e ambiguidade?", "resposta": "Polissemia: a palavra tem vários sentidos. Ambiguidade: a frase permite duas leituras ao mesmo tempo."},
+    {"pergunta": "\"Ocupar\" e \"invadir\" uma terra: por que a escolha importa?", "resposta": "Cada verbo já traz um julgamento. O vocabulário revela a posição de quem escreve."},
+    {"pergunta": "O que palavras como \"supostamente\", \"talvez\" e \"felizmente\" revelam?", "resposta": "A atitude do autor diante do que diz: dúvida, possibilidade ou avaliação."}
+  ] },
+  { "area": 3, "nome": "Variação Linguística", "flashcards": [
+    {"pergunta": "O que são variação diatópica, diastrática, diacrônica e diafásica?", "resposta": "Muda com o lugar, com o grupo social, com o tempo e com a situação, nessa ordem."},
+    {"pergunta": "Qual a diferença entre norma-padrão e norma culta?", "resposta": "Padrão: o modelo da gramática. Culta: o uso real de falantes escolarizados."},
+    {"pergunta": "Por que um autor reproduz a fala popular no texto?", "resposta": "Para dar identidade e verossimilhança ao personagem. Não é erro nem falta de domínio da língua."},
+    {"pergunta": "Toda fala é informal e toda escrita é formal?", "resposta": "Não. Quem define é a situação: uma palestra é fala formal, e uma mensagem a um amigo é escrita informal."}
+  ] },
+  { "area": 3, "nome": "Funções da Linguagem", "flashcards": [
+    {"pergunta": "Como achar a função pelo foco do texto?", "resposta": "Em quem fala: emotiva. No leitor: conativa. No assunto: referencial. Na forma: poética. No código: metalinguística. No canal: fática."},
+    {"pergunta": "A função poética só aparece em poemas?", "resposta": "Não. Aparece sempre que a forma chama atenção: slogan, trocadilho, rima, ditado."},
+    {"pergunta": "O texto tem várias funções. Como escolher a predominante?", "resposta": "Pelo objetivo principal: para que o texto foi escrito?"},
+    {"pergunta": "Que marcas denunciam as funções emotiva, conativa e referencial?", "resposta": "Emotiva: 1ª pessoa e exclamações. Conativa: imperativo e \"você\". Referencial: 3ª pessoa e dados."}
+  ] },
+  { "area": 3, "nome": "Linguagem Verbal e Não Verbal", "flashcards": [
+    {"pergunta": "Que relações a imagem pode ter com o texto?", "resposta": "Reforçar, completar ou contradizer. Quando contradiz, costuma nascer a ironia ou a crítica."},
+    {"pergunta": "O que conferir antes de interpretar uma charge?", "resposta": "A data e a fonte: ela comenta um fato daquele momento."},
+    {"pergunta": "O que observar primeiro num cartaz?", "resposta": "O elemento em destaque (tamanho, cor, posição). Ele indica a mensagem principal."},
+    {"pergunta": "Nos quadrinhos, o que o formato do balão e das letras comunica?", "resposta": "O tom: grito, sussurro, pensamento. Também faz parte do sentido."}
+  ] },
+  { "area": 3, "nome": "Norma-padrão e usos da língua", "flashcards": [
+    {"pergunta": "Como testar se há crase?", "resposta": "Troque por uma palavra masculina. Se aparecer \"ao\", há crase: fui ao mercado, fui à feira."},
+    {"pergunta": "\"Houveram problemas\" segue a norma-padrão?", "resposta": "Não. Haver no sentido de existir fica no singular: houve problemas."},
+    {"pergunta": "\"Me dá um cigarro\" ou \"dê-me um cigarro\": o que o ENEM discute com isso?", "resposta": "A distância entre a regra e a fala do Brasil. O pronome no início é uso corrente, fora do padrão."},
+    {"pergunta": "\"Para mim fazer\" ou \"para eu fazer\"?", "resposta": "Para eu fazer, porque \"eu\" é o sujeito do verbo. Sem verbo depois, é \"para mim\"."}
+  ] },
+  { "area": 3, "nome": "Coesão e coerência", "flashcards": [
+    {"pergunta": "Qual a diferença entre usar \"mas\" e usar \"embora\"?", "resposta": "\"Mas\" introduz a ideia que pesa mais. \"Embora\" introduz a que pesa menos (concessão)."},
+    {"pergunta": "Esse ou este: qual retoma e qual anuncia?", "resposta": "Esse retoma o que já foi dito. Este anuncia o que vem a seguir."},
+    {"pergunta": "Que sentidos a palavra \"como\" pode ter ligando ideias?", "resposta": "Causa (como chovia, fiquei), comparação (fala como o pai) e conformidade (como disse o autor)."},
+    {"pergunta": "Quais são 4 jeitos de retomar uma palavra sem repeti-la?", "resposta": "Pronome, sinônimo, termo mais amplo (dengue → doença) e omissão (elipse)."}
+  ] },
+  { "area": 3, "nome": "Argumentação e estratégias de convencimento", "flashcards": [
+    {"pergunta": "Quando o argumento de autoridade é fraco?", "resposta": "Quando a pessoa citada não é especialista naquele assunto."},
+    {"pergunta": "Por que um autor cita a opinião contrária à dele?", "resposta": "Para rebatê-la. A contra-argumentação fortalece a tese."},
+    {"pergunta": "Ataque pessoal, generalização apressada e falso dilema: como reconhecer?", "resposta": "Critica a pessoa e não a ideia. Tira regra de poucos casos. Finge que só há duas opções."},
+    {"pergunta": "Na redação, quando um repertório é produtivo?", "resposta": "Quando se liga ao tema e sustenta o argumento. Citação solta não conta como produtiva."}
+  ] },
+  { "area": 3, "nome": "Figuras de Linguagem", "flashcards": [
+    {"pergunta": "Qual a diferença entre antítese e paradoxo?", "resposta": "Antítese: aproxima ideias opostas. Paradoxo: une opostos numa mesma coisa (\"contentamento descontente\")."},
+    {"pergunta": "O que fazem a personificação, a hipérbole e o eufemismo?", "resposta": "Personificação: dá ação humana ao que não é humano. Hipérbole: exagera. Eufemismo: suaviza."},
+    {"pergunta": "O que são aliteração e assonância?", "resposta": "Repetição de sons de consoantes e repetição de sons de vogais. Criam ritmo ou imitam algo."},
+    {"pergunta": "Depois de achar a figura, o que a prova quer saber?", "resposta": "O efeito dela no texto: crítica, humor, intensidade ou emoção. O nome sozinho raramente basta."}
+  ] },
+  { "area": 3, "nome": "Intertextualidade", "flashcards": [
+    {"pergunta": "Qual a diferença entre intertextualidade explícita e implícita?", "resposta": "Explícita: a fonte é citada. Implícita: o leitor precisa reconhecer a referência."},
+    {"pergunta": "Qual a diferença entre citação e epígrafe?", "resposta": "Citação: trecho de outro autor dentro do texto. Epígrafe: trecho no início, que anuncia o tema."},
+    {"pergunta": "Qual a diferença entre intertextualidade e plágio?", "resposta": "A intertextualidade quer que a fonte seja reconhecida. O plágio a esconde."},
+    {"pergunta": "Por que a publicidade recria obras famosas?", "resposta": "O reconhecimento imediato prende a atenção e empresta prestígio ao produto."}
+  ] },
+  { "area": 3, "nome": "Texto Publicitário", "flashcards": [
+    {"pergunta": "Como descobrir o público-alvo de um anúncio?", "resposta": "Pela linguagem, pelas pessoas e valores mostrados e pelo lugar onde foi publicado."},
+    {"pergunta": "O que um anúncio costuma vender além do produto?", "resposta": "Um valor: status, juventude, felicidade ou pertencimento. Geralmente fica implícito."},
+    {"pergunta": "Que 2 perguntas resolvem uma questão sobre campanha social?", "resposta": "Que comportamento ela quer mudar? Que recurso usa para isso (choque, empatia, dado, humor)?"},
+    {"pergunta": "Que funções da linguagem se juntam num slogan?", "resposta": "Conativa, para convencer, e poética, pelo jogo de sons e sentidos que facilita a memória."}
+  ] },
+  { "area": 3, "nome": "Texto Jornalístico", "flashcards": [
+    {"pergunta": "O que é o lide?", "resposta": "A abertura da notícia, que responde: o quê, quem, quando, onde, como e por quê."},
+    {"pergunta": "\"Homem morre em ação policial\" e \"Policial mata homem\": o que muda?", "resposta": "O destaque do agente. Mesmo ao informar, a escolha do sujeito e do verbo orienta a leitura."},
+    {"pergunta": "Para que o jornalista usa a fala de alguém entre aspas?", "resposta": "Para dar credibilidade e deixar claro que a responsabilidade é de quem falou."},
+    {"pergunta": "Qual a diferença entre editorial e artigo de opinião?", "resposta": "Editorial: posição do veículo, em geral sem assinatura. Artigo: posição de um autor, assinado."}
+  ] },
+  { "area": 3, "nome": "Tecnologias da informação e comunicação", "flashcards": [
+    {"pergunta": "O que é hipertexto?", "resposta": "Texto ligado a outros por links. A leitura deixa de ser linear, e o leitor escolhe o caminho."},
+    {"pergunta": "O que muda quando o usuário também produz conteúdo?", "resposta": "A informação se descentraliza e surgem novas vozes, mas cresce a necessidade de checar fontes."},
+    {"pergunta": "Por que o meme é considerado um gênero?", "resposta": "Tem forma reconhecível e função social: comentar algo com humor, recriando imagens e textos conhecidos."},
+    {"pergunta": "Que visão de tecnologia costuma aparecer na alternativa certa?", "resposta": "Nem vilã nem salvadora: ela amplia o acesso e traz riscos, conforme o uso."}
+  ] }
+]

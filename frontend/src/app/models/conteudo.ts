@@ -1,4 +1,4 @@
-import { Questao } from './questao';
+import { Flashcard } from './cronograma';
 
 export type ChaveAreaConteudo = 'linguagens' | 'humanas' | 'natureza' | 'matematica';
 
@@ -26,7 +26,7 @@ export interface PaginaConteudo {
   publicado: boolean;
   atualizadoEm: string | null;
   publicadoEm: string | null;
-  questao: Questao | null;
+  flashcards: Flashcard[];
   relacionados: ResumoConteudo[];
 }
 

@@ -48,8 +48,6 @@ public interface QuestaoGenRepository extends JpaRepository<QuestaoGen, Long> {
 
     List<QuestaoGen> findByDinamicaIsNotNullAndDataGreaterThanEqualAndDataLessThan(LocalDateTime inicio, LocalDateTime fim);
 
-    Optional<QuestaoGen> findFirstByAreaAndAssuntoAndModeloIaIsNotNullAndDataLessThanOrderByDataDesc(AreaEnum area, String assunto, LocalDateTime antes);
-
     List<QuestaoGen> findByAreaAndDataGreaterThanEqualAndDataLessThan(AreaEnum area, LocalDateTime inicio, LocalDateTime fim);
 
     @Query(value = "SELECT (SELECT count(*) FROM alternativas_geradas a2 WHERE a2.questao_id = q.id AND a2.id < a.id) " +

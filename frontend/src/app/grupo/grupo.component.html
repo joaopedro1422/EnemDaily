@@ -201,8 +201,8 @@
               <span class="linha-val">
                 @if (subiu[u.usuario]) { <ed-icone class="seta-sobe" nome="arrow-up" [tamanho]="14" /> }
                 @if (aba === 'hoje') {
+                  @if (valorExibido(u) > 0) { <span class="hoje-xp">{{ formatarNumero(valorExibido(u)) }} <small>XP</small></span> }
                   <ed-simbolo-dia class="hoje-sim" [cores]="cores(u)" [animar]="false" />
-                  <span class="hoje-xp">@if (valorExibido(u) > 0) { +{{ formatarNumero(valorExibido(u)) }} <small>XP</small> }</span>
                 } @else {
                   {{ formatarNumero(valorExibido(u)) }} <small>{{ unidade }}</small>
                 }

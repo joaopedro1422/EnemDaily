@@ -20,7 +20,7 @@
       <button type="button" (click)="irPara('resumo')">Resumo</button>
       <button type="button" (click)="irPara('como-cai')">Como cai no ENEM</button>
       @if (pagina.paraNaoErrar) { <button type="button" (click)="irPara('para-nao-errar')">Para não errar</button> }
-      @if (pagina.questao) { <button type="button" (click)="irPara('teste')">Teste seu conhecimento</button> }
+      @if (cards.length) { <button type="button" (click)="irPara('fixacao')">Fixação rápida</button> }
     </aside>
 
     <div class="art-corpo">
@@ -41,18 +41,18 @@
         </section>
       }
 
-      @if (pagina.questao) {
-        <section id="teste" class="art-sec">
-          <h2>Teste seu conhecimento</h2>
-          <p class="art-nota">Uma questão inédita no padrão do ENEM sobre {{ pagina.assunto }}. Marque uma alternativa e veja a resolução.</p>
-          <ed-questao-interativa [questao]="pagina.questao" [caderno]="'Caderno de ' + area.curto" [cor]="area.cor" [corTexto]="area.corTexto" (respondeu)="aoResponder($event)" />
+      @if (cards.length) {
+        <section id="fixacao" class="art-sec">
+          <h2>Fixação rápida</h2>
+          <app-fixacao [cards]="cards" (concluiu)="concluiuCards = true" />
         </section>
       }
 
       @if (logado && !previa && estudado !== null) {
-        <div class="art-estudo" [class.on]="estudado">
-          <button type="button" class="art-estudo-btn" [attr.aria-pressed]="estudado" (click)="clicouEstudado()">
-            <span class="art-estudo-marca">@if (estudado) { <ed-icone nome="check" [tamanho]="13" /> }</span>
+        <div class="art-estudo" [class.on]="estudado" [class.travado]="travado">
+          <button type="button" class="art-estudo-btn" [attr.aria-pressed]="estudado" [attr.aria-disabled]="travado" (click)="clicouEstudado()">
+            @if (travado) { <ed-icone nome="lock" [tamanho]="17" /> }
+            @else { <span class="art-estudo-marca">@if (estudado) { <ed-icone nome="check" [tamanho]="13" /> }</span> }
             {{ estudado ? 'Estudado' : 'Marcar como estudado' }}
           </button>
           @if (estudado && marcouAgora && !salvandoEstudo) {
@@ -61,10 +61,10 @@
         </div>
       }
 
-      <aside class="art-cta" [class.depois]="respondeu" aria-label="Desafio diário do enem.daily">
+      <aside class="art-cta" [class.depois]="concluiuCards" aria-label="Desafio diário do enem.daily">
         <div class="art-cta-txt">
           <span class="art-cta-rot">Desafio diário enem<span class="pt"></span>daily</span>
-          <h2>{{ respondeu ? 'Gostou? Todo dia tem 4 questões como essa.' : 'Treine todo dia com questões como essa.' }}</h2>
+          <h2>Agora treine com questões.</h2>
           <p>Uma questão inédita de cada área do ENEM por dia, com resolução comentada, XP a cada acerto e uma animação de campus universitário que evolui a cada acerto seu. Dá para disputar com os amigos.</p>
         </div>
         @if (previa) {

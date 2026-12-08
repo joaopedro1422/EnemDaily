@@ -47,7 +47,7 @@ export class ConteudosIndiceComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.seo.aplicar({
       titulo: 'Conteúdos para o ENEM: resumos e como cada assunto cai na prova',
-      descricao: 'Resumos de cada assunto do ENEM, explicando como o tema cai na prova e os erros mais comuns, com questões inéditas para treinar.',
+      descricao: 'Resumos de cada assunto do ENEM, explicando como o tema cai na prova e os erros mais comuns, com flashcards para fixar.',
       caminho: '/conteudos'
     });
     this.conteudos.publicados().subscribe(l => { this.todos = l; this.carregando = false; });

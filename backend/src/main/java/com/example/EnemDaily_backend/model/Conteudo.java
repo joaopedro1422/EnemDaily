@@ -30,7 +30,9 @@ public class Conteudo {
     private String comoCai;
     @Column(columnDefinition = "TEXT")
     private String paraNaoErrar;
-    private Long questaoId;
+    /** JSON com os flashcards salvos pelo admin. Nulo: valem os do assunto em flashcards-conteudo.json. */
+    @Column(columnDefinition = "TEXT")
+    private String flashcards;
     private boolean publicado;
     private String modeloIa;
     private LocalDateTime criadoEm;

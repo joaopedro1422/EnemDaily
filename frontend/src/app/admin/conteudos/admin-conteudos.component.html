@@ -68,6 +68,9 @@
         @if (ocupado === 'gerando') {
           <div class="ed-aviso"><ed-carregando [mini]="true" />Escrevendo o conteúdo com IA. Leva de 30 segundos a 2 minutos.</div>
         }
+        @if (ocupado === 'cards') {
+          <div class="ed-aviso"><ed-carregando [mini]="true" />Escrevendo os cards com IA. Leva até 1 minuto.</div>
+        }
         @if (mensagem) { <p class="ed-ok">{{ mensagem }}</p> }
         @if (erro) { <p class="ed-erro">{{ erro }}</p> }
         @if (alterado) { <p class="ed-pendente">Alterações não salvas.</p> }
@@ -113,11 +116,32 @@
                 <span>Para não errar <small>lista &lt;ul&gt;&lt;li&gt;</small></span>
                 <textarea name="paraNaoErrar" rows="8" [(ngModel)]="campos.paraNaoErrar"></textarea>
               </label>
-              <p class="ed-questao">
-                <ed-icone nome="clipboard-list" [tamanho]="15" />
-                @if (pagina?.questao) { Questão de treino: {{ pagina!.questao!.assunto }} (gerada em dia anterior). }
-                @else { Ainda não há questão gerada desse assunto: a seção "Teste seu conhecimento" fica oculta até existir uma. }
-              </p>
+              @if (pagina && campos.flashcards) {
+                <section class="ed-cards">
+                  <header>
+                    <h3>Flashcards</h3>
+                    <button class="b b-sec" type="button" (click)="sugerirCards()" [disabled]="!!ocupado">
+                      <ed-icone nome="sparkles" [tamanho]="16" />{{ ocupado === 'cards' ? 'Gerando...' : 'Sugerir outros com IA' }}
+                    </button>
+                  </header>
+                  @for (f of campos.flashcards; track f; let i = $index) {
+                    <div class="ed-card">
+                      <label>
+                        <span>Pergunta <small [class.passou]="tamanho(f.pergunta) > 105">{{ tamanho(f.pergunta) }}/105</small></span>
+                        <input type="text" [ngModelOptions]="{ standalone: true }" [(ngModel)]="f.pergunta" />
+                      </label>
+                      <label>
+                        <span>Resposta <small [class.passou]="tamanho(f.resposta) > 150">{{ tamanho(f.resposta) }}/150</small></span>
+                        <textarea class="texto-normal" rows="2" [ngModelOptions]="{ standalone: true }" [(ngModel)]="f.resposta"></textarea>
+                      </label>
+                      <button class="ed-card-x" type="button" aria-label="Remover card" (click)="removerCard(i)"><ed-icone nome="trash-2" [tamanho]="16" /></button>
+                    </div>
+                  }
+                  @if (campos.flashcards.length < maxCards) {
+                    <button class="b b-sec ed-card-mais" type="button" (click)="adicionarCard()"><ed-icone nome="plus" [tamanho]="16" />Adicionar card</button>
+                  }
+                </section>
+              }
             </form>
           } @else if (previa) {
             <div class="ed-previa"><app-conteudo-artigo [pagina]="previa" [previa]="true" /></div>

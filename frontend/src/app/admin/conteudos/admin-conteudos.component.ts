@@ -4,11 +4,14 @@ import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AdminService } from '../../services/admin.service';
 import { AREAS_CONTEUDO, ChaveAreaConteudo, ItemConteudoAdmin, PaginaConteudo, infoAreaConteudo } from '../../models/conteudo';
+import { Flashcard } from '../../models/cronograma';
 import { IconeComponent } from '../../shared/icone/icone.component';
 import { CarregandoComponent } from '../../shared/carregando/carregando.component';
 import { ConteudoArtigoComponent } from '../../conteudos/artigo/conteudo-artigo.component';
 
-type Campos = Pick<PaginaConteudo, 'titulo' | 'seoTitulo' | 'seoDescricao' | 'resumo' | 'comoCai' | 'paraNaoErrar'>;
+type Textos = Pick<PaginaConteudo, 'titulo' | 'seoTitulo' | 'seoDescricao' | 'resumo' | 'comoCai' | 'paraNaoErrar'>;
+/** flashcards nulo: a página ainda não existe e vai nascer com os cards do assunto. */
+type Campos = Textos & { flashcards: Flashcard[] | null };
 
 @Component({
   selector: 'app-admin-conteudos',
@@ -22,6 +25,7 @@ export class AdminConteudosComponent implements OnInit {
 
   readonly areas = AREAS_CONTEUDO;
   readonly info = infoAreaConteudo;
+  readonly maxCards = 6;
   itens: ItemConteudoAdmin[] = [];
   area: ChaveAreaConteudo = 'linguagens';
   filtroStatus: '' | 'sem' | 'rascunho' | 'publicado' = '';
@@ -32,7 +36,7 @@ export class AdminConteudosComponent implements OnInit {
   original = JSON.stringify(this.campos);
   aba: 'editar' | 'previa' = 'editar';
   carregandoPagina = false;
-  ocupado: '' | 'gerando' | 'salvando' | 'publicando' | 'excluindo' = '';
+  ocupado: '' | 'gerando' | 'cards' | 'salvando' | 'publicando' | 'excluindo' = '';
   mensagem = '';
   erro = '';
   confirmandoExclusao = false;
@@ -78,6 +82,29 @@ export class AdminConteudosComponent implements OnInit {
     this.executar('gerando', this.api.gerarConteudo(this.selecionado.assuntoId), 'Rascunho gerado. Revise e publique quando estiver bom.');
   }
 
+  sugerirCards() {
+    if (!this.selecionado || !this.pagina) return;
+    const { flashcards: _, ...textos } = this.campos;
+    if (Object.entries(textos).some(([k, v]) => v !== this.pagina![k as keyof Textos])) {
+      this.erro = 'Salve o texto antes: os cards são sugeridos a partir dele.';
+      return;
+    }
+    this.ocupado = 'cards';
+    this.mensagem = this.erro = '';
+    this.api.sugerirFlashcards(this.selecionado.assuntoId).subscribe({
+      next: cards => {
+        this.ocupado = '';
+        this.campos.flashcards = cards;
+        this.mensagem = 'Cards novos sugeridos. Eles só vão ao ar quando você salvar.';
+      },
+      error: e => { this.ocupado = ''; this.falhou(e); }
+    });
+  }
+
+  adicionarCard() { (this.campos.flashcards ??= []).push({ pergunta: '', resposta: '' }); }
+
+  removerCard(i: number) { this.campos.flashcards?.splice(i, 1); }
+
   salvar() {
     if (!this.selecionado) return;
     this.executar('salvando', this.api.salvarConteudo(this.selecionado.assuntoId, this.campos), 'Alterações salvas.');
@@ -114,9 +141,10 @@ export class AdminConteudosComponent implements OnInit {
   get previa(): PaginaConteudo | null {
     if (!this.selecionado) return null;
     return {
-      ...(this.pagina ?? { id: null, assuntoId: this.selecionado.assuntoId, publicado: false, atualizadoEm: new Date().toISOString(), publicadoEm: null, questao: null, relacionados: [] }),
+      ...(this.pagina ?? { id: null, assuntoId: this.selecionado.assuntoId, publicado: false, atualizadoEm: new Date().toISOString(), publicadoEm: null, relacionados: [] }),
       area: this.selecionado.area, assunto: this.selecionado.assunto, slug: this.selecionado.slug ?? '',
-      ...this.campos
+      ...this.campos,
+      flashcards: (this.campos.flashcards ?? []).filter(f => f.pergunta.trim() && f.resposta.trim())
     } as PaginaConteudo;
   }
 
@@ -137,7 +165,7 @@ export class AdminConteudosComponent implements OnInit {
 
   private receber(p: PaginaConteudo) {
     this.pagina = p;
-    this.campos = { titulo: p.titulo, seoTitulo: p.seoTitulo, seoDescricao: p.seoDescricao, resumo: p.resumo, comoCai: p.comoCai, paraNaoErrar: p.paraNaoErrar };
+    this.campos = { titulo: p.titulo, seoTitulo: p.seoTitulo, seoDescricao: p.seoDescricao, resumo: p.resumo, comoCai: p.comoCai, paraNaoErrar: p.paraNaoErrar, flashcards: (p.flashcards ?? []).map(f => ({ ...f })) };
     this.original = JSON.stringify(this.campos);
     this.atualizarItem(p);
   }
@@ -156,6 +184,6 @@ export class AdminConteudosComponent implements OnInit {
   }
 
   private vazio(): Campos {
-    return { titulo: '', seoTitulo: '', seoDescricao: '', resumo: '', comoCai: '', paraNaoErrar: '' };
+    return { titulo: '', seoTitulo: '', seoDescricao: '', resumo: '', comoCai: '', paraNaoErrar: '', flashcards: null };
   }
 }

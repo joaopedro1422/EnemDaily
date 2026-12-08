@@ -35,6 +35,7 @@ function pagina(base, { titulo, descricao, caminho, jsonLd, corpo }) {
 
 function artigo(p) {
   const rel = (p.relacionados || []).map(r => `<li><a href="/conteudos/${r.area}/${r.slug}">${esc(r.assunto)}</a></li>`).join('');
+  const cards = (p.flashcards || []).map(f => `<dt>${esc(f.pergunta)}</dt><dd>${esc(f.resposta)}</dd>`).join('');
   return `<main><article>
 <nav><a href="/conteudos">Conteúdos</a> › ${esc(AREAS[p.area] || '')}</nav>
 <h1>${esc(p.titulo || p.assunto)}</h1>
@@ -42,6 +43,7 @@ function artigo(p) {
 <section><h2>Resumo</h2>${p.resumo || ''}</section>
 <section><h2>Como cai no ENEM</h2>${p.comoCai || ''}</section>
 ${p.paraNaoErrar ? `<section><h2>Para não errar</h2>${p.paraNaoErrar}</section>` : ''}
+${cards ? `<section><h2>Fixação rápida</h2><dl>${cards}</dl></section>` : ''}
 ${rel ? `<nav><h2>Outros conteúdos</h2><ul>${rel}</ul></nav>` : ''}
 </article></main>`;
 }
@@ -75,7 +77,7 @@ async function main() {
       const itens = lista.map(c => `<li><a href="/conteudos/${c.area}/${c.slug}">${esc(c.assunto)}</a> — ${esc(c.descricao)}</li>`).join('');
       await gravar('/conteudos', pagina(base, {
         titulo: 'Conteúdos para o ENEM: resumos e como cada assunto cai na prova',
-        descricao: 'Resumos de cada assunto do ENEM, explicando como o tema cai na prova e os erros mais comuns, com questões inéditas para treinar.',
+        descricao: 'Resumos de cada assunto do ENEM, explicando como o tema cai na prova e os erros mais comuns, com flashcards para fixar.',
         caminho: '/conteudos',
         corpo: `<main><h1>Os assuntos do ENEM, do jeito que caem na prova</h1><ul>${itens}</ul></main>`
       }));

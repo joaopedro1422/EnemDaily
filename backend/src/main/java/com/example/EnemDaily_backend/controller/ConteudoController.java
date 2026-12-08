@@ -54,6 +54,13 @@ public class ConteudoController {
         return protegido(chave, req, () -> servico.gerar(assuntoId));
     }
 
+    /** Sugere flashcards novos para a página. Nada é salvo: quem decide é o admin, ao salvar. */
+    @PostMapping("/admin/conteudos/{assuntoId}/flashcards")
+    public ResponseEntity<?> gerarFlashcards(@RequestHeader(value = "X-Admin-Chave", required = false) String chave, HttpServletRequest req,
+                                             @PathVariable long assuntoId) {
+        return protegido(chave, req, () -> servico.gerarFlashcards(assuntoId));
+    }
+
     @PutMapping("/admin/conteudos/{assuntoId}")
     public ResponseEntity<?> salvar(@RequestHeader(value = "X-Admin-Chave", required = false) String chave, HttpServletRequest req,
                                     @PathVariable long assuntoId, @RequestBody ConteudoService.Edicao edicao) {

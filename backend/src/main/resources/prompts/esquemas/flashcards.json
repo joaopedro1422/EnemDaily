@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["flashcards"],
+  "properties": {
+    "flashcards": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["pergunta", "resposta"],
+        "properties": {
+          "pergunta": { "type": "string", "description": "Uma pergunta só, com até 105 caracteres. Texto simples, sem HTML." },
+          "resposta": { "type": "string", "description": "Resposta direta, com até 150 caracteres. Texto simples, sem HTML." }
+        }
+      }
+    }
+  }
+}

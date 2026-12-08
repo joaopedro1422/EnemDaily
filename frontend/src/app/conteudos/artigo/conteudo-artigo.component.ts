@@ -1,14 +1,15 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PaginaConteudo, infoAreaConteudo } from '../../models/conteudo';
+import { Flashcard } from '../../models/cronograma';
 import { IconeComponent } from '../../shared/icone/icone.component';
-import { QuestaoInterativaComponent } from '../../shared/questao/questao-interativa.component';
+import { FixacaoComponent } from './fixacao.component';
 import { PublicarDailyComponent } from '../../comunidade/daily/publicar-daily.component';
 
 @Component({
   selector: 'app-conteudo-artigo',
   standalone: true,
-  imports: [RouterLink, IconeComponent, QuestaoInterativaComponent, PublicarDailyComponent],
+  imports: [RouterLink, IconeComponent, FixacaoComponent, PublicarDailyComponent],
   templateUrl: './conteudo-artigo.component.html',
   styleUrl: './conteudo-artigo.component.css'
 })
@@ -26,8 +27,11 @@ export class ConteudoArtigoComponent implements OnChanges {
 
   /** O "Publicar no Daily" só aparece logo depois de marcar, não para quem volta a uma página já estudada. */
   marcouAgora = false;
-  respondeu = false;
-  acertou = false;
+  cards: Flashcard[] = [];
+  /** Soube todos os cards: libera o "Marcar como estudado". */
+  concluiuCards = false;
+
+  get travado(): boolean { return !this.estudado && this.cards.length > 0 && !this.concluiuCards; }
 
   get area() { return infoAreaConteudo(this.pagina.area); }
 
@@ -43,17 +47,19 @@ export class ConteudoArtigoComponent implements OnChanges {
   }
 
   ngOnChanges(m: SimpleChanges) {
-    if (m['pagina'] && !m['pagina'].firstChange) this.marcouAgora = false;
+    if (!m['pagina']) return;
+    const antes = m['pagina'].previousValue as PaginaConteudo | undefined;
+    // Na prévia do admin a página é remontada a todo momento: os cards só recomeçam quando mudam.
+    if (antes?.slug === this.pagina.slug && JSON.stringify(antes?.flashcards) === JSON.stringify(this.pagina.flashcards)) return;
+    this.cards = this.pagina.flashcards ?? [];
+    this.marcouAgora = this.concluiuCards = false;
   }
 
   clicouEstudado() {
+    if (this.travado) { this.irPara('fixacao'); return; }
+    if (this.estudado) this.concluiuCards = true;
     this.marcouAgora = !this.estudado;
     this.alternarEstudado.emit();
-  }
-
-  aoResponder(acertou: boolean) {
-    this.respondeu = true;
-    this.acertou = acertou;
   }
 
   irPara(id: string) {

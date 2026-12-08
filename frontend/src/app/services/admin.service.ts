@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { APIURL } from '../models/Environment';
 import { ItemConteudoAdmin, PaginaConteudo } from '../models/conteudo';
+import { Flashcard } from '../models/cronograma';
 import { CampanhaAnuncio, EspacoAnuncioPainel } from '../models/anuncio';
 
 export interface MarcoRetencao { dia: number; base: number; voltaram: number; }
@@ -121,8 +122,13 @@ export class AdminService {
     return this.http.post<PaginaConteudo>(`${this.base}/conteudos/${assuntoId}/gerar`, null, { headers: this.headers });
   }
 
-  salvarConteudo(assuntoId: number, c: Partial<PaginaConteudo>): Observable<PaginaConteudo> {
-    const corpo = { titulo: c.titulo, seoTitulo: c.seoTitulo, seoDescricao: c.seoDescricao, resumo: c.resumo, comoCai: c.comoCai, paraNaoErrar: c.paraNaoErrar };
+  /** Sugestões da IA: nada é salvo até o admin clicar em Salvar. */
+  sugerirFlashcards(assuntoId: number): Observable<Flashcard[]> {
+    return this.http.post<Flashcard[]>(`${this.base}/conteudos/${assuntoId}/flashcards`, null, { headers: this.headers });
+  }
+
+  salvarConteudo(assuntoId: number, c: Omit<Partial<PaginaConteudo>, 'flashcards'> & { flashcards: Flashcard[] | null }): Observable<PaginaConteudo> {
+    const corpo = { titulo: c.titulo, seoTitulo: c.seoTitulo, seoDescricao: c.seoDescricao, resumo: c.resumo, comoCai: c.comoCai, paraNaoErrar: c.paraNaoErrar, flashcards: c.flashcards };
     return this.http.put<PaginaConteudo>(`${this.base}/conteudos/${assuntoId}`, corpo, { headers: this.headers });
   }
 

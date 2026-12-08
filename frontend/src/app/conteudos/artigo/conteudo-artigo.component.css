@@ -17,7 +17,6 @@
 
 .art-sec h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 25px; font-weight: 800; letter-spacing: -.025em; line-height: 1.2; }
 .art-sec h2 ed-icone { color: var(--ct); }
-.art-nota { margin: -4px 0 16px; font-size: 15px; line-height: 1.55; color: var(--ed-tinta-2); }
 
 .art-texto { font-family: var(--ed-fonte-leitura); font-size: 18px; line-height: 1.8; color: var(--ed-tinta); overflow-wrap: anywhere; }
 .art-texto ::ng-deep :is(p, ul, ol) { margin: 0 0 18px; }
@@ -76,4 +75,5 @@
 .art-estudo-marca { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid currentColor; }
 .art-estudo.on .art-estudo-btn { background: var(--ed-ok); color: #FFFFFF; }
 .art-estudo.on .art-estudo-marca { border-color: #FFFFFF; background: #FFFFFF; color: var(--ed-ok); }
+.art-estudo.travado .art-estudo-btn { border-color: var(--ed-pauta-forte); background: var(--ed-fundo-2); color: var(--ed-tinta-3); }
 @media (max-width: 480px) { .art-estudo-btn { width: 100%; } }
