@@ -4,6 +4,7 @@ import com.example.EnemDaily_backend.DTO.comunidade.ComunidadeDTOs;
 import com.example.EnemDaily_backend.DTO.comunidade.DailyDTOs;
 import com.example.EnemDaily_backend.model.Usuario;
 import com.example.EnemDaily_backend.service.ComunidadeService;
+import com.example.EnemDaily_backend.service.CutucadaService;
 import com.example.EnemDaily_backend.service.DailyService;
 import com.example.EnemDaily_backend.service.DueloService;
 import com.example.EnemDaily_backend.service.RegraException;
@@ -23,12 +24,15 @@ public class ComunidadeController {
     private final DueloService duelos;
     private final VisitaService visitas;
     private final DailyService dailys;
+    private final CutucadaService cutucadas;
 
-    public ComunidadeController(ComunidadeService comunidade, DueloService duelos, VisitaService visitas, DailyService dailys) {
+    public ComunidadeController(ComunidadeService comunidade, DueloService duelos, VisitaService visitas, DailyService dailys,
+                                CutucadaService cutucadas) {
         this.comunidade = comunidade;
         this.duelos = duelos;
         this.visitas = visitas;
         this.dailys = dailys;
+        this.cutucadas = cutucadas;
     }
 
     private static Usuario eu(Authentication a) {
@@ -64,6 +68,18 @@ public class ComunidadeController {
     @PostMapping("/comunidade/visitas/lidas")
     public ResponseEntity<Void> visitasLidas(@RequestBody ComunidadeDTOs.LerVisitas corpo, Authentication a) {
         visitas.marcarLidas(eu(a), corpo == null ? null : corpo.ate());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/comunidade/cutucadas/{usuario}")
+    public ResponseEntity<Void> cutucar(@PathVariable String usuario, Authentication a) {
+        cutucadas.cutucar(eu(a), comunidade.porArroba(usuario));
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/comunidade/cutucadas/vistas")
+    public ResponseEntity<Void> cutucadasVistas(@RequestBody ComunidadeDTOs.VerCutucadas corpo, Authentication a) {
+        cutucadas.marcarVistas(eu(a), corpo == null ? null : corpo.ids());
         return ResponseEntity.noContent().build();
     }
 

@@ -1,0 +1,18 @@
+@if (lista.length) {
+  <aside class="cu" role="status">
+    <div class="cu-topo">
+      <span class="cu-avs">@for (a of autores; track a.id) { <i><ed-avatar [valor]="a.avatar" [nome]="a.nome || a.usuario" [tamanho]="46" [encher]="true" /></i> }</span>
+      <span class="cu-texto"><b>{{ titulo }}</b><small>Responda o desafio de hoje</small></span>
+      <button class="cu-x" type="button" (click)="fechar()" aria-label="Fechar"><ed-icone nome="x" [tamanho]="18" /></button>
+    </div>
+    @if (erro) { <p class="cu-erro" role="alert">{{ erro }}</p> }
+    @if (devolver.length || !naHome) {
+      <div class="cu-acoes">
+        @if (devolver.length) {
+          <button class="cu-sec" type="button" (click)="cutucarDeVolta()" [disabled]="ocupado || devolvida"><ed-icone [nome]="devolvida ? 'check' : 'pointer'" [tamanho]="16" />{{ devolvida ? 'Cutucado' : 'Cutucar de volta' }}</button>
+        }
+        @if (!naHome) { <button class="cu-pri" type="button" (click)="responder()">Responder</button> }
+      </div>
+    }
+  </aside>
+}

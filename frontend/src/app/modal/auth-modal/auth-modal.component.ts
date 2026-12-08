@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, HostListener, OnDestroy, OnInit, Output, QueryList, ViewChildren } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, QueryList, ViewChildren } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AvatarComponent } from '../../shared/avatar/avatar.component';
 import { ConfigAvatar, TINTAS, avatarPadrao, gravarAvatar } from '../../shared/avatar/avatar';
@@ -17,6 +17,8 @@ type Modo = 'login' | 'cadastro' | 'avatar' | 'rec-email' | 'rec-codigo' | 'rec-
   styleUrl: './auth-modal.component.css'
 })
 export class AuthModalComponent implements OnInit, OnDestroy {
+  /** Quem abriu o cadastro já tem a própria recepção (a chegada ao grupo): sem música nem aviso aqui. */
+  @Input() semBoasVindas = false;
   @Output() close = new EventEmitter<void>();
   @ViewChildren('codigoInput') inputs!: QueryList<ElementRef<HTMLInputElement>>;
 
@@ -162,7 +164,7 @@ export class AuthModalComponent implements OnInit, OnDestroy {
   async registrar() {
     if (this.carregando || !this.usuarioOk) return;
     this.carregando = true;
-    try {
+    if (!this.semBoasVindas) try {
       this.musica.volume = 0;
       await this.musica.play();
       this.audioLiberado = true;
@@ -171,7 +173,7 @@ export class AuthModalComponent implements OnInit, OnDestroy {
       next: () => {
         this.carregando = false;
         this.fechar();
-        setTimeout(() => {
+        if (!this.semBoasVindas) setTimeout(() => {
           if (this.audioLiberado) {
             this.musica.currentTime = 0;
             this.musica.volume = 1;

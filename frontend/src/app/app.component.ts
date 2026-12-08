@@ -1,4 +1,5 @@
 import { DueloAvisosComponent } from './modal/duelo-avisos/duelo-avisos.component';
+import { CutucadaAvisoComponent } from './modal/cutucada-aviso/cutucada-aviso.component';
 import { Component, inject } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { NavigationEnd, NavigationStart, Router, RouterOutlet } from '@angular/router';
@@ -12,7 +13,7 @@ import { PwaService } from './services/pwa.service';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, AsyncPipe, HeaderComponent, RelatorioSemanalFabComponent, AuthModalComponent, DueloAvisosComponent],
+  imports: [RouterOutlet, AsyncPipe, HeaderComponent, RelatorioSemanalFabComponent, AuthModalComponent, DueloAvisosComponent, CutucadaAvisoComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })

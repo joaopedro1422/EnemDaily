@@ -239,13 +239,13 @@ public class DueloService {
     }
 
     @Transactional
-    public ComunidadeDTOs.Notificacoes notificacoes(Usuario eu, long amizades) {
+    public ComunidadeDTOs.Notificacoes notificacoes(Usuario eu, long amizades, List<ComunidadeDTOs.Cutucada> cutucadas) {
         ComunidadeDTOs.Duelos tudo = listar(eu);
         LocalDate limite = hoje().minusDays(7);
         List<ComunidadeDTOs.Duelo> resultados = tudo.historico().stream()
                 .filter(d -> !d.visto() && !LocalDate.parse(d.dia()).isBefore(limite)).toList();
         List<ComunidadeDTOs.Duelo> hoje = tudo.agendados().stream().filter(d -> "AO_VIVO".equals(d.status())).toList();
-        return new ComunidadeDTOs.Notificacoes(amizades, tudo.recebidos().size(), tudo.recebidos(), resultados, hoje);
+        return new ComunidadeDTOs.Notificacoes(amizades, tudo.recebidos().size(), tudo.recebidos(), resultados, hoje, cutucadas);
     }
 
     @Transactional

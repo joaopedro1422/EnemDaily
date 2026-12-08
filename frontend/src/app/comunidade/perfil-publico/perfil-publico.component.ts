@@ -13,8 +13,9 @@ import { IconeComponent } from '../../shared/icone/icone.component';
 import { CarregandoComponent } from '../../shared/carregando/carregando.component';
 import { EspadasComponent } from '../../shared/duelo/espadas.component';
 import { CampusComponent } from '../../shared/campus/campus.component';
+import { ExtrasCampus } from '../../shared/campus/especiais';
 import { DueloConviteComponent } from '../../modal/duelo-convite/duelo-convite.component';
-import { Progresso, TOTAL_PECAS, progressoDeColega, totalDePecas } from '../../shared/campus/campus';
+import { Progresso, TOTAL_PECAS, extrasDeColega, progressoDeColega, totalDePecas } from '../../shared/campus/campus';
 import { formatarNumero } from '../../shared/dia';
 import { CapaComponent } from '../../shared/capas/capa.component';
 import { lerAvatar } from '../../shared/avatar/avatar';
@@ -44,9 +45,12 @@ export class PerfilPublicoComponent implements OnInit, OnDestroy {
   carregando = true;
   ocupado = false;
   menu = false;
+  menuX = 0;
+  menuLargura = 240;
   confirmarBloqueio = false;
   desafiando: UsuarioMini | null = null;
   progresso: Progresso | null = null;
+  extras: ExtrasCampus | null = null;
   pecas = 0;
   emblemas = 0;
   estante: { e: Emblema; ganho: boolean }[] = [];
@@ -87,6 +91,7 @@ export class PerfilPublicoComponent implements OnInit, OnDestroy {
         this.perfil = p;
         this.carregando = false;
         this.progresso = p.podeVerCampus ? progressoDeColega(p) : null;
+        this.extras = p.podeVerCampus ? extrasDeColega(p) : null;
         this.pecas = this.progresso ? totalDePecas(this.progresso) : 0;
         const ganhos = (p.emblemas ?? '').split('|').filter(Boolean);
         this.emblemas = ganhos.length;
@@ -116,6 +121,25 @@ export class PerfilPublicoComponent implements OnInit, OnDestroy {
   recusarDuelo() { const d = this.perfil?.dueloAtivo; if (d) this.executar(this.comunidade.recusarDuelo(d.id)); }
   cancelarDuelo() { const d = this.perfil?.dueloAtivo; if (d) this.executar(this.comunidade.cancelarDuelo(d.id)); }
 
+  // O botão muda de lugar quando a linha quebra no celular: o menu alinha à direita dele, mas nunca sai da tela.
+  abrirMenu(e: MouseEvent) {
+    if (this.menu) { this.menu = false; return; }
+    const b = (e.currentTarget as HTMLElement).getBoundingClientRect(), tela = document.documentElement.clientWidth, folga = 16;
+    this.menuLargura = Math.min(240, tela - folga * 2);
+    this.menuX = Math.max(folga, Math.min(b.right, tela - folga) - this.menuLargura) - b.left;
+    this.menu = true;
+  }
+
+  cutucar() {
+    const p = this.perfil;
+    if (!p || p.cutucada !== 'PODE' || this.ocupado) return;
+    this.ocupado = true; this.erro = '';
+    this.comunidade.cutucar(p.usuario).subscribe({
+      next: () => { this.ocupado = false; p.cutucada = 'FEITA'; },
+      error: e => { this.ocupado = false; this.menu = false; this.erro = this.comunidade.erro(e); }
+    });
+  }
+
   desafiar() { if (this.mini && this.perfil?.podeDesafiar) this.desafiando = this.mini; }
   aoEnviar() { this.carregar(); }
 
@@ -125,6 +149,9 @@ export class PerfilPublicoComponent implements OnInit, OnDestroy {
   voltar() { history.length > 1 ? history.back() : this.router.navigate(['/amigos']); }
 
   porcentagem(a: number, b: number) { const t = a + b; return t ? Math.round((a / t) * 100) : 50; }
+
+  @HostListener('window:resize')
+  aoMudarTela() { this.menu = false; }
 
   @HostListener('document:click', ['$event'])
   fora(e: MouseEvent) { if (this.menu && !(e.target as HTMLElement).closest('.pp-menu')) this.menu = false; }

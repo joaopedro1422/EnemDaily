@@ -1,0 +1,16 @@
+<div class="cena" (click)="pular()">
+  <div class="fundo"></div>
+  <div class="x anel2"></div>
+  <div class="x anel"></div>
+  <div class="x clarao"></div>
+  <div class="x onda"></div>
+  <div class="x onda2"></div>
+  <img class="x foto" [src]="img" alt="" />
+  <div class="x nome">{{ nome }}</div>
+  @for (m of roda; track m.usuario) {
+    <div class="x ator colega"><i class="aro"></i><ed-avatar [valor]="m.avatar" [nome]="m.usuario" [tamanho]="52" [encher]="true" /></div>
+  }
+  @for (c of areas; track c) { <div class="x ponto" [style.background]="c"></div> }
+  <div class="x ator eu"><i class="halo"></i><i class="aro"></i><ed-avatar [valor]="euAvatar" [nome]="euNome" [tamanho]="52" [encher]="true" /></div>
+  <p class="x txt" role="status">Você é o<b>{{ numero }}º membro</b></p>
+</div>

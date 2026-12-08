@@ -60,6 +60,12 @@ export class ComunidadeService {
   lerVisitas(ate: string): Observable<void> {
     return this.http.post<void>(`${this.api}/comunidade/visitas/lidas`, { ate }, { headers: this.headers });
   }
+  cutucar(usuario: string): Observable<void> {
+    return this.http.post<void>(`${this.api}/comunidade/cutucadas/${encodeURIComponent(usuario)}`, {}, { headers: this.headers });
+  }
+  verCutucadas(ids: number[]): Observable<void> {
+    return this.http.put<void>(`${this.api}/comunidade/cutucadas/vistas`, { ids }, { headers: this.headers });
+  }
   dailys(): Observable<Dailys> {
     return this.http.get<Dailys>(`${this.api}/comunidade/daily`, { headers: this.headers });
   }

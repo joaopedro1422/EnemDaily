@@ -9,7 +9,7 @@ export const routes: Routes = [
   { path: 'desafio/historico/:id', loadComponent: () => import('./desafio/desafio.component').then(m => m.DesafioComponent) },
   { path: 'desafio/:area', loadComponent: () => import('./desafio/desafio.component').then(m => m.DesafioComponent) },
   { path: 'homeGrupos', loadComponent: () => import('./home-grupos/home-grupos.component').then(m => m.HomeGruposComponent) },
-  { path: 'convite/:id', redirectTo: ({ params }) => `/grupo/${params['id']}?convite` },
+  { path: 'convite/:id', redirectTo: ({ params, queryParams }) => `/grupo/${params['id']}?convite${queryParams['de'] ? '&de=' + encodeURIComponent(queryParams['de']) : ''}` },
   { path: 'grupo/:id', loadComponent: () => import('./grupo/grupo.component').then(m => m.GrupoComponent) },
   { path: 'progresso', loadComponent: () => import('./university/university.component').then(m => m.UniversityComponent) },
   { path: 'estatisticas/assunto', loadComponent: () => import('./estatisticas-page/assunto-questoes/assunto-questoes.component').then(m => m.AssuntoQuestoesComponent) },

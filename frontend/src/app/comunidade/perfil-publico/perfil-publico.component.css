@@ -47,10 +47,14 @@
 .pp-escola ed-icone { flex: none; color: var(--ed-caneta-texto); }
 .pp-escola span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .pp-mais { width: 48px; height: 48px; border-radius: 14px; border: 1.5px solid var(--ed-pauta-forte); background: var(--ed-folha); color: var(--ed-tinta-2); display: grid; place-items: center; cursor: pointer; }
-.pp-menu-lista { position: absolute; right: 0; bottom: calc(100% + 6px); z-index: 10; min-width: 220px; display: grid; padding: 6px; border-radius: 16px; background: var(--ed-folha); border: 1px solid var(--ed-pauta); box-shadow: var(--ed-sombra); animation: pp-menu 180ms var(--ed-curva) both; }
+.pp-menu-lista { position: absolute; bottom: calc(100% + 6px); z-index: 10; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); padding: 6px; border-radius: 16px; background: var(--ed-folha); border: 1px solid var(--ed-pauta); box-shadow: var(--ed-sombra); animation: pp-menu 180ms var(--ed-curva) both; }
 @keyframes pp-menu { from { transform: translateY(4px); opacity: 0; } }
 .pp-menu-lista button { display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; font: 600 14.5px var(--ed-fonte); color: var(--ed-tinta); text-align: left; cursor: pointer; }
 .pp-menu-lista button:hover { background: var(--ed-fundo-2); }
+.pp-menu-lista ed-icone { flex: none; }
+.pp-menu-lista span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pp-menu-lista .cutucar { color: var(--ed-caneta-texto); font-weight: 700; }
+.pp-menu-lista .feita { color: var(--ed-tinta-2); cursor: default; background: transparent; }
 .pp-menu-lista .perigo { color: var(--ed-erro); }
 
 .pp-motivo { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; color: var(--ed-tinta-2); }

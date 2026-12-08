@@ -100,6 +100,15 @@ export function progressoDeColega(u: ColegaComAcertos | null | undefined): Progr
   });
 }
 
+/** Upgrades e terrenos extras (lazer, praça de alimentação, hospital...) do campus de outra pessoa. */
+export function extrasDeColega(u: ColegaComAcertos & { xpTotal?: number }): ExtrasCampus {
+  return {
+    acertos: (u.acertosLinguagens ?? 0) + (u.acertosHumanas ?? 0) + (u.acertosNaturezas ?? 0) + (u.acertosExatas ?? 0),
+    diasAtivos: u.diasAtivos ?? 0,
+    xp: u.xpTotal ?? 0,
+  };
+}
+
 export const totalDePecas = (p: Progresso) => ORDEM_TRILHAS.reduce((s, t) => s + p[t], 0);
 export const proximaPeca = (t: Trilha, p: Progresso): Peca | null => TRILHAS[t][p[t]] ?? null;
 export const ultimaPeca = (t: Trilha, p: Progresso): Peca | null => (p[t] > 0 ? TRILHAS[t][p[t] - 1] : null);

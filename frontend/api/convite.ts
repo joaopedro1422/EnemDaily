@@ -23,7 +23,7 @@ export default async function handler(req: Request): Promise<Response> {
   if (!UUID.test(id)) return Response.redirect(new URL('/', url.origin), 302);
 
   const g = await dadosConvite(id, de);
-  const destino = `/grupo/${id}?convite`;
+  const destino = `/grupo/${id}?convite${de ? `&de=${encodeURIComponent(de)}` : ''}`;
   const membros = g?.membros ?? 0;
   const titulo = g ? `${g.nome} · grupo no enem.daily` : 'Convite para um grupo no enem.daily';
   const descricao = g

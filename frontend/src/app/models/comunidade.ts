@@ -59,6 +59,8 @@ export interface PerfilPublico {
   escola: string | null;
   /** Total de visitas ao perfil, só no próprio perfil. */
   visitas: number | null;
+  /** Cutucar o amigo: PODE, FEITA (já cutucou hoje) ou null, quando a opção não aparece. */
+  cutucada: 'PODE' | 'FEITA' | null;
 }
 
 /** Visitas ao perfil que o dono ainda não viu: até 6 visitantes, quantos são ao todo e até quando marcar como lidas. */
@@ -75,7 +77,9 @@ export interface Solicitacoes {
 
 export interface Duelos { recebidos: Duelo[]; enviados: Duelo[]; agendados: Duelo[]; historico: Duelo[]; geral: Placar; }
 
-export interface Notificacoes { amizades: number; duelos: number; convites: Duelo[]; resultados: Duelo[]; hoje: Duelo[]; }
+export interface Notificacoes { amizades: number; duelos: number; convites: Duelo[]; resultados: Duelo[]; hoje: Duelo[]; cutucadas?: Cutucada[]; }
+
+export interface Cutucada { id: number; autor: UsuarioMini; podeDevolver: boolean; }
 
 export interface Privacidade { perfilPrivado: boolean; duelosSoAmigos: boolean; }
 

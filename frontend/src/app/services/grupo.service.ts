@@ -28,6 +28,11 @@ export class GrupoService {
     return this.http.get<Grupo>(`${this.apiUrl}/${idGrupo}`).pipe(tap(res => console.log(res)));
   }
 
+  /** Prévia pública do convite; convidadoPor é o primeiro nome de quem mandou o link, se for do grupo. */
+  getConvite(idGrupo: string, de: string) {
+    return this.http.get<{ convidadoPor: string | null }>(`${this.apiUrl}/${idGrupo}/convite`, { params: { de } });
+  }
+
   getMeusGrupos(): Observable<GrupoResumido[]> {
     const headers = new HttpHeaders({ Authorization: `Bearer ${localStorage.getItem('tokenUser')}` });
     return this.http.get<GrupoResumido[]>(`${this.apiUrl}/meus`, { headers });

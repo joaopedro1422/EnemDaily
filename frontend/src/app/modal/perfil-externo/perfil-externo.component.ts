@@ -7,11 +7,12 @@ import { ComunidadeService } from '../../services/comunidade.service';
 import { Emblema, EMBLEMAS_MOCK, Usuario } from '../../models/usuario';
 import { UsuarioGrupo } from '../../models/grupo';
 import { CampusComponent } from '../../shared/campus/campus.component';
+import { ExtrasCampus } from '../../shared/campus/especiais';
 import { IconeComponent } from '../../shared/icone/icone.component';
 import { EmblemaComponent } from '../../shared/emblemas/emblema.component';
 import { nomeDoEmblema } from '../../shared/emblemas/emblemas';
 import { formatarNumero } from '../../shared/dia';
-import { Progresso, TOTAL_PECAS, progressoDeColega, progressoDoUsuario, totalDePecas } from '../../shared/campus/campus';
+import { Progresso, TOTAL_PECAS, extrasDeColega, progressoDeColega, progressoDoUsuario, totalDePecas } from '../../shared/campus/campus';
 
 interface Trofeu {
   emblema: Emblema;
@@ -38,6 +39,7 @@ export class PerfilExternoComponent implements OnInit, OnDestroy {
   dias = 0;
   proprio = false;
   progresso: Progresso = progressoDoUsuario(null);
+  extrasColega: ExtrasCampus | null = null;
   pecas = 0;
   trofeus: Trofeu[] = [];
   colunas = 4;
@@ -65,6 +67,7 @@ export class PerfilExternoComponent implements OnInit, OnDestroy {
       this.xp = u.xpTotal;
       this.dias = u.sequenciaAtual;
       this.progresso = progressoDeColega(u);
+      this.extrasColega = extrasDeColega(u);
       emblemas = u.emblemas ?? '';
     } else if (this.usuarioSessao) {
       const u = this.usuarioSessao;

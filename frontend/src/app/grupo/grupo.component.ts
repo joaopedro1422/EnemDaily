@@ -1,5 +1,7 @@
 import { AvatarComponent } from '../shared/avatar/avatar.component';
 import { ChangeDetectorRef, Component, ElementRef, HostListener, NgZone, OnDestroy, OnInit } from '@angular/core';
+import { Location } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AtividadeRecente, Grupo, UsuarioGrupo } from '../models/grupo';
@@ -10,6 +12,7 @@ import { GrupoService } from '../services/grupo.service';
 import { AuthServiceService } from '../services/auth-service.service';
 import { AuthModalComponent } from '../modal/auth-modal/auth-modal.component';
 import { PodioMensalComponent } from '../modal/podio-mensal/podio-mensal.component';
+import { ChegadaGrupoComponent } from './chegada/chegada-grupo.component';
 import { GrupoConfigComponent } from '../modal/grupo-config/grupo-config.component';
 import { Alert } from '../alerts';
 import { CarregandoComponent } from '../shared/carregando/carregando.component';
@@ -35,7 +38,7 @@ const TEMPO_DESTAQUE = 6500;
 
 @Component({
   selector: 'app-grupo',
-  imports: [AvatarComponent, AuthModalComponent, PodioMensalComponent, GrupoConfigComponent, IconeComponent, CarregandoComponent, SimboloDiaComponent],
+  imports: [AvatarComponent, AuthModalComponent, ChegadaGrupoComponent, PodioMensalComponent, GrupoConfigComponent, IconeComponent, CarregandoComponent, SimboloDiaComponent],
   templateUrl: './grupo.component.html',
   styleUrl: './grupo.component.css'
 })
@@ -50,7 +53,14 @@ export class GrupoComponent implements OnInit, OnDestroy {
   mostrarConvite = false;
   entrando = false;
   msgErro = '';
-  saindoConvite = false;
+  /** A cena da chegada está no ar: a página do grupo já existe atrás do convite. */
+  chegando = false;
+  /** Quem mandou o link (?de=), se for do grupo. */
+  convidou: { nome: string; avatar: string; usuario: string } | null = null;
+  temConvidante = false;
+  /** Quem aparece no círculo da chegada, fixado na entrada (o ranking pode mudar ao vivo no meio da cena). */
+  roda: UsuarioGrupo[] = [];
+  private entrarDepois = false;
 
   aba: Aba = 'geral';
   readonly abas: { chave: Aba; nome: string; icone: string }[] = [
@@ -91,14 +101,15 @@ export class GrupoComponent implements OnInit, OnDestroy {
   private relogioDestaque: any;
   private toqueX: number | null = null;
   private musica = new Audio('som-grupo.mp3');
-  private audioLiberado = false;
+  private tocando = false;
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private grupoService: GrupoService,
     private authService: AuthServiceService,
-    private host: ElementRef<HTMLElement>,
+    readonly host: ElementRef<HTMLElement>,
+    private location: Location,
     private cdr: ChangeDetectorRef,
     private zone: NgZone
   ) {}
@@ -155,16 +166,20 @@ export class GrupoComponent implements OnInit, OnDestroy {
     const diasDeGrupo = (Date.now() - new Date(res.dtCriacao).getTime()) / 86400000;
     this.montarDestaques(diasDeGrupo);
 
+    this.buscarConvidante(res);
+
     this.subs.add(this.authService.usuario$.subscribe(u => {
       this.usuario = u;
       if (!u) {
         if (!this.isConvite) this.router.navigate(['/Home']);
         return;
       }
-      this.usuarioAdmin = res.idAdmin === u.id;
-      this.usuarioPresente = res.usuariogrupo.some(x => x.usuario === u.usuario);
-      if (!this.usuarioPresente) this.mostrarConvite = true;
-      if (!res.admVisivel) res.usuariogrupo = res.usuariogrupo.filter(x => !x.isAdm);
+      const g = this.grupo;
+      if (!g || this.entrando || this.chegando) return;
+      this.usuarioAdmin = g.idAdmin === u.id;
+      this.usuarioPresente = this.usuarioAdmin || g.usuariogrupo.some(x => x.usuario === u.usuario);
+      this.mostrarConvite = !this.usuarioPresente;
+      this.esconderAdmin(g);
       this.ordenar();
     }));
     this.ordenar();
@@ -183,6 +198,20 @@ export class GrupoComponent implements OnInit, OnDestroy {
     this.abrirStream();
     this.iniciarDestaques();
     this.carregando = false;
+  }
+
+  private esconderAdmin(g: Grupo) {
+    if (!g.admVisivel) g.usuariogrupo = g.usuariogrupo.filter(x => !x.isAdm);
+  }
+
+  /** "Bia te convidou": o primeiro nome vem da prévia do convite; sem ela, fica o @. */
+  private buscarConvidante(res: Grupo) {
+    const de = (this.route.snapshot.queryParamMap.get('de') ?? '').replace(/^@/, '').toLowerCase();
+    const quem = de && res.usuariogrupo.find(x => x.usuario.toLowerCase() === de);
+    if (!quem) return;
+    this.temConvidante = true;
+    const mostrar = (nome: string) => (this.convidou = { nome, avatar: quem.avatar, usuario: quem.usuario });
+    this.grupoService.getConvite(res.id, quem.usuario).subscribe({ next: c => mostrar(c.convidadoPor || '@' + quem.usuario), error: () => mostrar('@' + quem.usuario) });
   }
 
   valor(u: UsuarioGrupo, aba: Aba = this.aba): number {
@@ -507,44 +536,105 @@ export class GrupoComponent implements OnInit, OnDestroy {
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
   }
 
-  async entrarNoGrupo() {
+  /** O navegador só deixa tocar som depois de um toque: aproveita o do botão, sem segurar a entrada. */
+  private liberarMusica() {
+    this.musica.volume = 0;
+    this.musica.play().then(() => { if (!this.tocando) this.musica.pause(); }).catch(() => {});
+  }
+
+  private tocarMusica() {
+    this.tocando = true;
+    this.musica.currentTime = 0;
+    this.musica.volume = 1;
+    this.musica.play().catch(() => {});
+  }
+
+  entrarNoGrupo() {
+    if (this.entrando || this.chegando) return;
+    this.msgErro = '';
+    this.liberarMusica();
     if (!this.usuario) {
+      this.entrarDepois = true;
       this.mostrarLogin = true;
       return;
     }
     this.entrando = true;
-    this.msgErro = '';
-    try {
-      this.musica.volume = 0;
-      await this.musica.play();
-      this.audioLiberado = true;
-    } catch {}
     this.grupoService.addUsuarioGrupo(this.idGrupo).subscribe({
-      next: res => {
-        this.entrando = false;
-        this.usuario?.grupos.push({ id: res.id, nome: res.nome, img: res.img, membros: res.usuariogrupo.length, publico: res.publico, naturezas: res.naturezas, humanas: res.humanas, linguagens: res.linguagens, exatas: res.exatas, posicao: res.usuariogrupo.length });
-        if (this.usuario) this.authService.atualizarUsuario(this.usuario);
-        this.grupo = res;
-        this.qntMembros = res.usuariogrupo.length;
-        this.usuarioPresente = true;
-        this.ordenar();
-        this.saindoConvite = true;
-        this.depois(() => {
-          this.mostrarConvite = false;
-          this.saindoConvite = false;
-          if (this.audioLiberado) {
-            this.musica.currentTime = 0;
-            this.musica.volume = 1;
-            this.musica.play().catch(() => {});
-          }
-          Alert.toast(`Bem-vindo(a) ao ${res.nome}!`);
-        }, 650);
-      },
-      error: () => {
-        this.entrando = false;
-        this.msgErro = 'Você já faz parte deste grupo.';
+      next: res => this.aoEntrar(res),
+      error: (err: HttpErrorResponse) => {
+        // já era do grupo (entrou por outro aparelho, por exemplo): é só abrir
+        if (err.status === 409 && /presente/.test(String(err.error))) {
+          this.grupoService.getGrupo(this.idGrupo).subscribe({ next: res => { this.receber(res); this.abrirGrupo(); }, error: () => this.falhou() });
+          return;
+        }
+        this.falhou(err.error?.erro === 'conta_demo' ? '' : undefined);
       }
     });
+  }
+
+  private falhou(msg = 'Não foi possível entrar agora. Tente de novo.') {
+    this.entrando = false;
+    this.msgErro = msg;
+  }
+
+  /** Quem tocou em entrar sem estar logado entra sozinho assim que fecha o login ou o cadastro. */
+  aoFecharLogin() {
+    this.mostrarLogin = false;
+    const entrar = this.entrarDepois && !!this.usuario && !this.usuario.demo && !this.usuarioPresente;
+    this.entrarDepois = false;
+    if (entrar) this.entrarNoGrupo();
+  }
+
+  private receber(res: Grupo) {
+    this.grupo = res;
+    this.qntMembros = res.usuariogrupo.length;
+    this.usuarioPresente = true;
+    this.esconderAdmin(res);
+    this.ordenar();
+  }
+
+  private aoEntrar(res: Grupo) {
+    const u = this.usuario;
+    const semCena = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.aba = 'geral';
+    this.receber(res);
+    this.roda = this.colegas.slice(0, 8);
+    this.chegando = !semCena;
+    if (u) {
+      const resumo = { id: res.id, nome: res.nome, img: res.img, membros: this.qntMembros, publico: res.publico, naturezas: res.naturezas, humanas: res.humanas, linguagens: res.linguagens, exatas: res.exatas, posicao: this.qntMembros };
+      u.grupos = [...(u.grupos ?? []).filter(g => g.id !== res.id), resumo];
+      this.authService.atualizarUsuario(u);
+    }
+    if (semCena) {
+      this.abrirGrupo();
+      this.tocarMusica();
+      Alert.toast(`Bem-vindo(a) ao ${res.nome}!`);
+    }
+  }
+
+  /** Tira o convite da frente. A barra de endereço perde o ?convite, para recarregar já no grupo. */
+  private abrirGrupo() {
+    this.entrando = false;
+    this.mostrarConvite = this.isConvite = false;
+    this.recontarMembros(this.qntMembros);
+    this.location.replaceState('/grupo/' + this.idGrupo);
+  }
+
+  readonly trocarPeloGrupo = () => {
+    this.abrirGrupo();
+    this.cdr.detectChanges();
+  };
+
+  aoComecarChegada() { this.tocarMusica(); }
+
+  aoTerminarChegada() { this.chegando = false; }
+
+  /** Durante a entrada o total já conta quem chegou; no convite continua o de antes. */
+  get membrosNoConvite(): number { return this.qntMembros - (this.chegando ? 1 : 0); }
+
+  /** O ranking sem quem está entrando: a pilha do convite e o círculo da chegada. */
+  get colegas(): UsuarioGrupo[] {
+    return this.ranking.filter(u => !this.ehEu(u));
   }
 
   sairDoGrupo() {

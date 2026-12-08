@@ -5,7 +5,7 @@
   <app-grupo-config [grupo]="grupo" [usuarioDemo]="!!usuario?.demo" [idUsuario]="usuario?.id" (close)="exibirConfig = false" (salvo)="aoSalvarConfig()" (removido)="aoRemoverMembro($event)" />
 }
 @if (mostrarLogin) {
-  <app-auth-modal (close)="mostrarLogin = false" />
+  <app-auth-modal [semBoasVindas]="true" (close)="aoFecharLogin()" />
 }
 
 @if (carregando) {
@@ -19,23 +19,30 @@
       <button class="btn-pri" type="button" (click)="voltar()">Ver meus grupos</button>
     </div>
   </main>
-} @else if (mostrarConvite) {
-  <main class="convite" [class.saindo]="saindoConvite">
+} @else {
+@if (mostrarConvite) {
+  <main class="convite">
     <div class="convite-card">
       <div class="convite-brilho" aria-hidden="true"></div>
       <img class="convite-img" [src]="grupo.img" alt="" />
-      <span class="convite-rotulo">Convite para competir</span>
+      @if (temConvidante) {
+        <span class="convite-de">
+          @if (convidou) { <span class="convite-de-chip"><ed-avatar [valor]="convidou.avatar" [nome]="convidou.usuario" [tamanho]="28" /><span><b>{{ convidou.nome }}</b> te convidou</span></span> }
+        </span>
+      } @else {
+        <span class="convite-rotulo">Convite para competir</span>
+      }
       <h1>{{ grupo.nome }}</h1>
       <div class="chips claros">
-        <span><ed-icone nome="users" [tamanho]="13" />{{ qntMembros }} {{ qntMembros === 1 ? 'membro' : 'membros' }}</span>
+        <span><ed-icone nome="users" [tamanho]="13" />{{ membrosNoConvite }} {{ membrosNoConvite === 1 ? 'membro' : 'membros' }}</span>
         <span><ed-icone nome="zap" [tamanho]="13" />{{ formatarNumero(mediaXp) }} XP de média</span>
       </div>
-      @if (ranking.length) {
+      @if (colegas.length) {
         <div class="pilha" aria-hidden="true">
-          @for (u of ranking.slice(0, 5); track u.usuario) {
+          @for (u of colegas.slice(0, 5); track u.usuario) {
             <span class="av"><ed-avatar [valor]="u.avatar" [nome]="u.usuario" [tamanho]="40" [encher]="true" /></span>
           }
-          @if (ranking.length > 5) { <span class="av mais">+{{ ranking.length - 5 }}</span> }
+          @if (colegas.length > 5) { <span class="av mais">+{{ colegas.length - 5 }}</span> }
         </div>
       }
       <p>Responda o desafio diário e dispute o topo do ranking com o grupo.</p>
@@ -45,8 +52,13 @@
       @if (msgErro) { <p class="convite-erro">{{ msgErro }}</p> }
     </div>
   </main>
-} @else {
-<main class="gp">
+}
+@if (chegando) {
+  <app-chegada-grupo [raiz]="host.nativeElement" [nome]="grupo.nome" [img]="grupo.img" [roda]="roda" [euAvatar]="usuario?.avatar ?? ''" [euNome]="usuario?.usuario ?? ''" [numero]="qntMembros"
+                     [trocar]="trocarPeloGrupo" (comecou)="aoComecarChegada()" (fim)="aoTerminarChegada()" />
+}
+@if (!mostrarConvite || chegando) {
+<main class="gp" [class.atras]="mostrarConvite" [attr.aria-hidden]="mostrarConvite || null">
 
   <header class="hero">
     <div class="hero-barra">
@@ -60,15 +72,13 @@
         }
       </div>
     </div>
+    <h1>{{ grupo.nome }}</h1>
     <div class="hero-corpo">
       <img class="hero-img" [src]="grupo.img" alt="" />
-      <div class="hero-txt">
-        <h1>{{ grupo.nome }}</h1>
-        <div class="chips">
-          <span><ed-icone nome="users" [tamanho]="13" />{{ qntMembros }} {{ qntMembros === 1 ? 'membro' : 'membros' }}</span>
-          <span class="chip-icone" [attr.title]="grupo.publico ? 'Grupo público' : 'Grupo privado'" [attr.aria-label]="grupo.publico ? 'Grupo público' : 'Grupo privado'"><ed-icone [nome]="grupo.publico ? 'globe' : 'lock'" [tamanho]="14" /></span>
-          <span><ed-icone nome="zap" [tamanho]="13" />{{ formatarNumero(mediaXp) }} XP de média</span>
-        </div>
+      <div class="chips">
+        <span><ed-icone nome="users" [tamanho]="13" />{{ qntMembros }} {{ qntMembros === 1 ? 'membro' : 'membros' }}</span>
+        <span class="chip-icone" [attr.title]="grupo.publico ? 'Grupo público' : 'Grupo privado'" [attr.aria-label]="grupo.publico ? 'Grupo público' : 'Grupo privado'"><ed-icone [nome]="grupo.publico ? 'globe' : 'lock'" [tamanho]="14" /></span>
+        <span><ed-icone nome="zap" [tamanho]="13" />{{ formatarNumero(mediaXp) }} XP de média</span>
       </div>
     </div>
     <button class="btn-convidar" type="button" (click)="compartilharWhatsApp()"><ed-icone nome="message-circle" [tamanho]="18" />Convidar amigos</button>
@@ -238,5 +248,6 @@
       <button class="btn-sec" type="button" (click)="confirmandoSaida = false">Cancelar</button>
     </div>
   </section>
+}
 }
 }

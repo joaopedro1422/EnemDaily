@@ -56,11 +56,14 @@
             @default { <button class="pp-sec" type="button" (click)="adicionar()" [disabled]="ocupado"><ed-icone nome="user-plus" [tamanho]="18" />Adicionar</button> }
           }
           <div class="pp-menu">
-            <button class="pp-mais" type="button" (click)="menu = !menu" aria-label="Mais opções" [attr.aria-expanded]="menu"><ed-icone nome="ellipsis" [tamanho]="20" /></button>
+            <button class="pp-mais" type="button" (click)="abrirMenu($event)" aria-label="Mais opções" [attr.aria-expanded]="menu"><ed-icone nome="ellipsis" [tamanho]="20" /></button>
             @if (menu) {
-              <div class="pp-menu-lista" role="menu">
+              <div class="pp-menu-lista" role="menu" [style.left.px]="menuX" [style.width.px]="menuLargura">
+                @if (perfil.cutucada) {
+                  <button role="menuitem" type="button" class="cutucar" [class.feita]="perfil.cutucada === 'FEITA'" (click)="cutucar()" [disabled]="ocupado || perfil.cutucada === 'FEITA'"><ed-icone [nome]="perfil.cutucada === 'FEITA' ? 'check' : 'pointer'" [tamanho]="16" />{{ perfil.cutucada === 'FEITA' ? 'Cutucado' : 'Cutucar' }}</button>
+                }
                 @if (perfil.relacao === 'AMIGOS') { <button role="menuitem" type="button" (click)="removerAmizade()"><ed-icone nome="user-minus" [tamanho]="16" />Desfazer amizade</button> }
-                <button role="menuitem" type="button" class="perigo" (click)="confirmarBloqueio = true; menu = false"><ed-icone nome="ban" [tamanho]="16" />Bloquear &#64;{{ perfil.usuario }}</button>
+                <button role="menuitem" type="button" class="perigo" (click)="confirmarBloqueio = true; menu = false"><ed-icone nome="ban" [tamanho]="16" /><span>Bloquear &#64;{{ perfil.usuario }}</span></button>
               </div>
             }
           </div>
@@ -123,7 +126,7 @@
         @if (progresso) { <span>{{ pecas }}/{{ totalCampus }} peças</span> }
       </header>
       @if (progresso) {
-        <div class="pp-palco"><ed-campus [progresso]="progresso" modo="auto" [avisos]="false" [interativo]="true" [aproximar]="1.2" /></div>
+        <div class="pp-palco"><ed-campus [progresso]="progresso" [extras]="extras" modo="auto" [avisos]="false" [interativo]="true" [aproximar]="1.2" /></div>
       } @else {
         <div class="pp-trancado">
           <ed-icone nome="eye-off" [tamanho]="28" />

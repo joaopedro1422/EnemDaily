@@ -1,0 +1,18 @@
+.cu { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 1100; transform: translateX(-50%); box-sizing: border-box; width: min(400px, calc(100% - 24px)); display: grid; gap: 12px; padding: 14px; border-radius: 20px; background: var(--ed-folha); border: 1px solid var(--ed-pauta); box-shadow: 0 20px 44px -18px rgba(5, 10, 30, .55); color: var(--ed-tinta); font-family: var(--ed-fonte); animation: cu-sobe 420ms cubic-bezier(.2, .9, .25, 1) both; }
+.cu-topo { display: flex; align-items: center; gap: 12px; }
+.cu-avs { flex: none; display: flex; animation: cu-cutuca 620ms 420ms ease-in-out both; }
+.cu-avs i { display: block; width: 46px; height: 46px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px var(--ed-folha); }
+.cu-avs i + i { margin-left: -20px; }
+.cu-texto { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.cu-texto b { font-size: 16px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; overflow-wrap: anywhere; }
+.cu-texto small { font-size: 13.5px; color: var(--ed-tinta-2); }
+.cu-x { flex: none; align-self: flex-start; width: 36px; height: 36px; margin: -4px -4px 0 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: transparent; color: var(--ed-tinta-2); cursor: pointer; }
+.cu-erro { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--ed-erro); }
+.cu-acoes { display: flex; gap: 8px; }
+.cu-acoes button { flex: 1; min-height: 44px; padding: 0 12px; border-radius: 13px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; font: 700 14.5px var(--ed-fonte); white-space: nowrap; cursor: pointer; }
+.cu-sec { border: 1.5px solid var(--ed-pauta-forte); background: var(--ed-folha); color: var(--ed-tinta); }
+.cu-sec:disabled { color: var(--ed-tinta-2); cursor: default; }
+.cu-pri { border: 0; background: var(--ed-caneta); color: var(--ed-sobre-caneta); }
+@keyframes cu-sobe { from { transform: translate(-50%, 24px); opacity: 0; } }
+@keyframes cu-cutuca { 20%, 60% { transform: translateX(6px) rotate(5deg); } 40%, 80% { transform: translateX(-3px) rotate(-3deg); } }
+@media (prefers-reduced-motion: reduce) { .cu, .cu-avs { animation: none; } }

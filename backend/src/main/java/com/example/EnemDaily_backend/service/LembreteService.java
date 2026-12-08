@@ -115,6 +115,17 @@ public class LembreteService {
         return enviados;
     }
 
+    /** Push para quem foi cutucado: "Ana te cutucou" / "Responda o desafio de hoje". */
+    @Transactional
+    public int avisarCutucada(Usuario autor, Usuario alvo, int validadeSegundos) {
+        List<PushInscricao> aparelhos = inscricoes.findAllByUsuario(alvo);
+        if (aparelhos.isEmpty()) return 0;
+        String corpo = payload(nomeCurto(autor) + " te cutucou", "Responda o desafio de hoje", "cutucada-" + autor.getId(), "/Home");
+        int enviados = 0;
+        for (PushInscricao p : aparelhos) if (entregar(p, corpo, validadeSegundos)) enviados++;
+        return enviados;
+    }
+
     private static String nomeCurto(Usuario u) {
         String nome = u.getNome() == null ? "" : u.getNome().trim();
         return nome.isEmpty() ? "@" + u.getUsuario() : nome.split("\\s+")[0];

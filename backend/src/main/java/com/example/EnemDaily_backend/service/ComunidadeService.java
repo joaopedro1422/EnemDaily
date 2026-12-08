@@ -30,9 +30,12 @@ public class ComunidadeService {
     private final DueloService dueloService;
     private final EscolaService escolaService;
     private final VisitaService visitaService;
+    private final CutucadaService cutucadaService;
 
     public ComunidadeService(UsuarioRepository usuarioRepository, AmizadeRepository amizadeRepository, BloqueioRepository bloqueioRepository,
-                             EventRepository eventRepository, DueloService dueloService, EscolaService escolaService, VisitaService visitaService) {
+                             EventRepository eventRepository, DueloService dueloService, EscolaService escolaService, VisitaService visitaService,
+                             CutucadaService cutucadaService) {
+        this.cutucadaService = cutucadaService;
         this.visitaService = visitaService;
         this.escolaService = escolaService;
         this.usuarioRepository = usuarioRepository;
@@ -111,7 +114,8 @@ public class ComunidadeService {
                 eu0 ? null : dueloService.ativoEntre(eu, u),
                 est[0], est[1],
                 veCampus ? escolaService.minha(u).map(EscolaService.Opcao::nome).orElse(null) : null,
-                eu0 ? visitaService.total(u.getId()) : null);
+                eu0 ? visitaService.total(u.getId()) : null,
+                "AMIGOS".equals(rel) ? cutucadaService.situacao(eu, u) : null);
     }
 
 
@@ -135,7 +139,7 @@ public class ComunidadeService {
 
     @Transactional
     public ComunidadeDTOs.Notificacoes notificacoes(Usuario eu) {
-        return dueloService.notificacoes(eu, amizadeRepository.contarRecebidasPendentes(eu));
+        return dueloService.notificacoes(eu, amizadeRepository.contarRecebidasPendentes(eu), cutucadaService.novas(eu));
     }
 
     @Transactional

@@ -165,6 +165,7 @@ public class AdminService {
         removidos.put("bloqueios", jdbc.update("delete from bloqueio where bloqueador_id = ? or bloqueado_id = ?", id, id));
         removidos.put("duelos", jdbc.update("delete from duelo where desafiante_id = ? or desafiado_id = ?", id, id));
         removidos.put("visitas", jdbc.update("delete from tb_visitas where visitado_id = ? or visitante_id = ?", id, id));
+        removidos.put("cutucadas", jdbc.update("delete from tb_cutucadas where alvo_id = ? or autor_id = ?", id, id));
         removidos.put("dailys", jdbc.update("delete from tb_daily where autor_id = ?", id));
         removidos.put("inscricoesPush", jdbc.update("delete from push_inscricao where usuario_id = ?", id));
         removidos.put("eventos", jdbc.update("delete from event where id_usuario = ?", id));

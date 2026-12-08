@@ -29,7 +29,7 @@
         <span><b>{{ pecas }}</b>/{{ totalCampus }} peças</span>
       </div>
       <div class="campus-quadro">
-        <ed-campus [progresso]="progresso" modo="auto" [avisos]="false" [interativo]="true" [aproximar]="1.45" [extras]="proprio ? (extras$ | async) : null" />
+        <ed-campus [progresso]="progresso" modo="auto" [avisos]="false" [interativo]="true" [aproximar]="1.45" [extras]="proprio ? (extras$ | async) : extrasColega" />
       </div>
       @if (proprio) {
         <button class="btn-link" type="button" (click)="verCampus()">Explorar meu campus<ed-icone nome="arrow-right" [tamanho]="15" /></button>
