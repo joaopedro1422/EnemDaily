@@ -1,107 +1,63 @@
-import { Paleta, iso, f1, shade, box, topo, faceY, faceX, poly, linha3, U } from './motor';
+import { Paleta, P3, U, iso, f1, shade, box, folha, riscos, pontos, retT, retY, retX, gradV, clarao, sombraBloco, sombrasSoltas, camadaDeSombras, recorte, tom, piso, pisoDePedra, telhas, placaTerreno, pessoa, banco, sentado, arvore, finalizarSvg } from './motor';
+import { KOMBI_D, KOMBI_L, ONIBUS_D, casca, kombi, onibusUrbano } from './veiculos';
 
-// Ponto do outro lado da avenida, à direita do portal. Primeiro passa uma van (4 dias) e depois um ônibus (30 dias),
+// Ponto do outro lado da avenida, à direita do portal. Primeiro passa uma Kombi (4 dias) e depois um ônibus (30 dias),
 // de vez em quando (bem menos que o trem/metrô); o veículo para no ponto e segue.
 
-const PONTO_X = 17.2;
-const ONIBUS_L = 2.0, ONIBUS_D = .56, ONIBUS_H = .62;
-const VAN_L = 1.3, VAN_D = .5;
+const PONTO_X = 17.2, ONIBUS_L = 2.1;
 
 export type Veiculo = 'van' | 'onibus';
 /** Quanto o ponto avança para fora da avenida (calçada). */
-export const FUNDO_PONTO = .85;
+export const FUNDO_PONTO = .95;
 
 export interface Onibus { ponto: string; onibus: string; }
 
-function onibus(x: number, y: number, P: Paleta): string {
-  const corpo = P.noite ? '#3846B8' : P.caneta, teto = P.noite ? '#D9DEEE' : '#F7F8FB', vidro = P.noite ? '#FFE3A0' : '#2B3A6E', z = .12;
-  const Y = y + ONIBUS_D, X = x + ONIBUS_L;
-  let o = box(x, y, z, ONIBUS_L, ONIBUS_D, ONIBUS_H, corpo, { r: shade(corpo, .82), t: teto });
-  // janelas laterais, faixa branca e porta
-  o += faceY(Y + .003, x + .1, X - .32, z + .3, z + .52, vidro) + faceY(Y + .004, x + .02, X - .02, z + .2, z + .25, teto);
-  for (let wx = x + .38; wx < X - .32; wx += .36) o += linha3([[wx, Y + .005, z + .3], [wx, Y + .005, z + .52]], corpo, .9);
-  o += faceY(Y + .006, X - .3, X - .1, z + .04, z + .54, P.noite ? '#F2C55A' : '#C9CFDC', ` stroke="${shade(corpo, .7)}" stroke-width=".5"`);
-  // frente: para-brisa, letreiro e faróis
-  o += faceX(X + .003, y + .05, Y - .05, z + .3, z + .55, vidro) + faceX(X + .004, y + .1, Y - .1, z + .56, z + .6, P.noite ? '#FFB84D' : '#F2C94C');
-  for (const fy of [y + .1, Y - .1]) {
-    const f = iso(X + .005, fy, z + .12);
-    o += `<circle cx="${f1(f[0])}" cy="${f1(f[1])}" r="1.4" fill="#FFF6C8"/>`;
-  }
-  if (P.noite) { const f = iso(X + .01, y + ONIBUS_D / 2, z + .12); o += `<ellipse cx="${f1(f[0] + 22)}" cy="${f1(f[1] + 12)}" rx="24" ry="8" fill="#FFF1B8" opacity=".2"/>`; }
-  // rodas
-  for (const wx of [x + .38, X - .45]) {
-    const c = iso(wx, Y + .01, .12);
-    o += `<g transform="translate(${f1(c[0])} ${f1(c[1])}) skewY(30)"><circle r="3.4" fill="#23262F"/><circle r="1.2" fill="#8E95A8"/></g>`;
-  }
-  return o;
+/** Placa redonda no poste, com o desenho do veículo. */
+function placaDoPonto(x: number, y: number, P: Paleta, cor: string, haste: string): string {
+  const s = iso(x, y, 1.36);
+  return sombraBloco(P, x - .03, y - .03, .06, .06, 1.3) + riscos([[[x, y, .05], [x, y, 1.3]]], haste, 2.2) + `<rect x="${f1(s[0] - 5.6)}" y="${f1(s[1] - 6.4)}" width="11.2" height="11.2" rx="2.6" fill="${shade(cor, .7)}" transform="translate(.8 .8)"/><rect x="${f1(s[0] - 5.6)}" y="${f1(s[1] - 6.4)}" width="11.2" height="11.2" rx="2.6" fill="${cor}" stroke="#FFFFFF" stroke-width="1.1"/><path d="M${f1(s[0] - 3.3)},${f1(s[1] - 3.6)}h6.6q.8,0 .8,.8v3.8h-8.2v-3.8q0,-.8 .8,-.8z" fill="#FFFFFF"/><path d="M${f1(s[0] - 2.9)},${f1(s[1] - 2.6)}h5.8v1.6h-5.8z" fill="${cor}"/><path d="M${f1(s[0] - 2.2)},${f1(s[1] + 1.4)}h.01M${f1(s[0] + 2.2)},${f1(s[1] + 1.4)}h.01" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round"/>`;
 }
 
-function van(x: number, y: number, P: Paleta): string {
-  const corpo = P.noite ? '#D9DEEE' : '#F7F8FB', faixa = P.noite ? '#3846B8' : P.caneta, vidro = P.noite ? '#FFE3A0' : '#2B3A6E', z = .1;
-  const Y = y + VAN_D, X1 = x + 1.0, X = x + VAN_L, h = .62, hc = .34;
-  let o = box(x, y, z, X1 - x, VAN_D, h, corpo, { r: shade(corpo, .86), t: shade(corpo, .96) });
-  // capô e para-brisa inclinado
-  o += box(X1, y, z, X - X1, VAN_D, hc, corpo, { r: shade(corpo, .84), t: shade(corpo, .94) });
-  o += poly([[X1, Y, z + hc], [X1, Y, z + h], [X1 + .18, Y, z + hc]], shade(corpo, .98));
-  o += poly([[X1, y + .04, z + h - .02], [X1, Y - .04, z + h - .02], [X1 + .18, Y - .04, z + hc + .01], [X1 + .18, y + .04, z + hc + .01]], vidro);
-  // janelas, porta de correr e faixa azul
-  o += faceY(Y + .003, x + .1, X1 - .06, z + .36, z + .54, vidro);
-  for (const wx of [x + .42, x + .72]) o += linha3([[wx, Y + .004, z + .36], [wx, Y + .004, z + .54]], corpo, .9);
-  o += faceY(Y + .004, x + .02, X - .02, z + .18, z + .24, faixa);
-  o += linha3([[x + .72, Y + .005, z + .06], [x + .72, Y + .005, z + .34]], shade(corpo, .7), .5);
-  // faróis
-  for (const fy of [y + .09, Y - .09]) {
-    const f = iso(X + .004, fy, z + .2);
-    o += `<circle cx="${f1(f[0])}" cy="${f1(f[1])}" r="1.3" fill="#FFF6C8"/>`;
-  }
-  if (P.noite) { const f = iso(X + .01, y + VAN_D / 2, z + .2); o += `<ellipse cx="${f1(f[0] + 20)}" cy="${f1(f[1] + 11)}" rx="20" ry="7" fill="#FFF1B8" opacity=".2"/>`; }
-  for (const wx of [x + .28, X - .2]) {
-    const c = iso(wx, Y + .01, .1);
-    o += `<g transform="translate(${f1(c[0])} ${f1(c[1])}) skewY(30)"><circle r="2.9" fill="#23262F"/><circle r="1" fill="#8E95A8"/></g>`;
-  }
-  return o;
+function pontoSimples(y0: number, P: Paleta): string {
+  const a0 = PONTO_X - .68, a1 = PONTO_X + .52, ya = y0 + .12, yb = y0 + .58, mad = tom(P, '#C08F5E', '#6E553F'), tab = shade(mad, .74), telha = tom(P, '#C8694A', '#7A4538'), p = (u: number, v: number): P3 => [a0 - .12 + (a1 - a0 + .24) * u, ya - .06 + (yb - ya + .2) * v, 1.2 - .18 * v];
+  let o = piso(PONTO_X - 1, y0 + .02, PONTO_X + 1, y0 + .72, .03, P, mad, .13, 'y') + sombraBloco(P, a0, ya, a1 - a0, yb - ya, 1.1);
+  o += riscos([[[a0, ya, 0], [a0, ya, 1.16]], [[a1, ya, 0], [a1, ya, 1.16]]], tab, 2.8) + folha([retY(ya, a0, a1, .34, .74)], shade(mad, .86)) + riscos([.44, .54, .64].map(z => [[a0, ya + .003, z], [a1, ya + .003, z]] as P3[]), tab, .8) + banco(PONTO_X - .5, ya + .06, P, 'x') + sentado(PONTO_X - .12, ya + .22, P, P.mt, 8, 'y', P.lc);
+  o += riscos([[[a0, yb, 0], [a0, yb, 1.02]], [[a1, yb, 0], [a1, yb, 1.02]]], tab, 3) + riscos([[[a0 - .01, yb, 0], [a0 - .01, yb, 1.02]], [[a1 - .01, yb, 0], [a1 - .01, yb, 1.02]]], mad, 1.7) + folha([[p(0, 0), p(1, 0), p(1, 1), p(0, 1)]], gradV(shade(telha, 1.1), shade(telha, .92))) + telhas(p, a1 - a0 + .24, .7, telha, 13) + folha([[p(0, 1), p(1, 1), [a1 + .12, yb + .14, .95], [a0 - .12, yb + .14, .95]]], shade(mad, 1.1)) + folha([[p(1, 0), p(1, 1), [a1 + .12, yb + .14, .95], [a1 + .12, ya - .06, 1.13]]], tab);
+  return o + placaDoPonto(PONTO_X - .92, y0 + .3, P, tom(P, '#2F6FD6', '#3E5BB8'), tab) + pessoa(PONTO_X + .8, y0 + .52, P, P.lc, 5) + arvore(PONTO_X - 1.14, y0 + .62, P, .32, 'arbusto');
 }
+function abrigo(y0: number, P: Paleta): string {
+  const a0 = PONTO_X - .78, a1 = PONTO_X + .56, ya = y0 + .12, yb = y0 + .64, br = tom(P, '#FFFFFF', '#C6CBE8'), azul = tom(P, '#2836C6', '#4A5BDB'), metal = tom(P, '#C3CAD8', '#7E88B4'), z = .05, zt = 1.12;
+  let o = pisoDePedra(PONTO_X - 1.1, y0 + .02, PONTO_X + 1.15, y0 + .8, P, { z, cor: tom(P, '#E6E8EF', '#6E78A6'), passo: .3, borda: br, larg: .05, registra: false }) + folha([retT(PONTO_X - 1.05, y0 + .03, PONTO_X + 1.1, y0 + .1, z + .004)], '#F2C94C') + sombraBloco(P, a0, ya, a1 - a0, yb - ya, 1.1);
+  o += riscos([a0 + .04, a1 - .04].map(x => [[x, ya + .04, z], [x, ya + .04, zt]] as P3[]), metal, 2.4) + (P.noite ? clarao(PONTO_X - .1, yb - .1, z, 34, 15, '#FFE9A8', .6) : '');
+  // banco com quem espera e o painel de propaganda na ponta
+  o += box(a0 + .14, ya + .08, z + .2, .82, .2, .05, azul) + riscos([[[a0 + .26, ya + .18, z], [a0 + .26, ya + .18, z + .2]], [[a0 + .84, ya + .18, z], [a0 + .84, ya + .18, z + .2]]], metal, 2) + sentado(a0 + .4, ya + .22, P, P.ch, 2, 'y', undefined, z + .24) + sentado(a0 + .78, ya + .22, P, P.cn, 11, 'y', P.caneta, z + .24);
+  o += folha([retY(yb, a0, a1 - .3, z + .12, zt - .08)], tom(P, '#CFE6FA', '#8FB0E8'), ' opacity=".34"') + folha([.14, .62].map(k => [[a0 + k, yb, z + .12], [a0 + k + .12, yb, z + .12], [a0 + k + .5, yb, zt - .08], [a0 + k + .38, yb, zt - .08]] as P3[]), '#FFFFFF', ' opacity=".3"') + riscos([[...retY(yb, a0, a1 - .3, z + .12, zt - .08), [a0, yb, z + .12]]], metal, 1.2) + riscos([[[a0, yb, z], [a0, yb, zt]], [[a1 - .3, yb, z], [a1 - .3, yb, zt]]], metal, 2.4);
+  o += box(a1 - .1, ya + .06, z, .1, yb - ya - .1, .98, azul) + folha([retX(a1 + .002, ya + .11, yb - .1, z + .2, z + .92)], P.noite ? '#FFF1B8' : tom(P, '#FFE7A6', '#FFF1B8')) + folha([[[a1 + .004, ya + .14, z + .42], [a1 + .004, ya + .26, z + .38], [a1 + .004, yb - .13, z + .42], [a1 + .004, yb - .13, z + .62], [a1 + .004, ya + .26, z + .58], [a1 + .004, ya + .14, z + .62]]], '#E8485E') + riscos([[[a1 + .005, ya + .26, z + .38], [a1 + .005, ya + .26, z + .58]]], '#FFFFFF', .9) + pontos([[a1 + .005, ya + .26, z + .76]], azul, 4);
+  // teto curvo
+  o += casca([[yb + .12, zt - .02], [yb + .12, zt + .03], [yb - .06, zt + .11], [ya + .18, zt + .13], [ya - .08, zt + .08], [ya - .08, zt + .03]], a0 - .12, a1 + .12, br, br, shade(br, .7)) + folha([retY(yb + .124, a0 - .12, a1 + .12, zt - .03, zt + .035)], azul);
+  return o + placaDoPonto(PONTO_X - 1, y0 + .3, P, azul, metal) + pessoa(PONTO_X + .86, y0 + .5, P, P.caneta, 1) + lixeira(PONTO_X + .72, y0 + .2, P);
+}
+const lixeira = (x: number, y: number, P: Paleta) => box(x, y, .05, .15, .13, .26, tom(P, '#36B37D', '#2D6350')) + box(x - .015, y - .015, .31, .18, .16, .04, tom(P, '#2B3048', '#1E2336'));
 
-/** yRua: borda de baixo da avenida (onde começa a calçada); xa/xb: extremos da avenida; temCalcada: false quando o metrô já desenhou o chão. */
-export function desenharOnibus(xa: number, xb: number, yRua: number, P: Paleta, temChao: boolean, veiculo: Veiculo = 'onibus', novoPonto = false, novoVeiculo = false, atraso = 0): Onibus {
-  const y0 = yRua + .02, y1 = y0 + FUNDO_PONTO - .1, concreto = P.noite ? '#4A5070' : '#D7DBE4';
-  const c0 = PONTO_X - 1.0, c1 = PONTO_X + 1.0;
-  let p = '';
-  if (temChao) p += box(c0 - .3, y0, -.9, c1 - c0 + .6, FUNDO_PONTO, .9, shade(P.grama, .96), { l: P.placaL, r: P.placaR });
-  p += box(c0, y0, 0, c1 - c0, .62, .05, concreto, { t: shade(concreto, 1.04) });
-  const a0 = PONTO_X - .7, a1 = PONTO_X + .5, ay0 = y0 + .1, ay1 = y0 + .5, zt = 1.05;
-  if (veiculo === 'van') {
-    // ponto simples: dois postes de madeira e uma cobertura de tábuas, sem vidro
-    const madeira = P.madeira, tabua = shade(P.madeira, .82);
-    for (const x of [a0 + .1, a1 - .15]) p += box(x, ay1 - .06, .05, .06, .06, zt - .02, tabua);
-    p += box(a0 - .02, ay0 + .02, zt, a1 - a0 + .04, ay1 - ay0, .06, madeira, { t: shade(madeira, 1.06), r: tabua });
-    for (let x = a0 + .2; x < a1; x += .22) p += linha3([[x, ay0 + .02, zt + .061], [x, ay1 + .02, zt + .061]], tabua, .5);
-  } else {
-    // abrigo: dois pilares, painel de vidro no fundo e cobertura
-    p += faceY(ay1, a0, a1, .05, zt - .05, P.noite ? 'rgba(160,190,230,.35)' : 'rgba(150,190,235,.5)', ` stroke="${P.ferro}" stroke-width=".6"`);
-    for (const x of [a0, a1 - .05]) p += box(x, ay1 - .05, .05, .05, .05, zt - .05, P.ferro);
-    const teto = P.noite ? '#AEB4C8' : '#F2F4F8';
-    p += box(a0 - .08, ay0 - .04, zt, a1 - a0 + .16, ay1 - ay0 + .1, .07, teto, { t: shade(teto, 1.02), r: shade(teto, .88) }) + faceY(ay0 - .04 + ay1 - ay0 + .1 + .002, a0 - .08, a1 + .08, zt, zt + .07, P.noite ? '#3846B8' : P.caneta);
-    if (P.noite) { const g = iso(PONTO_X - .1, ay0 + .2, .5); p += `<ellipse cx="${f1(g[0])}" cy="${f1(g[1])}" rx="22" ry="7" fill="#FFD66B" opacity=".16"/>`; }
-  }
-  // placa do ponto, do lado esquerdo para não ficar na frente do ônibus
-  const sx = PONTO_X - .95, sy = y0 + .15, s = iso(sx, sy, 1.3);
-  p += box(sx - .025, sy - .025, .05, .05, .05, 1.15, veiculo === 'van' ? shade(P.madeira, .82) : P.ferro) +
-    `<rect x="${f1(s[0] - 5)}" y="${f1(s[1] - 6)}" width="10" height="9" rx="2" fill="${P.noite ? '#3846B8' : P.caneta}" stroke="#FFFFFF" stroke-width="1"/>` +
-    `<rect x="${f1(s[0] - 3)}" y="${f1(s[1] - 4)}" width="6" height="3.4" rx=".8" fill="#FFFFFF"/><circle cx="${f1(s[0] - 1.8)}" cy="${f1(s[1] + .6)}" r=".8" fill="#FFFFFF"/><circle cx="${f1(s[0] + 1.8)}" cy="${f1(s[1] + .6)}" r=".8" fill="#FFFFFF"/>`;
+/** yRua: borda de baixo da avenida (onde começa a calçada); xa/xb: extremos da avenida; temChao: false quando o trem já desenhou o terreno. */
+export function desenharOnibus(xa: number, xb: number, yRua: number, P: Paleta, temChao: boolean, veiculo: Veiculo = 'onibus', novoPonto = false, novoVeiculo = false, atraso = 0, evoluiu = false): Onibus {
+  const y0 = yRua, a1 = PONTO_X + .5, c0 = PONTO_X - 1.35, c1 = PONTO_X + 1.35, van = veiculo === 'van';
+  const Q: Paleta = { ...P, sombras: [], registro: undefined, desloc: 0 }, [arte, sombras] = sombrasSoltas(Q, () => (van ? pontoSimples(y0, Q) : abrigo(y0, Q)));
+  const p = (temChao ? placaTerreno(c0, y0, c1, y0 + FUNDO_PONTO, P, 'yx') : '') + camadaDeSombras(sombras, P, recorte(temChao ? c0 : c0 - 1, y0, temChao ? c1 : c1 + 1, y0 + FUNDO_PONTO)) + arte;
   // veículo na faixa de baixo da avenida: entra, para no ponto, espera e segue
-  const L = veiculo === 'van' ? VAN_L : ONIBUS_L, yb = yRua - (veiculo === 'van' ? .68 : .72), xIni = xa + .1, xPara = a1 + .15, xFim = xb - L - .1;
+  const L = van ? KOMBI_L : ONIBUS_L, yb = yRua - (van ? KOMBI_D : ONIBUS_D) - .2, xIni = xa + .1, xPara = a1 + .35, xFim = xb - L - .1;
   const a = iso(0, 0, 0), b = iso(xPara - xIni, 0, 0), c = iso(xFim - xIni, 0, 0);
-  const bus = `<g class="cv-onibus" style="--ex:${f1(b[0] - a[0])}px;--ey:${f1(b[1] - a[1])}px;--fx:${f1(c[0] - a[0])}px;--fy:${f1(c[1] - a[1])}px">${veiculo === 'van' ? van(xIni, yb, P) : onibus(xIni, yb, P)}</g>`;
+  const bus = `<g class="cv-onibus" style="--ex:${f1(b[0] - a[0])}px;--ey:${f1(b[1] - a[1])}px;--fx:${f1(c[0] - a[0])}px;--fy:${f1(c[1] - a[1])}px">${van ? kombi(xIni, yb, P) : onibusUrbano(xIni, yb, L, P, { cor: '#2836C6', faixa: '#F2C94C', teto: '#FFFFFF' })}</g>`;
+  const antes = evoluiu ? desenharOnibus(xa, xb, yRua, P, temChao, 'van') : null, sai = (s?: string) => (s ? `<g class="cv-peca cv-sai" style="animation-delay:${atraso + 260}ms">${s}</g>` : '');
   const env = (s: string, novo: boolean) => novo ? `<g class="cv-peca cv-nova cv-nova-surge" style="animation-delay:${atraso}ms">${s}</g>` : s;
-  return { ponto: env(p, novoPonto), onibus: env(bus, novoVeiculo) };
+  return { ponto: sai(antes?.ponto) + env(p, novoPonto), onibus: sai(antes?.onibus) + env(bus, novoVeiculo) };
 }
 
 export function miniaturaOnibus(P: Paleta, veiculo: Veiculo = 'onibus'): string {
-  const yRua = 1.15, asfalto = P.noite ? '#262A3A' : '#454B5E', guia = P.noite ? '#6A7090' : '#D9DDE6';
-  const rua = box(14, 0, -.5, 6.4, yRua, .5, shade(P.grama, .96), { l: P.placaL, r: P.placaR }) + topo(14, 0, 20.4, .16, .008, guia) + topo(14, .16, 20.4, yRua - .16, .006, asfalto) + topo(14, yRua - .16, 20.4, yRua, .008, guia);
-  const d = desenharOnibus(14, 20.4, yRua, P, true, veiculo);
+  const yRua = 1.15, asfalto = tom(P, '#545A68', '#2A2F42'), guia = tom(P, '#DDD8CC', '#6A7299'), xa = 14.6, xb = 20.8;
+  const rua = placaTerreno(xa, 0, xb, yRua, P, 'yx') + folha([retT(xa, .16, xb, yRua - .16, .006)], asfalto) + folha([[14.9], [15.85], [16.8], [17.75], [18.7], [19.65]].map(([x]) => retT(x, .553, x + .48, .597, .008)), '#F3F3EE') + folha([retT(xa, 0, xb, .16, .05), retT(xa, yRua - .16, xb, yRua, .05)], guia) + folha([retY(.16, xa, xb, .006, .05)], shade(guia, .74));
+  const d = desenharOnibus(xa, xb, yRua, P, true, veiculo);
   const parado = d.onibus.replace('class="cv-onibus"', 'class="cv-onibus-parado"').replace(/style="--ex:([-\d.]+)px;--ey:([-\d.]+)px[^"]*"/, 'transform="translate($1 $2)"');
-  const c = iso(PONTO_X, 1.1, .5), w = 4.6 * 2 * .866 * U, h = w * .8;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f1(c[0] - w / 2)} ${f1(c[1] - h / 2)} ${f1(w)} ${f1(h)}" preserveAspectRatio="xMidYMid meet" role="img">${rua}${parado}${d.ponto}</svg>`;
+  const c = iso(PONTO_X + .35, 1.1, .5), w = 4.6 * 2 * .866 * U, h = w * .8;
+  return finalizarSvg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f1(c[0] - w / 2)} ${f1(c[1] - h / 2)} ${f1(w)} ${f1(h)}" preserveAspectRatio="xMidYMid meet" role="img">${rua}${parado}${d.ponto}</svg>`);
 }

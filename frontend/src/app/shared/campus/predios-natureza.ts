@@ -1,279 +1,230 @@
-import { Paleta, Predio, P3, iso, f1, shade, box, topo, faceX, faceY, poly, linha3, sombraChao, cupula, cilindro, banco, U } from './motor';
+import {
+  Paleta, Predio, P3, Pt, U, iso, f1, shade, box, blocos, folha, riscos, pontos, pontosTela, retX, retY, gradV, gradCil, gradEsf, gradLuz, clarao, lateral, cupula, esfera, elipseChao, aleatorio, acasoEm, sombraBloco,
+  vaso, tom, tubo, nervuras, OURO, paredes, nicho, vidraca, letreiro, pilares, vaos, porta, escada, marquise, cornija, friso, lajeAberta, cantaria, quinas, terraco, arCondicionado, exaustor, solares, arandela
+} from './motor';
 
-const OURO = '#E8B931';
-const vidroEstufa = (P: Paleta) => (P.noite ? '#7FD6AE' : '#A9E3C8');
-const quadro = (P: Paleta) => (P.noite ? '#CFE8DC' : '#2F7D55');
-const base = (P: Paleta) => (P.noite ? '#6B7398' : '#EFEAE0');
+// Prédios de Ciências da Natureza: a estufa vitoriana, o prédio de Química e o laboratório de Física.
 
-function textoY(x: number, y: number, z: number, texto: string, cor: string, tam: number, espaco = 0): string {
-  const c = iso(x, y, z);
-  return `<text transform="translate(${f1(c[0])} ${f1(c[1])}) skewY(30)" y="${f1(tam * .36)}" text-anchor="middle" font-family="Schibsted Grotesk, Arial, sans-serif" font-size="${tam}" font-weight="800" letter-spacing="${espaco}" fill="${cor}">${texto}</text>`;
-}
+// ───── estufa ─────
 
-function faixa(x: number, y: number, w: number, d: number, z: number, h: number, cor: string, corLado?: string): string {
-  return faceY(y + d, x, x + w, z, z + h, cor) + faceX(x + w, y, y + d, z, z + h, corLado ?? shade(cor, .82));
-}
+const vidroE = (P: Paleta) => tom(P, '#A4E5CA', '#7FD6AE');
+export const ferroE = (P: Paleta) => tom(P, '#2F7D55', '#BFE8D4');
+const pedraE = (P: Paleta) => tom(P, '#ECE6DA', '#6F789E');
 
 export interface Estufa { x: number; y: number; w: number; d: number; }
 const ZB = .22;
-const centro = (e: Estufa) => ({ x0: e.x + e.w / 2 - .9, x1: e.x + e.w / 2 + .9, y0: e.y + e.d / 2 - .9, y1: e.y + e.d / 2 + .9 });
-const ala = (e: Estufa, lado: 0 | 1) => { const c = centro(e); return { x0: lado ? c.x1 : e.x, x1: lado ? e.x + e.w : c.x0, y0: e.y + e.d / 2 - .7, y1: e.y + e.d / 2 + .7 }; };
+export const centroEstufa = (e: Estufa) => ({ x0: e.x + e.w / 2 - .9, x1: e.x + e.w / 2 + .9, y0: e.y + e.d / 2 - .9, y1: e.y + e.d / 2 + .9 });
+const ala = (e: Estufa, lado: 0 | 1) => { const c = centroEstufa(e); return { x0: lado ? c.x1 : e.x, x1: lado ? e.x + e.w : c.x0, y0: e.y + e.d / 2 - .7, y1: e.y + e.d / 2 + .7 }; };
 
 export function estufaBase(e: Estufa, P: Paleta): string {
-  const c = centro(e);
-  let o = topo(e.x - .2, e.y - .2, e.x + e.w + .6, e.y + e.d + .6, .004, P.sombra);
-  o += box(e.x - .08, e.y + e.d / 2 - .82, 0, e.w + .16, 1.64, ZB, base(P), { r: shade(base(P), .84) });
-  o += box(c.x0 - .08, c.y0 - .08, 0, c.x1 - c.x0 + .16, c.y1 - c.y0 + .16, ZB, base(P), { r: shade(base(P), .84) });
-  o += box(e.x + e.w / 2 - .45, c.y1 + .08, 0, .9, .3, .12, base(P));
-  return o;
+  const c = centroEstufa(e), pe = pedraE(P), ym = e.y + e.d / 2, xm = e.x + e.w / 2, xa = e.x - .08, X = e.x + e.w + .08, Y = ym + .82, l: P3[][] = [], z = ZB + .001, wt = (e.w - 1.8) / 2 - .2;
+  let o = sombraBloco(P, e.x, ym - .7, e.w, 1.4, 1.5) + sombraBloco(P, c.x0, c.y0, 1.8, 1.8, 2.7) + box(c.x0 - .08, c.y0 - .08, 0, 1.96, .16, ZB, pe) + box(xa, ym - .82, 0, X - xa, 1.64, ZB, pe) + cantaria('y', Y + .001, xa, X, 0, ZB, pe, .11, .42) + cantaria('x', X + .001, ym - .82, Y, 0, ZB, pe, .11, .42);
+  o += box(c.x0 - .08, Y, 0, 1.96, .16, ZB, pe) + cantaria('y', Y + .161, c.x0 - .08, c.x1 + .08, 0, ZB, pe, .11, .42);
+  for (let k = 1; k < 13; k++) l.push([[e.x + (e.w * k) / 13, ym - .7, z], [e.x + (e.w * k) / 13, ym + .7, z]]);
+  for (const v of [-.35, 0, .35]) l.push([[e.x, ym + v, z], [e.x + e.w, ym + v, z]]);
+  const terra = (x: number, y: number): [number, number, number, number, number, number] => [x, y, ZB, wt, .32, .12];
+  return o + riscos(l, shade(pe, .88), .6) + blocos([terra(e.x + .1, ym - .64), terra(c.x1 + .1, ym - .64), terra(e.x + .1, ym + .3), terra(c.x1 + .1, ym + .3)], P.terra, { l: P.madeira, r: shade(P.madeira, .8) }) + escada(xm - .45, Y + .16, .9, .3, ZB, 2, pe, 'y');
 }
 
-function palmeira(x: number, y: number, z: number, P: Paleta, s = 1): string {
-  const b = iso(x, y, z), t = iso(x, y, z + 1.3 * s);
-  let o = `<path d="M${f1(b[0])},${f1(b[1])} Q${f1(b[0] + 3 * s)},${f1((b[1] + t[1]) / 2)} ${f1(t[0])},${f1(t[1])}" stroke="${P.tronco}" stroke-width="${f1(2.4 * s)}" fill="none" stroke-linecap="round"/>`;
-  const cor = shade(P.arvore, .95), cor2 = P.arvoreLuz;
-  for (let k = 0; k < 7; k++) {
-    const a = (k / 7) * Math.PI * 2, dx = Math.cos(a) * 12 * s, dy = Math.sin(a) * 5 * s + 4 * s;
-    o += `<path d="M${f1(t[0])},${f1(t[1])} q${f1(dx * .5)},${f1(-6 * s)} ${f1(dx)},${f1(dy)}" stroke="${k % 2 ? cor : cor2}" stroke-width="${f1(2.6 * s)}" fill="none" stroke-linecap="round"/>`;
+/** Leque de folhas arqueadas: as de trás escuras, as da frente claras. */
+export function folhagem(cx: number, cy: number, n: number, comp: number, larg: number, cai: number, P: Paleta, rnd: () => number): string {
+  let tras = '', frente = '', fio = '';
+  for (let k = 0; k < n; k++) {
+    const a = (k / n) * Math.PI * 2 + rnd() * .4, L = comp * (.84 + rnd() * .3), dx = Math.cos(a) * L, dy = Math.sin(a) * L * .42 + cai * L, mx = dx * .52, my = dy * .5 - L * .44, h = Math.hypot(dx, dy) || 1, px = (-dy / h) * larg, py = (dx / h) * larg, i = `M${f1(cx)},${f1(cy)}`, t = `${f1(cx + dx)},${f1(cy + dy)}`;
+    const d = `${i}Q${f1(cx + mx + px)},${f1(cy + my + py)} ${t}Q${f1(cx + mx - px)},${f1(cy + my - py)} ${f1(cx)},${f1(cy)}z`;
+    if (Math.sin(a) < 0) tras += d; else frente += d;
+    fio += `${i}Q${f1(cx + mx)},${f1(cy + my)} ${t}`;
   }
-  return o;
+  return `<path d="${tras}" fill="${shade(P.arvore, .74)}"/><path d="${frente}" fill="${P.arvore}"/><path d="${fio}" fill="none" stroke="${P.arvoreLuz}" stroke-width=".7" opacity=".75"/>`;
 }
-
-function moita(x: number, y: number, z: number, P: Paleta, r = 5, flor?: string): string {
-  const c = iso(x, y, z);
-  let o = `<circle cx="${f1(c[0] - r * .5)}" cy="${f1(c[1])}" r="${r}" fill="${shade(P.arvore, .9)}"/><circle cx="${f1(c[0] + r * .5)}" cy="${f1(c[1] - 1)}" r="${f1(r * .9)}" fill="${P.arvoreLuz}"/>`;
-  if (flor) o += `<circle cx="${f1(c[0])}" cy="${f1(c[1] - r * .6)}" r="1.4" fill="${flor}"/><circle cx="${f1(c[0] + r * .7)}" cy="${f1(c[1] - r * .1)}" r="1.2" fill="${flor}"/>`;
-  return o;
+export function palmeira(x: number, y: number, z: number, alt: number, comp: number, P: Paleta, curva = 2.4): string {
+  const b = iso(x, y, z), t = iso(x, y, z + alt), rnd = acasoEm(x, y + alt), aneis = [.2, .36, .52, .68, .84].map(k => { const u = 1 - k, px = u * u * b[0] + 2 * u * k * (b[0] + curva) + k * k * t[0], py = b[1] + (t[1] - b[1]) * k; return `M${f1(px - 1.1)},${f1(py)}h2.2`; }).join('');
+  return `<path d="M${f1(b[0])},${f1(b[1])}Q${f1(b[0] + curva)},${f1((b[1] + t[1]) / 2)} ${f1(t[0])},${f1(t[1])}" fill="none" stroke="${P.tronco}" stroke-width="2.7" stroke-linecap="round"/><path d="${aneis}" stroke="${shade(P.tronco, .68)}" stroke-width=".8"/>` + folhagem(t[0], t[1], 9, comp, comp * .15, .16, P, rnd);
 }
 
 export function estufaPlantas(e: Estufa, P: Paleta): string {
-  const c = centro(e), xm = e.x + e.w / 2, ym = e.y + e.d / 2;
-  let o = palmeira(xm - .2, ym - .2, ZB, P, 1.15) + palmeira(xm + .35, ym + .15, ZB, P, .85);
-  for (const lado of [0, 1] as const) {
-    const a = ala(e, lado);
-    for (let i = 0; i < 3; i++) {
-      const x = a.x0 + .3 + (i * (a.x1 - a.x0 - .6)) / 2;
-      o += moita(x, ym - .15, ZB + .3, P, 5, i % 2 ? '#F4A6C0' : '#F2C14E') + (i === 1 ? palmeira(x, ym, ZB, P, .65) : '');
-    }
-  }
-  return o + moita(c.x0 + .3, c.y1 - .3, ZB + .25, P, 4, '#F4A6C0') + moita(c.x1 - .3, c.y1 - .35, ZB + .25, P, 4.4, '#FFFFFF');
+  const c = centroEstufa(e), xm = e.x + e.w / 2, ym = e.y + e.d / 2, rnd = acasoEm(e.x, e.y), wt = (e.w - 1.8) / 2 - .2, z = ZB + .12, cores = ['#F08DB0', '#F2C14E', '#FFFFFF', '#E5484D'];
+  const canteiro = (x: number, y: number) => {
+    const folhas: P3[] = [], luz: P3[] = [], fl = cores.map(() => [] as P3[]);
+    for (let i = 0; i < 6; i++) { const u = x + .08 + (i * (wt - .16)) / 5, v = y + .1 + rnd() * .14; folhas.push([u, v, z + .06]); luz.push([u - .03, v, z + .11]); fl[i % 4].push([u, v, z + .17 + rnd() * .06]); }
+    return pontos(folhas, shade(P.arvore, .8), 6.4) + pontos(luz, P.arvoreLuz, 3.6) + fl.map((l, i) => pontos(l, cores[i], 2.6)).join('');
+  };
+  const banana = (x: number, y: number, s: number) => { const g = iso(x, y, z), t = iso(x, y, z + .4 * s); return `<path d="M${f1(g[0])},${f1(g[1])}V${f1(t[1])}" stroke="${shade(P.arvoreLuz, .82)}" stroke-width="2.6" stroke-linecap="round"/>` + folhagem(t[0], t[1], 6, 13 * s, 3.4 * s, -.16, P, rnd); };
+  let o = canteiro(e.x + .1, ym - .64) + canteiro(c.x1 + .1, ym - .64) + banana(e.x + .36, ym - .46, 1) + banana(c.x1 + .5, ym - .46, 1.05);
+  // vaso redondo no meio, com as palmeiras e samambaias
+  o += lateral(xm, ym, ZB, .2, .44, pedraE(P)) + elipseChao(xm, ym, ZB + .2, .44, shade(pedraE(P), 1.06)) + elipseChao(xm, ym, ZB + .2, .37, P.terra) + palmeira(xm - .12, ym - .1, ZB + .2, 1.32, 15, P) + palmeira(xm + .16, ym + .08, ZB + .2, .84, 11, P, -2);
+  const s = iso(xm - .04, ym + .24, ZB + .24);
+  o += folhagem(s[0], s[1], 8, 9, 1.5, .1, P, rnd) + pontos([[xm - .26, ym + .22, ZB + .3], [xm + .05, ym + .34, ZB + .28], [xm + .3, ym + .16, ZB + .3]], '#F08DB0', 3);
+  return o + canteiro(e.x + .1, ym + .3) + canteiro(c.x1 + .1, ym + .3) + banana(c.x0 - .3, ym + .42, .8) + banana(c.x1 + .95, ym + .42, .74);
 }
 
 function alaVidro(a: { x0: number; x1: number; y0: number; y1: number }, P: Paleta, ponta: boolean): string {
-  const hw = .95, r = (a.y1 - a.y0) / 2, yc = (a.y0 + a.y1) / 2, zt = ZB + hw, v = vidroEstufa(P), q = quadro(P);
-  let o = faceY(a.y1, a.x0, a.x1, ZB, zt, v, ` fill-opacity="${P.noite ? .55 : .5}"`);
-  const n = 12, perfil: [number, number][] = [];
+  const hw = .95, r = (a.y1 - a.y0) / 2, yc = (a.y0 + a.y1) / 2, zt = ZB + hw, v = vidroE(P), q = ferroE(P), op = ` fill-opacity="${P.noite ? .5 : .44}"`, n = 12, perfil: [number, number][] = [], np = Math.max(3, Math.round((a.x1 - a.x0) / .3)), xs = Array.from({ length: np + 1 }, (_, i) => a.x0 + (i * (a.x1 - a.x0)) / np);
   for (let k = 0; k <= n; k++) { const t = Math.PI - (k / n) * Math.PI; perfil.push([yc + Math.cos(t) * r, zt + Math.sin(t) * r]); }
-  for (let k = 0; k < n; k++) {
-    const [ya, za] = perfil[k], [yb, zb] = perfil[k + 1], luz = .9 + (k / n) * .18;
-    o += poly([[a.x0, ya, za], [a.x1, ya, za], [a.x1, yb, zb], [a.x0, yb, zb]], shade(v, luz), ` fill-opacity="${P.noite ? .6 : .62}"`);
-  }
+  const faixa = (i: number, j: number): P3[] => [...perfil.slice(i, j + 1).map(([y, z]) => [a.x0, y, z] as P3), ...perfil.slice(i, j + 1).reverse().map(([y, z]) => [a.x1, y, z] as P3)], fio = (i: number): P3[] => [[a.x0, perfil[i][0], perfil[i][1]], [a.x1, perfil[i][0], perfil[i][1]]];
+  // o lado de lá, visto através do vidro
+  let o = riscos([...xs.map(x => [[x, a.y0, ZB], [x, a.y0, zt], ...perfil.slice(0, 6).map(([y, z]) => [x, y, z] as P3)] as P3[]), [[a.x0, a.y0, zt], [a.x1, a.y0, zt]]], q, .6, ' opacity=".35"');
+  o += folha([retY(a.y1, a.x0, a.x1, ZB, zt)], gradV(shade(v, 1.16), shade(v, .92)), op);
+  o += ([[0, 3, .8], [3, 6, .95], [6, 9, 1.12], [9, 12, 1.03]] as [number, number, number][]).map(([i, j, l]) => folha([faixa(i, j)], shade(v, l), op)).join('');
+  if (!P.noite) o += folha([faixa(8, 9)], '#FFFFFF', ' opacity=".34"') + folha([.12, .55].map(k => { const u = a.x0 + (a.x1 - a.x0) * k; return [[u, a.y1, ZB], [u + .12, a.y1, ZB], [u + .42, a.y1, zt], [u + .3, a.y1, zt]] as P3[]; }), '#FFFFFF', ' opacity=".24"');
   if (ponta) {
-    const cap: P3[] = [[a.x1, a.y0, ZB], ...perfil.map(([y, z]) => [a.x1, y, z] as P3), [a.x1, a.y1, ZB]];
-    o += poly(cap, shade(v, .86), ` fill-opacity="${P.noite ? .6 : .55}"`);
-    for (let k = 1; k < 4; k++) { const y = a.y0 + (k * (a.y1 - a.y0)) / 4; o += linha3([[a.x1 + .003, y, ZB], [a.x1 + .003, y, zt + Math.sqrt(Math.max(0, r * r - (y - yc) ** 2))]], q, 1); }
-    o += linha3(perfil.map(([y, z]) => [a.x1 + .004, y, z] as P3), q, 1.4);
+    const X = a.x1 + .003, leque: P3[][] = [], meio: P3[] = [];
+    for (let k = 1; k < 6; k++) { const t = (k / 6) * Math.PI; leque.push([[X, yc + Math.cos(t) * r * .42, zt + Math.sin(t) * r * .42], [X, yc + Math.cos(t) * r, zt + Math.sin(t) * r]]); }
+    for (let k = 0; k <= 10; k++) { const t = (k / 10) * Math.PI; meio.push([X, yc + Math.cos(t) * r * .42, zt + Math.sin(t) * r * .42]); }
+    o += folha([[[a.x1, a.y0, ZB], ...perfil.map(([y, z]) => [a.x1, y, z] as P3), [a.x1, a.y1, ZB]]], gradV(shade(v, .95), shade(v, .74)), op) + riscos([...leque, meio, ...[1, 2, 3, 4].map(k => { const y = a.y0 + (k * (a.y1 - a.y0)) / 5; return [[X, y, ZB], [X, y, zt]] as P3[]; }), [[X, a.y0, ZB + .5], [X, a.y1, ZB + .5]]], shade(q, .84), .8);
+    o += riscos([[[X, a.y0, zt], [X, a.y1, zt]], [[X, a.y0, ZB], ...perfil.map(([y, z]) => [X, y, z] as P3), [X, a.y1, ZB]]], shade(q, .84), 1.7, ' stroke-linejoin="round"');
   }
-  const passos = Math.max(3, Math.round((a.x1 - a.x0) / .32));
-  for (let i = 0; i <= passos; i++) {
-    const x = a.x0 + (i * (a.x1 - a.x0)) / passos;
-    o += linha3([[x, a.y1 + .002, ZB], [x, a.y1 + .002, zt]], q, 1) + linha3(perfil.filter((_, k) => k >= n / 2).map(([y, z]) => [x, y + .002, z] as P3), q, .9);
-  }
-  o += linha3([[a.x0, a.y1 + .003, zt], [a.x1, a.y1 + .003, zt]], q, 1.4) + linha3([[a.x0, yc, zt + r], [a.x1, yc, zt + r]], q, 1.4);
-  return o;
+  o += riscos([...xs.map(x => [[x, a.y1 + .002, ZB], [x, a.y1 + .002, zt], ...perfil.slice(5).reverse().map(([y, z]) => [x, y, z] as P3)] as P3[]), [[a.x0, a.y1 + .002, ZB + .5], [a.x1, a.y1 + .002, ZB + .5]], fio(10), fio(8)], q, .85);
+  // básculas abertas para o vento entrar
+  const b0 = perfil[8], b1 = perfil[10], basc = [.5, 2.5].filter(k => k < np - .4).map(k => { const u = a.x0 + ((a.x1 - a.x0) * k) / np, w = (a.x1 - a.x0) / np; return [[u, b0[0], b0[1]], [u + w, b0[0], b0[1]], [u + w, b1[0] + .1, b1[1] + .12], [u, b1[0] + .1, b1[1] + .12]] as P3[]; });
+  o += folha(basc, tom(P, '#E4F8EF', '#A9EBCB'), ' fill-opacity=".85"') + riscos(basc.map(p => [...p, p[0]]), q, .8);
+  // calha, cumeeira e a renda de ferro no alto
+  o += riscos([[[a.x0, a.y1 + .02, zt], [a.x1, a.y1 + .02, zt]]], shade(q, .8), 2.6) + riscos([[[a.x0, a.y1 + .02, zt + .02], [a.x1, a.y1 + .02, zt + .02]]], shade(q, 1.25), .8) + riscos([[[a.x0, yc, zt + r], [a.x1, yc, zt + r]]], q, 1.8);
+  const m = Math.round((a.x1 - a.x0) / .13), renda = Array.from({ length: m }, (_, i) => a.x0 + ((i + .5) * (a.x1 - a.x0)) / m);
+  return o + riscos(renda.map(x => [[x, yc, zt + r], [x, yc, zt + r + .1]]), q, .8) + pontos(renda.map(x => [x, yc, zt + r + .12] as P3), q, 1.7);
 }
-
-export function estufaAlas(e: Estufa, P: Paleta): string {
-  return alaVidro(ala(e, 0), P, false) + alaVidro(ala(e, 1), P, true);
-}
+export const estufaAlas = (e: Estufa, P: Paleta) => alaVidro(ala(e, 0), P, false) + alaVidro(ala(e, 1), P, true);
 
 export function estufaPavilhao(e: Estufa, P: Paleta): string {
-  const c = centro(e), v = vidroEstufa(P), q = quadro(P), h = 1.55, zt = ZB + h, xm = (c.x0 + c.x1) / 2;
-  let o = faceY(c.y1, c.x0, c.x1, ZB, zt, v, ` fill-opacity="${P.noite ? .55 : .48}"`) + faceX(c.x1, c.y0, c.y1, ZB, zt, shade(v, .86), ` fill-opacity="${P.noite ? .55 : .5}"`);
-  for (let i = 0; i <= 5; i++) {
-    const x = c.x0 + (i * (c.x1 - c.x0)) / 5, y = c.y0 + (i * (c.y1 - c.y0)) / 5;
-    o += linha3([[x, c.y1 + .002, ZB], [x, c.y1 + .002, zt]], q, 1) + linha3([[c.x1 + .002, y, ZB], [c.x1 + .002, y, zt]], q, 1);
-  }
-  o += linha3([[c.x0, c.y1 + .003, ZB + .8], [c.x1, c.y1 + .003, ZB + .8], [c.x1 + .003, c.y0, ZB + .8]], q, 1);
-  o += box(c.x0 - .05, c.y0 - .05, zt, c.x1 - c.x0 + .1, c.y1 - c.y0 + .1, .1, q, { t: shade(q, .94), r: shade(q, .86) });
-  o += faceY(c.y1 + .004, xm - .35, xm + .35, ZB, ZB + .85, P.noite ? '#FFE9A8' : '#3E7A5C', ` stroke="${q}" stroke-width="1"`);
-  o += faceY(c.y1 + .005, c.x0 + .15, c.x1 - .15, zt - .3, zt - .04, P.cn) + textoY(xm, c.y1 + .006, zt - .17, 'ESTUFA', '#FFFFFF', 6.4, 1.6);
-  return o;
+  const c = centroEstufa(e), v = vidroE(P), q = ferroE(P), h = 1.55, zt = ZB + h, xm = (c.x0 + c.x1) / 2, X = c.x1, Y = c.y1, op = ` fill-opacity="${P.noite ? .5 : .44}"`, ly: P3[][] = [], lx: P3[][] = [], za = zt - .62;
+  const arco = (a: number, b: number, p: (u: number, z: number) => P3): P3[][] => { const m = (a + b) / 2, r = (b - a) / 2 - .03; return [Array.from({ length: 11 }, (_, k) => { const t = Math.PI - (k / 10) * Math.PI; return p(m + Math.cos(t) * r, za + Math.sin(t) * r); }), ...[.32, .5, .68].map(k => { const t = Math.PI * k; return [p(m, za), p(m + Math.cos(t) * r, za + Math.sin(t) * r)]; }), [p(a, za), p(b, za)], [p(m, ZB), p(m, za)], [p(a, ZB + .48), p(b, ZB + .48)]]; };
+  for (let k = 0; k < 3; k++) { ly.push(...arco(c.x0 + k * .6, c.x0 + (k + 1) * .6, (u, z) => [u, Y + .002, z])); lx.push(...arco(c.y0 + k * .6, c.y0 + (k + 1) * .6, (u, z) => [X + .002, u, z])); }
+  let o = folha([retY(Y, c.x0, X, ZB, zt)], gradV(shade(v, 1.14), shade(v, .92)), op) + folha([retX(X, c.y0, Y, ZB, zt)], gradV(shade(v, .96), shade(v, .76)), op);
+  if (!P.noite) o += folha([.16, 1.24].map(k => [[c.x0 + k, Y, ZB], [c.x0 + k + .13, Y, ZB], [c.x0 + k + .4, Y, zt], [c.x0 + k + .27, Y, zt]] as P3[]), '#FFFFFF', ' opacity=".26"') + folha([[[X, c.y0 + 1.3, ZB], [X, c.y0 + 1.14, ZB], [X, c.y0 + .8, zt], [X, c.y0 + .96, zt]]], '#FFFFFF', ' opacity=".2"');
+  o += riscos(lx, shade(q, .82), .85) + riscos(ly, q, .85) + friso(c.x0, c.y0, 1.8, 1.8, ZB, .13, .02, q, false) + blocos([0, 1, 2, 3].map(k => [X - .02, c.y0 + k * .6 - (k === 3 ? .07 : k ? .035 : 0), ZB, .05, .07, h]), q) + blocos([0, 1, 2, 3].map(k => [c.x0 + k * .6 - (k === 3 ? .07 : k ? .035 : 0), Y - .02, ZB, .07, .05, h]), q);
+  // porta de vidro com um frontãozinho de ferro
+  const alto = [[xm - .36, Y + .05, ZB + .98], [xm + .36, Y + .05, ZB + .98], [xm, Y + .05, ZB + 1.16]] as P3[];
+  o += porta('y', Y + .03, xm, .56, ZB, .92, P, { vidro: true, moldura: shade(q, 1.1), parede: q, prof: .04 }) + folha([alto], shade(q, .92)) + riscos([[...alto, alto[0]]], shade(q, 1.3), 1);
+  o += cornija(c.x0, c.y0, 1.8, 1.8, zt, q, { alt: .1, sai: .09, dentes: true, topo: shade(q, 1.05) }) + letreiro('y', Y + .03, xm - .84, xm + .84, zt - .38, zt - .05, P, { cor: P.cn, texto: 'ESTUFA', tam: 6.2, espaco: 1.2, esp: .06 });
+  for (const [x, y] of [[c.x0, Y], [X, c.y0], [X, Y]]) { const g = iso(x, y, zt + .1); o += `<path d="M${f1(g[0])},${f1(g[1])}v-6" stroke="${q}" stroke-width="2.2"/>` + esfera(x, y, zt + .42, 2.3, OURO); }
+  return o + vaso(xm - .66, Y + .3, 0, P, 1.1, '#F08DB0') + vaso(xm + .66, Y + .3, 0, P, 1.1, '#F08DB0');
 }
 
 export function estufaCupula(e: Estufa, P: Paleta): string {
-  const c = centro(e), xm = (c.x0 + c.x1) / 2, ym = (c.y0 + c.y1) / 2, z = ZB + 1.55 + .1, r = .86, v = vidroEstufa(P), q = quadro(P);
-  let o = cupula(xm, ym, z, r, shade(v, 1.02)).replace(/<path /g, `<path fill-opacity="${P.noite ? .75 : .7}" `);
-  const t = iso(xm, ym, z), rx = r * U * 1.2247, ry = r * U * .7071, hg = rx * .92;
-  for (const f of [-.75, -.4, 0, .4, .75]) {
-    const xb = t[0] + f * rx, yb = t[1] + Math.sqrt(Math.max(0, 1 - f * f)) * ry;
-    o += `<path d="M${f1(t[0])},${f1(t[1] - hg)} Q${f1(t[0] + f * rx * 1.05)},${f1(t[1] - hg * .55)} ${f1(xb)},${f1(yb)}" fill="none" stroke="${q}" stroke-width="1.1"/>`;
-  }
-  o += `<path d="M${f1(t[0] - rx * .92)},${f1(t[1] - hg * .38)} A${f1(rx * .92)},${f1(ry * .92)} 0 0 0 ${f1(t[0] + rx * .92)},${f1(t[1] - hg * .38)}" fill="none" stroke="${q}" stroke-width="1"/>`;
-  o += `<path d="M${f1(t[0] - rx * .62)},${f1(t[1] - hg * .78)} Q${f1(t[0] - rx * .3)},${f1(t[1] - hg * 1.02)} ${f1(t[0] - rx * .02)},${f1(t[1] - hg * .98)}" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="${P.noite ? .25 : .7}" stroke-linecap="round"/>`;
-  const lt = iso(xm, ym, z + r * 1.13);
-  o += `<rect x="${f1(lt[0] - 3.4)}" y="${f1(lt[1] - 6)}" width="6.8" height="6" fill="${q}"/><path d="M${f1(lt[0] - 4.4)},${f1(lt[1] - 6)} L${f1(lt[0])},${f1(lt[1] - 11)} L${f1(lt[0] + 4.4)},${f1(lt[1] - 6)} Z" fill="${P.cn}"/><circle cx="${f1(lt[0])}" cy="${f1(lt[1] - 12.5)}" r="1.8" fill="${OURO}"/>`;
-  return o;
+  const c = centroEstufa(e), xm = (c.x0 + c.x1) / 2, ym = (c.y0 + c.y1) / 2, z = ZB + 1.65, zc = z + .2, r = .84, v = vidroE(P), q = ferroE(P), t = iso(xm, ym, zc), rx = r * U * 1.2247, janelas: P3[][] = [];
+  for (let k = 0; k < 9; k++) { const a = -.72 + (k * (Math.PI + .02)) / 9 + .02, p = (d: number, h: number): P3 => [xm + Math.cos(a + d) * (r + .045), ym + Math.sin(a + d) * (r + .045), z + h]; janelas.push([p(0, .05), p(.24, .05), p(.24, .15), p(0, .15)]); }
+  let o = lateral(xm, ym, z, .2, r + .04, q) + folha(janelas, P.noite ? '#FFE3A0' : shade(v, 1.1)) + elipseChao(xm, ym, zc, r + .07, shade(q, 1.08)) + elipseChao(xm, ym, zc, r, P.noite ? '#FFE3A0' : shade(v, .8), ' opacity=".8"');
+  o += cupula(xm, ym, zc, r, shade(v, 1.04)).replace('<path ', `<path fill-opacity="${P.noite ? .7 : .66}" `) + nervuras(xm, ym, zc, r, 14, q, 1, [.36, .7], true);
+  o += `<path d="M${f1(t[0] - rx * .8)},${f1(t[1] - rx * .3)}Q${f1(t[0] - rx * .72)},${f1(t[1] - rx * .72)} ${f1(t[0] - rx * .3)},${f1(t[1] - rx * .86)}" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="${P.noite ? .3 : .75}"/>`;
+  // lanternim com ventilação e a ponta dourada
+  const zl = zc + r * 1.06, g = iso(xm, ym, zl + .52);
+  return o + lateral(xm, ym, zl, .2, .17, shade(q, 1.05)) + riscos([-.09, -.03, .03, .09].map(k => [[xm + k, ym + .16 - Math.abs(k) * .5, zl + .03], [xm + k, ym + .16 - Math.abs(k) * .5, zl + .17]]), shade(q, .6), .7) + elipseChao(xm, ym, zl + .2, .22, q) + cupula(xm, ym, zl + .2, .18, P.cn) + `<path d="M${f1(g[0])},${f1(g[1] + 4)}v-8" stroke="${OURO}" stroke-width="1.4" stroke-linecap="round"/>` + esfera(xm, ym, zl + .56, 1.9, OURO);
 }
 
+/** De noite, a luz quente de dentro atravessa o vidro; de dia ficam duas arandelas na porta. */
 export function estufaLuzes(e: Estufa, P: Paleta): string {
-  if (!P.noite) return '';
-  const c = iso(e.x + e.w / 2, e.y + e.d / 2, 1.2);
-  return `<ellipse cx="${f1(c[0])}" cy="${f1(c[1])}" rx="70" ry="34" fill="#9BF0C4" opacity=".16"/><ellipse cx="${f1(c[0])}" cy="${f1(c[1] - 14)}" rx="22" ry="20" fill="#FFF3C4" opacity=".16"/>`;
+  const c = centroEstufa(e), xm = e.x + e.w / 2, ym = e.y + e.d / 2;
+  return (P.noite ? clarao(xm, ym, 1.1, 78, 40, '#FFE3A0', .34) + clarao(xm, ym, 2.4, 36, 30, '#FFF1B8', .4) : '') + arandela('y', c.y1 + .04, xm - .44, ZB + .7, P) + arandela('y', c.y1 + .04, xm + .44, ZB + .7, P);
 }
 
-const paredeQ = (P: Paleta) => (P.noite ? P.parede : '#EEF6F1');
+// ───── química ─────
 
-function vidrarias(Y: number, x0: number, x1: number, z0: number, z1: number, P: Paleta): string {
-  let o = faceY(Y + .001, x0, x1, z0, z1, P.noite ? '#2B4F48' : '#DCEFE6');
-  const cores = ['#36E39B', '#4FB7E8', '#F2C14E', '#E86A8A', '#9B7BFF'];
-  o += faceY(Y + .0015, x0, x1, z0 + (z1 - z0) * .42, z0 + (z1 - z0) * .42 + .035, P.noite ? '#7A6650' : '#B9A58A');
-  let i = 0;
-  for (let x = x0 + .12; x < x1 - .1; x += .26, i++) {
-    const c = iso(x, Y + .002, z0 + (z1 - z0) * .42 + .035), cor = cores[i % cores.length];
-    if (i % 3 === 0) o += `<path d="M${f1(c[0] - 1.2)},${f1(c[1] - 7)} l2.4,0 l0,2 l2.4,4.6 l-7.2,0 l2.4,-4.6 z" fill="${P.noite ? '#E8F6EE' : '#FFFFFF'}" opacity=".9"/><path d="M${f1(c[0] - 2.6)},${f1(c[1] - 2.4)} l5.2,0 l1,2.4 l-7.2,0 z" fill="${cor}"/>`;
-    else if (i % 3 === 1) o += `<circle cx="${f1(c[0])}" cy="${f1(c[1] - 2.8)}" r="2.8" fill="${cor}" opacity=".9"/><rect x="${f1(c[0] - .8)}" y="${f1(c[1] - 8)}" width="1.6" height="3" fill="#FFFFFF" opacity=".8"/>`;
-    else o += [0, 1, 2].map(k => `<rect x="${f1(c[0] - 2.4 + k * 1.8)}" y="${f1(c[1] - 6)}" width="1.2" height="6" rx=".5" fill="${cores[(i + k) % cores.length]}"/>`).join('');
+const paredeQ = (P: Paleta) => tom(P, '#EFF6F2', P.parede);
+const LIQUIDOS = ['#2FD08E', '#3FA9E0', '#F2B63E', '#E8607F', '#8E6BFF'];
+
+/** Vidraria numa prateleira: erlenmeyer, balão, tubos na estante e béquer, com vidro claro e líquido colorido no fundo. */
+export function vidrarias(Y: number, x0: number, x1: number, z: number, P: Paleta, semente: number): string {
+  const rnd = aleatorio(semente), liq = LIQUIDOS.map(() => ''), n = Math.max(1, Math.floor((x1 - x0) / .31));
+  let vidro = '', brilho = '', ferro = '';
+  for (let i = 0; i < n; i++) {
+    const g = iso(x0 + ((i + .5) * (x1 - x0)) / n, Y, z), x = g[0], y = g[1], k = Math.floor(rnd() * 5), tipo = (i + semente) % 4, m = (d: number, e: number) => `M${f1(x + d)},${f1(y + e)}`;
+    if (tipo === 0) { vidro += `${m(-.8, -6.6)}h1.6v2.2l1.8,3.6q.1,1 -2.6,1t-2.6,-1l1.8,-3.6z`; liq[k] += `${m(-1.6, -2.8)}h3.2l1,2q.1,1 -2.6,1t-2.6,-1z`; brilho += `${m(-.9, -3.4)}l-.9,1.9`; }
+    else if (tipo === 1) { vidro += `${m(-.7, -6.8)}h1.4v2.2a2.4,2.4 0 1 1 -1.4,0z`; liq[k] += `${m(-2.3, -2)}h4.6a2.4,2.3 0 0 1 -4.6,0z`; brilho += `${m(-1.3, -3)}q-.5,.5 -.4,1`; }
+    else if (tipo === 2) { for (const [j, d] of [-1.8, 0, 1.8].entries()) { vidro += `${m(d - .55, -5.4 + d * .3)}h1.1v4.4q-.55,.8 -1.1,0z`; liq[(k + j) % 5] += `${m(d - .55, -2.9 + d * .3 - (j % 2))}h1.1v${f1(1.9 + (j % 2))}q-.55,.8 -1.1,0z`; } ferro += `${m(-2.8, -3.7)}l5.6,1.7${m(-2.8, -.9)}l5.6,1.7`; }
+    else { vidro += `${m(-1.8, -4.4)}h3.6v3.9q0,.8 -1.8,.8t-1.8,-.8z`; liq[k] += `${m(-1.8, -2.6)}h3.6v2.1q0,.8 -1.8,.8t-1.8,-.8z`; brilho += `${m(-1.1, -3.8)}v2.6`; }
   }
-  return o;
+  return `<path d="${vidro}" fill="#FFFFFF" fill-opacity=".75" stroke="${tom(P, '#7FA9A0', '#A9C9C0')}" stroke-width=".5"/>` + liq.map((d, i) => (d ? `<path d="${d}" fill="${LIQUIDOS[i]}"/>` : '')).join('') + (ferro ? `<path d="${ferro}" stroke="${tom(P, '#A9764C', '#6E4C3A')}" stroke-width=".9"/>` : '') + (brilho ? `<path d="${brilho}" stroke="#FFFFFF" stroke-width=".6" fill="none" stroke-linecap="round" opacity=".9"/>` : '');
 }
 
 export function quimicaAndar(b: Predio, i: number, P: Paleta): string {
-  const z = b.z0 + i * b.h, X = b.x + b.w, Y = b.y + b.d, par = paredeQ(P);
-  let o = box(b.x, b.y, z, b.w, b.d, b.h, par, { r: shade(par, .84) });
-  o += faixa(b.x - .03, b.y - .03, b.w + .06, b.d + .06, z, .1, i === 0 ? shade(P.concreto, .9) : P.cn);
-  const zv0 = z + .22, zv1 = z + b.h - .14, seg = i === 0 ? [[b.x + .15, b.x + b.w / 2 - .45], [b.x + b.w / 2 + .45, X - .15]] : [[b.x + .15, X - .15]];
-  for (const [a, c] of seg) {
-    o += vidrarias(Y, a, c, zv0, zv1, P) + faceY(Y + .004, a, c, zv0, zv1, P.noite ? '#FFF3C8' : '#BFD8F2', ` opacity="${P.noite ? .1 : .25}"`);
-    const n = Math.max(2, Math.round((c - a) / .5));
-    for (let k = 1; k < n; k++) { const x = a + (k * (c - a)) / n; o += linha3([[x, Y + .005, zv0], [x, Y + .005, zv1]], P.cn, 1); }
-    o += faceY(Y + .005, a, c, zv0, zv0 + .04, P.cn) + faceY(Y + .005, a, c, zv1 - .04, zv1, P.cn);
-  }
-  for (let k = 0; k < 3; k++) {
-    const yc = b.y + .45 + k * ((b.d - .9) / 2);
-    o += faceX(X + .002, yc - .16, yc + .16, zv0 + .05, zv1 - .05, P.noite ? P.janela : '#6E9CC6', ` stroke="${P.moldura}" stroke-width=".7"`);
-  }
-  if (i === 0) {
-    const xm = b.x + b.w / 2;
-    o += box(xm - .55, Y, 0, 1.1, .45, z, P.concreto);
-    o += faceY(Y + .003, xm - .35, xm + .35, z, z + 1.0, P.noite ? '#FFE1A0' : '#2E5E4E', ` stroke="${P.cn}" stroke-width="1.2"`) + linha3([[xm, Y + .004, z], [xm, Y + .004, z + 1.0]], P.cn, 1);
-    o += box(xm - .5, Y, z + 1.04, 1.0, .5, .07, P.cn, { t: shade(P.cn, 1.1) });
-  }
-  return o;
+  const z = b.z0 + i * b.h, X = b.x + b.w, Y = b.y + b.d, par = paredeQ(P), v = P.cn, xm = b.x + b.w / 2, m = tom(P, '#FFFFFF', '#8E97C6'), v0 = z + .22, v1 = z + b.h - .2, vitrines = i ? [[b.x + .18, X - .18]] : [[b.x + .18, xm - .5], [xm + .5, X - .18]];
+  let o = sombraBloco(P, b.x, b.y, b.w, b.d, z + b.h) + lajeAberta(b.x, b.y, b.w, b.d, z + b.h, P) + paredes(b, z, b.h, par) + (i ? '' : friso(b.x, b.y, b.w, b.d, z, .1, .03, shade(P.concreto, .92), false));
+  vitrines.forEach(([a, c], k) => {
+    const zi = v0 + .12, meio = zi + (v1 - zi) * .52;
+    o += nicho('y', Y + .002, [a, c, v0, v1], P, { prof: .12, parede: par, fundo: tom(P, '#D3EAE0', '#FFE9A8'), moldura: v, larg: .05, piso: tom(P, '#BFD8CD', '#7FA897') });
+    // bancada embaixo e prateleira no meio
+    o += folha([retY(Y + .003, a + .12, c, zi, zi + .13)], tom(P, '#8FB5A6', '#4C7468')) + folha([retY(Y + .003, a + .12, c, zi + .13, zi + .16), retY(Y + .003, a + .12, c, meio, meio + .03)], tom(P, '#FFFFFF', '#CFE3DA')) + vidrarias(Y + .003, a + .18, c - .04, zi + .16, P, 11 + i * 5 + k * 3) + vidrarias(Y + .003, a + .18, c - .04, meio + .03, P, 23 + i * 7 + k * 3);
+    o += vidraca('y', Y + .004, [a, c, v0, v1], P, Math.max(2, Math.round((c - a) / .5)), '#FFFFFF');
+  });
+  o += vaos('x', X + .003, [[b.y + .24, b.y + .56, z + .34, z + .96], [Y - .56, Y - .24, z + .34, z + .96]], P, { parede: par, moldura: m, caixilho: 'cruz', semente: i + 4 }) + pilares('x', X, [b.y + .07, Y - .07], z, z + b.h, .13, .035, v, { estrias: false }) + pilares('y', Y, [b.x + .07, X - .07], z, z + b.h, .13, .035, v, { estrias: false });
+  if (i) return o + friso(b.x, b.y, b.w, b.d, z - .03, .1, .05, v);
+  return o + escada(xm - .46, Y + .14, .92, .3, z, 3, shade(P.concreto, 1.04), 'y') + porta('y', Y + .004, xm, .64, z, .94, P, { vidro: true, moldura: v, parede: par, folhas: 2 }) + marquise('y', Y, xm - .56, xm + .56, z + 1.03, .4, v, .08);
 }
 
 export function quimicaCobertura(b: Predio, n: number, P: Paleta): string {
-  const z = b.z0 + n * b.h, Y = b.y + b.d, xm = b.x + b.w / 2, par = paredeQ(P);
-  let o = box(b.x - .08, b.y - .08, z, b.w + .16, b.d + .16, .12, par, { r: shade(par, .84), t: P.telhado });
-  o += box(b.x - .08, b.y - .08, z + .12, b.w + .16, b.d + .16, .34, P.cn, { t: shade(P.telhado, .92) });
-  o += topo(b.x + .06, b.y + .06, b.x + b.w - .06, Y - .06, z + .462, shade(P.telhado, .9));
-  o += textoY(xm, Y + .085, z + .29, 'QUÍMICA', '#FFFFFF', 7, 1.4);
-  return o;
+  const z = b.z0 + n * b.h, Y = b.y + b.d, X = b.x + b.w, v = P.cn, cano = (d: number, c: string) => tubo([[X - .4, b.y + d + .3, z + .3], [X + .07, b.y + d, z + .46], [X + .07, b.y + d, z + .2], [X + .07, b.y + d, .34]], c, 2.4);
+  return cornija(b.x, b.y, b.w, b.d, z, paredeQ(P), { alt: .08, sai: .07 }) + terraco(b.x - .04, b.y - .04, b.w + .08, b.d + .08, z + .08, P, v, { alt: .34 }) + letreiro('y', Y + .04, b.x + .2, X - .2, z + .04, z + .5, P, { cor: shade(v, .78), texto: 'QUÍMICA', tam: 7.2, espaco: 1.1, esp: .07 }) +
+    cano(.1, '#E8607F') + cano(.18, '#F2B63E') + exaustor(b.x + .3, b.y + .3, z + .1, P, 1.3) + exaustor(X - .3, b.y + .3, z + .1, P, 1.1);
 }
 
 export function quimicaHexagono(b: Predio, n: number, P: Paleta): string {
-  const X = b.x + b.w + .004, yc = b.y + b.d / 2, zc = b.z0 + (n * b.h) / 2 + .05, r = .48, cor = P.noite ? '#4BE3A0' : P.cn;
-  const pts: P3[] = [], dentro: P3[] = [];
-  for (let k = 0; k < 6; k++) { const a = Math.PI / 6 + (k * Math.PI) / 3; pts.push([X, yc + Math.cos(a) * r, zc + Math.sin(a) * r]); }
-  for (let k = 0; k < 18; k++) { const a = (k / 18) * Math.PI * 2; dentro.push([X + .001, yc + Math.cos(a) * r * .55, zc + Math.sin(a) * r * .55]); }
-  let o = poly(pts, P.noite ? '#173A33' : '#FFFFFF', ` stroke="${cor}" stroke-width="2.4" stroke-linejoin="round"`);
-  o += poly(dentro, 'none', ` stroke="${cor}" stroke-width="1.6"`);
-  pts.forEach(p => { const c = iso(p[0] + .002, p[1], p[2]); o += `<circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="1.7" fill="${cor}"/>`; });
+  const X = b.x + b.w, yc = b.y + b.d / 2, zc = b.z0 + (n - .5) * b.h + .03, r = .38, cor = tom(P, P.cn, '#4BE3A0'), hex = (R: number, x: number): P3[] => Array.from({ length: 6 }, (_, k) => { const a = Math.PI / 6 + (k * Math.PI) / 3; return [x, yc + Math.cos(a) * R, zc + Math.sin(a) * R] as P3; }), roda = (R: number, x: number): P3[] => Array.from({ length: 25 }, (_, k) => { const a = (k / 24) * Math.PI * 2; return [x, yc + Math.cos(a) * R, zc + Math.sin(a) * R] as P3; });
+  const fora = hex(r + .1, X + .05), nos = hex(r, X + .06), c = iso(X, yc, zc);
+  let o = (P.noite ? `<ellipse cx="${f1(c[0])}" cy="${f1(c[1])}" rx="24" ry="28" fill="${gradLuz('#4BE3A0', .5)}"/>` : '') + folha([hex(r + .1, X + .004).map(p => [p[0], p[1] - .04, (p[2] ?? 0) - .05] as P3)], 'rgba(16,26,70,.24)') + folha([fora], tom(P, '#FFFFFF', '#173A33')) + riscos([[...fora, fora[0]]], shade(cor, .74), 1.4, ' stroke-linejoin="round"');
+  o += riscos([[...nos, nos[0]]], cor, 3, ' stroke-linejoin="round"') + riscos([roda(r * .56, X + .06)], cor, 1.8);
+  nos.forEach(p => { const q = iso(p[0], p[1], p[2]); o += `<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="2.6" fill="${gradEsf(cor, 1.4, .7)}"/>`; });
   return o;
 }
 
+/** Erlenmeyer gigante no telhado, com líquido borbulhando e fumacinha colorida. */
 export function frascoGigante(b: Predio, n: number, P: Paleta): string {
-  const z = b.z0 + n * b.h + .46, x = b.x + b.w / 2 + .25, y = b.y + b.d / 2 + .1, g = iso(x, y, z + .25);
-  const liquido = P.noite ? '#4BE3A0' : '#36C98B', vidro = P.noite ? 'rgba(220,255,240,.45)' : 'rgba(255,255,255,.72)', borda = P.noite ? '#CFF5E4' : '#9FB8AE';
-  let o = box(x - .38, y - .38, z, .76, .76, .25, P.concreto, { t: shade(P.concreto, 1.08) });
-  if (P.noite) o += `<ellipse cx="${f1(g[0])}" cy="${f1(g[1] - 18)}" rx="30" ry="26" fill="#4BE3A0" opacity=".2"/>`;
-  const corpo = `M${f1(g[0] - 3.6)},${f1(g[1] - 38)} L${f1(g[0] - 3.6)},${f1(g[1] - 26)} L${f1(g[0] - 15)},${f1(g[1] - 2)} Q${f1(g[0] - 16)},${f1(g[1] + 1)} ${f1(g[0] - 12)},${f1(g[1] + 1)} L${f1(g[0] + 12)},${f1(g[1] + 1)} Q${f1(g[0] + 16)},${f1(g[1] + 1)} ${f1(g[0] + 15)},${f1(g[1] - 2)} L${f1(g[0] + 3.6)},${f1(g[1] - 26)} L${f1(g[0] + 3.6)},${f1(g[1] - 38)} Z`;
-  o += `<path d="${corpo}" fill="${vidro}" stroke="${borda}" stroke-width="1.2"/>`;
-  o += `<path d="M${f1(g[0] - 9.6)},${f1(g[1] - 13)} L${f1(g[0] - 15)},${f1(g[1] - 2)} Q${f1(g[0] - 16)},${f1(g[1] + 1)} ${f1(g[0] - 12)},${f1(g[1] + 1)} L${f1(g[0] + 12)},${f1(g[1] + 1)} Q${f1(g[0] + 16)},${f1(g[1] + 1)} ${f1(g[0] + 15)},${f1(g[1] - 2)} L${f1(g[0] + 9.6)},${f1(g[1] - 13)} Z" fill="${liquido}"/>`;
-  o += `<ellipse cx="${f1(g[0])}" cy="${f1(g[1] - 13)}" rx="9.6" ry="1.8" fill="${shade(liquido, 1.18)}"/>`;
-  o += `<rect x="${f1(g[0] - 5)}" y="${f1(g[1] - 41)}" width="10" height="3.4" rx="1.2" fill="${borda}"/>`;
-  o += `<path d="M${f1(g[0] - 11)},${f1(g[1] - 4)} L${f1(g[0] - 7)},${f1(g[1] - 12)}" stroke="#FFFFFF" stroke-width="1.6" opacity=".6" stroke-linecap="round"/>`;
-  [[-4, -6, 1.8, 0], [3, -9, 1.4, .5], [0, -3, 1.2, 1], [5, -5, 1.1, 1.4]].forEach(([dx, dy, r, d]) => {
-    o += `<circle class="cv-pisca" style="animation-delay:-${d}s" cx="${f1(g[0] + dx)}" cy="${f1(g[1] + dy)}" r="${r}" fill="#FFFFFF" opacity=".8"/>`;
-  });
-  [[-1, -44, 2.2, 0], [2, -50, 1.7, .8], [-2, -55, 1.3, 1.6]].forEach(([dx, dy, r, d]) => {
-    o += `<circle class="cv-fumaca" style="animation-delay:-${d}s" cx="${f1(g[0] + dx)}" cy="${f1(g[1] + dy)}" r="${r}" fill="${liquido}" opacity=".7"/>`;
-  });
-  return o;
+  const z = b.z0 + n * b.h + .1, x = b.x + b.w / 2 + .3, y = b.y + b.d / 2 + .14, g = iso(x, y, z + .56), X = g[0], Y = g[1], liq = tom(P, '#36C98B', '#4BE3A0'), vidro = tom(P, '#DDF3EA', '#A9D8C6'), aro = tom(P, '#8FA9A0', '#CFF5E4');
+  const raio = (h: number) => 4.4 + (18 - 4.4) * (1 - h / 34), e = (h: number, r = raio(h)) => `${f1(r)},${f1(r * .577)}`, nivel = 15, rn = raio(nivel);
+  let o = box(x - .5, y - .5, z, 1, 1, .1, shade(P.concreto, .96)) + box(x - .38, y - .38, z + .1, .76, .76, .4, P.concreto) + folha([retY(y + .381, x - .26, x + .26, z + .18, z + .4)], P.cn) + lateral(x, y, z + .5, .06, .72, P.ferro) + elipseChao(x, y, z + .56, .72, shade(P.ferro, 1.5));
+  if (P.noite) o += `<ellipse cx="${f1(X)}" cy="${f1(Y - 14)}" rx="42" ry="36" fill="${gradLuz('#4BE3A0', .5)}"/>`;
+  // vidro de trás, líquido, espelho do líquido e vidro da frente
+  o += `<path d="M${f1(X - 4.4)},${f1(Y - 34)}L${f1(X - 18)},${f1(Y)}A${e(0)} 0 0 0 ${f1(X + 18)},${f1(Y)}L${f1(X + 4.4)},${f1(Y - 34)}z" fill="${vidro}" opacity="${P.noite ? .4 : .6}"/>`;
+  o += `<path d="M${f1(X - rn)},${f1(Y - nivel)}L${f1(X - 17)},${f1(Y - .4)}A17,9.8 0 0 0 ${f1(X + 17)},${f1(Y - .4)}L${f1(X + rn)},${f1(Y - nivel)}A${e(nivel)} 0 0 1 ${f1(X - rn)},${f1(Y - nivel)}z" fill="${gradCil(liq, 1.32)}"/><ellipse cx="${f1(X)}" cy="${f1(Y - nivel)}" rx="${f1(rn)}" ry="${f1(rn * .577)}" fill="${shade(liq, 1.24)}"/><ellipse cx="${f1(X - 2)}" cy="${f1(Y - nivel - 1)}" rx="${f1(rn * .5)}" ry="${f1(rn * .22)}" fill="${shade(liq, 1.42)}"/>`;
+  o += ([[-6, 1, 2.1, 0], [4, -3, 1.6, .5], [-1, 5, 1.4, 1], [8, 2, 1.3, 1.4], [0, -8, 1.2, .8]] as number[][]).map(([dx, dy, r, d]) => `<circle class="cv-pisca" style="animation-delay:-${d}s" cx="${f1(X + dx)}" cy="${f1(Y + dy)}" r="${r}" fill="#FFFFFF" opacity=".75"/>`).join('');
+  o += `<path d="M${f1(X - 4.4)},${f1(Y - 44)}V${f1(Y - 34)}L${f1(X - 18)},${f1(Y)}A${e(0)} 0 0 0 ${f1(X + 18)},${f1(Y)}L${f1(X + 4.4)},${f1(Y - 34)}V${f1(Y - 44)}" fill="${tom(P, 'rgba(255,255,255,.24)', 'rgba(220,255,240,.14)')}" stroke="${aro}" stroke-width="1.2" stroke-linejoin="round"/><path d="M${f1(X - 5)},${f1(Y - 30)}L${f1(X - 14.6)},${f1(Y - 5)}" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" opacity=".7"/><path d="${[6, 11, 16, 21].map(h => `M${f1(X + raio(h) - 5.6)},${f1(Y - h + 4)}l4,-1.6`).join('')}" stroke="${shade(aro, .8)}" stroke-width=".9"/>`;
+  o += `<ellipse cx="${f1(X)}" cy="${f1(Y - 44)}" rx="6" ry="3.4" fill="${aro}"/><ellipse cx="${f1(X)}" cy="${f1(Y - 44.4)}" rx="4.4" ry="2.4" fill="${shade(aro, .6)}"/>`;
+  return o + ([[-1, -49, 3, 0], [3, -56, 2.4, .9], [-3, -62, 1.8, 1.7]] as number[][]).map(([dx, dy, r, d]) => `<circle class="cv-fumaca" style="animation-delay:-${d}s" cx="${f1(X + dx)}" cy="${f1(Y + dy)}" r="${r}" fill="${shade(liq, 1.2)}" opacity=".7"/>`).join('');
 }
 
-export function deque(x: number, y: number, P: Paleta): string {
-  const w = 1.4, d = 1.0, mad = P.noite ? shade(P.madeira, .65) : P.madeira;
-  let o = sombraChao(x + w / 2, y + d / 2, .9, .45, P);
-  for (const [a, b] of [[0, 0], [w, 0], [0, d], [w, d]]) o += box(x + a - .04, y + b - .04, 0, .08, .08, .3, shade(mad, .75));
-  o += box(x, y, .3, w, d, .06, mad, { t: shade(mad, 1.08) });
-  for (let k = 1; k < 5; k++) o += linha3([[x + (k * w) / 5, y, .365], [x + (k * w) / 5, y + d, .365]], shade(mad, .8), .6);
-  o += linha3([[x, y + d, .7], [x + w, y + d, .7], [x + w, y, .7]], shade(mad, .6), 1.3);
-  for (const [a, b] of [[0, d], [w / 2, d], [w, d], [w, d / 2], [w, 0]]) o += linha3([[x + a, y + b, .36], [x + a, y + b, .7]], shade(mad, .6), 1);
-  return o;
+/** Três tanques de aço com tampa abaulada, anéis, registro e canos ligando um no outro. */
+export function tanquesReagente(b: Predio, n: number, P: Paleta): string {
+  const z = b.z0 + n * b.h + .1, aco = tom(P, '#E3E9EE', '#8E97C6'), ts: [number, number, number, string][] = [[b.x + .5, b.y + .52, .98, '#F2B63E'], [b.x + 1.08, b.y + .5, .8, P.cn], [b.x + .48, b.y + 1.12, .72, '#4F9BE8']];
+  const tanque = ([x, y, h, c]: [number, number, number, string]) => { const g = iso(x, y, z + h * .5); return lateral(x, y, z, .08, .26, P.ferro) + lateral(x, y, z + .06, h, .24, aco) + lateral(x, y, z + .06 + h * .34, h * .3, .243, c) + cupula(x, y, z + .06 + h, .24, shade(aco, 1.02)) + riscos([[[x - .02, y + .24, z + .16], [x - .02, y + .24, z + h - .04]]], P.ferro, 1.2) + `<circle cx="${f1(g[0] + 3)}" cy="${f1(g[1] + 3.6)}" r="1.7" fill="#FFFFFF" stroke="${P.ferro}" stroke-width=".7"/>`; };
+  return tanque(ts[0]) + tubo([[ts[0][0], ts[0][1], z + 1.16], [ts[0][0] + .1, ts[0][1], z + 1.36], [ts[1][0], ts[1][1], z + 1.36], [ts[1][0], ts[1][1], z + .98]], aco, 2.2) + tanque(ts[1]) + tubo([[ts[0][0], ts[0][1] + .2, z + .5], [ts[2][0], ts[2][1], z + .5]], P.cn, 2.2) + tanque(ts[2]);
+}
+export const paineisQuimica = (b: Predio, n: number, P: Paleta) => solares(b.x + b.w - .72, b.y + .3, b.z0 + n * b.h + .1, P, 1, 2, .56, .48, .1, .2);
+
+// ───── física ─────
+
+/** Bancada de óptica e mecânica vista pela vitrine: prisma abrindo a luz, pêndulo de Newton e um ímã. */
+function experimentos(Y: number, a: number, b: number, z0: number, z1: number, P: Paleta): string {
+  const pt = (u: number, z: number): P3 => [u, Y, z], zb = z0 + .15, h = z1 - z0, pr = a + (b - a) * .34, zm = zb + .2, fim = a + (b - a) * .72, cores = ['#E5484D', '#F2913D', '#F2D14E', '#4FB86A', '#3FA0E0', '#8E6BFF'], bolas2: P3[] = [], fios: P3[][] = [], n0 = fim + .1, ps = (b - .06 - n0) / 5;
+  for (let k = 0; k < 5; k++) { const u = n0 + (k + .5) * ps, s = k === 0 ? -.09 : 0; bolas2.push(pt(u + s, zb + .1 + (k === 0 ? .05 : 0))); fios.push([pt(u, z0 + h * .82), pt(u + s, zb + .1 + (k === 0 ? .05 : 0))]); }
+  return folha([retY(Y, a, b, z0, zb - .03)], tom(P, '#7F9BB8', '#4C6488')) + folha([retY(Y, a, b, zb - .03, zb)], tom(P, '#FFFFFF', '#CFD8EE')) + riscos([[pt(a, zm + .1), pt(pr, zm)]], tom(P, '#FFFFFF', '#FFF3C8'), 1.6) +
+    cores.map((c, k) => folha([[pt(pr + .04, zm + .03 - k * .008), pt(fim, zm + .2 - k * .055), pt(fim, zm + .145 - k * .055), pt(pr + .04, zm + .022 - k * .008)]], c)).join('') + folha([[pt(pr - .13, zb), pt(pr + .13, zb), pt(pr, zb + .3)]], tom(P, '#EAF6FF', '#C9DDF7'), ' opacity=".9"') + riscos([[pt(pr - .13, zb), pt(pr + .13, zb), pt(pr, zb + .3), pt(pr - .13, zb)]], tom(P, '#7FA8D6', '#8FA9D6'), .9) +
+    riscos([[pt(n0 - .02, zb), pt(n0 - .02, z0 + h * .82), pt(b - .05, z0 + h * .82), pt(b - .05, zb)]], P.ferro, 1.3) + riscos(fios, P.ferro, .5) + pontos(bolas2, tom(P, '#5E6A84', '#A9B4DA'), 3.1) + pontos(bolas2.map(p => [p[0] - .015, p[1], (p[2] ?? 0) + .02] as P3), '#FFFFFF', 1);
 }
 
-// ───── estruturas do jardim experimental ─────
-
-export function galpao(x: number, y: number, P: Paleta, telhadoVerde = false): string {
-  const w = 1.0, d = .85, h = .62, ym = y + d / 2, zr = h + .34, mad = P.noite ? '#6E553F' : '#B98A5E';
-  let o = sombraChao(x + w / 2, y + d / 2, .75, .36, P) + box(x, y, 0, w, d, h, mad, { r: shade(mad, .8), l: shade(mad, .95) });
-  for (let k = 1; k < 6; k++) o += linha3([[x + (k * w) / 6, y + d + .002, .02], [x + (k * w) / 6, y + d + .002, h - .02]], shade(mad, .76), .6);
-  o += faceY(y + d + .003, x + .36, x + .64, 0, .5, P.noite ? '#2A1F18' : '#5A3E2A') + faceX(x + w + .003, ym - .17, ym + .17, .3, .52, P.noite ? P.janela : '#BFE3F2', ` stroke="${shade(mad, .7)}" stroke-width=".6"`);
-  const teto = telhadoVerde ? (P.noite ? '#2F5A46' : '#6CBF7F') : (P.noite ? '#7A3B30' : '#C8553D');
-  o += poly([[x - .07, y - .07, h], [x + w + .07, y - .07, h], [x + w + .07, ym, zr], [x - .07, ym, zr]], shade(teto, .8));
-  o += poly([[x - .07, ym, zr], [x + w + .07, ym, zr], [x + w + .07, y + d + .07, h], [x - .07, y + d + .07, h]], teto);
-  o += poly([[x + w, y, h], [x + w, y + d, h], [x + w, ym, zr]], shade(mad, .86));
-  if (telhadoVerde) [[.2, .55], [.45, .7], [.7, .5], [.85, .75], [.32, .82]].forEach(([fx, fy], i) => {
-    const c = iso(x + w * fx, ym + (d / 2 + .07) * (fy - .5) * 2 * .5 + .1, zr - (zr - h) * fy * .8);
-    o += `<circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="${i % 2 ? 2 : 2.6}" fill="${i % 3 ? P.arvoreLuz : '#F4A6C0'}"/>`;
-  });
-  // ancinho e pá encostados na parede
-  o += linha3([[x + w + .06, y + .12, 0], [x + w + .06, y + .2, .62]], P.tronco, 1.1) + linha3([[x + w + .06, y + .16, .62], [x + w + .06, y + .3, .62]], P.ferro, 1.4);
-  o += linha3([[x + w + .06, y + d - .15, 0], [x + w + .06, y + d - .25, .55]], P.tronco, 1.1) + poly([[x + w + .06, y + d - .1, 0], [x + w + .06, y + d - .2, 0], [x + w + .06, y + d - .17, .16], [x + w + .06, y + d - .08, .14]], P.ferro);
-  return o;
+/** Térreo da Física: a porta fica do lado do caminho do lago; na frente, a vitrine com os experimentos. */
+export function fisicaParedes(b: Predio, P: Paleta): string {
+  const z = b.z0, X = b.x + b.w, Y = b.y + b.d, c = tom(P, '#F4F1E9', P.parede), m = tom(P, '#FFFFFF', '#8E97C6'), pe = tom(P, '#B7C6C0', '#566A86'), yc = b.y + 1.1, a0 = b.x + .78, a1 = X - .78, v0 = z + .38, v1 = z + 1.14, quadro = (y0: number, y1: number, zq: number, h: number, cor: string) => folha([retX(X + .006, y0 - .03, y1 + .03, zq - .03, zq + h + .03)], shade(m, .78)) + folha([retX(X + .007, y0, y1, zq, zq + h)], cor);
+  let o = sombraBloco(P, b.x, b.y, b.w, b.d, z + b.h) + lajeAberta(b.x, b.y, b.w, b.d, z + b.h, P) + paredes(b, z, b.h, c) + friso(b.x, b.y, b.w, b.d, z, .28, .04, pe, false) + cantaria('y', Y + .041, b.x - .04, X + .04, z, z + .28, pe, .14, .44) + cantaria('x', X + .041, b.y - .04, Y + .04, z, z + .28, pe, .14, .44) + quinas(X, Y, z + .28, z + b.h, m, .2, .17);
+  o += nicho('y', Y + .003, [a0, a1, v0, v1], P, { prof: .12, parede: c, fundo: tom(P, '#26345E', '#3A4C86'), moldura: P.cn, larg: .055, piso: tom(P, '#8FA3C4', '#5C6FA8') }) + experimentos(Y + .004, a0 + .12, a1, v0 + .12, v1, P) + vidraca('y', Y + .005, [a0, a1, v0, v1], P, 3, '#FFFFFF');
+  o += vaos('y', Y + .003, [[b.x + .2, b.x + .54, z + .44, z + 1.06], [X - .56, X - .24, z + .44, z + 1.06]], P, { parede: c, moldura: m, caixilho: 'cruz', semente: 3 });
+  // quadro de avisos com a fórmula, do lado da porta
+  const f = iso(X + .008, b.y + .36, z + .62);
+  o += quadro(b.y + .12, b.y + .6, z + .44, .36, tom(P, '#2F6E58', '#1F4A40')) + `<text transform="translate(${f1(f[0])} ${f1(f[1])}) skewY(-30)" y="1.6" text-anchor="middle" font-family="Schibsted Grotesk, Arial, sans-serif" font-size="4.6" font-weight="700" fill="#F3FFF8">E=mc²</text>`;
+  return o + escada(X + .14, yc - .4, .8, .26, z, 3, shade(P.concreto, 1.04), 'x') + porta('x', X + .004, yc, .62, z, 1.02, P, { cor: tom(P, '#2F6E58', '#234E48'), moldura: m, parede: c, folhas: 2, bandeira: true }) + marquise('x', X, yc - .48, yc + .48, z + 1.12, .34, P.cn, .07) + arandela('x', X, yc + .44, z + .72, P);
 }
 
-export function cisterna(x: number, y: number, P: Paleta, destino: P3): string {
-  const cor = P.noite ? '#3E6E8E' : '#6FB3DA';
-  let o = sombraChao(x, y, .42, .21, P) + box(x - .32, y - .32, 0, .64, .64, .1, P.concreto) + cilindro(x, y, .1, .85, .28, cor);
-  for (const z of [.36, .66]) o += cilindro(x, y, z, .035, .29, shade(cor, .78));
-  o += cilindro(x, y, .95, .05, .31, shade(cor, .86));
-  o += linha3([[x - .1, y - .05, 1.0], [x - .1, y - .05, 1.22], destino], P.ferro, 1.5);
-  o += box(x + .22, y + .05, .2, .1, .08, .06, P.ferro);
-  const g = iso(x + .3, y + .09, .2);
-  return o + `<circle class="cv-gota" cx="${f1(g[0])}" cy="${f1(g[1] + 3)}" r="1.1" fill="#4FA3FF"/>`;
+/** Cobertura da Física: planetário de cobre com estrelas, átomo no alto e o gerador de Van de Graaff soltando faísca. */
+export function fisicaCupula(b: Predio, P: Paleta): string {
+  const z = b.z0 + b.h, zt = z + .1, X = b.x + b.w, Y = b.y + b.d, xm = b.x + b.w / 2, ym = b.y + b.d / 2 - .06, c = tom(P, '#F4F1E9', P.parede), v = P.cn, cobre = tom(P, '#3FB08C', '#2E7F6C'), r = .72, zc = zt + .36, vig: P3[][] = [], dome = iso(xm, ym, zc), rx = r * U * 1.2247;
+  for (let k = 0; k < 8; k++) { const a = -.62 + (k * 2.8) / 7, p = (d: number, h: number): P3 => [xm + Math.cos(a + d) * (r + .025), ym + Math.sin(a + d) * (r + .025), zt + h]; vig.push([p(-.1, .1), p(.1, .1), p(.1, .24), p(-.1, .24)]); }
+  let o = cornija(b.x, b.y, b.w, b.d, z, c, { alt: .08, sai: .07, dentes: true }) + terraco(b.x - .04, b.y - .04, b.w + .08, b.d + .08, z + .08, P, c, { alt: .22 }) + arCondicionado(b.x + .24, b.y + .24, zt, P) + exaustor(X - .4, b.y + .36, zt, P, 1.2) + folha([projetarSombra(xm, ym, zt)], 'rgba(16,26,70,.16)');
+  o += lateral(xm, ym, zt, .36, r + .02, c) + folha(vig, P.noite ? '#FFE3A0' : '#7FA8D6') + lateral(xm, ym, zt + .3, .06, r + .06, v) + elipseChao(xm, ym, zc, r + .06, shade(v, 1.1)) + cupula(xm, ym, zc, r, cobre) + nervuras(xm, ym, zc, r, 12, shade(cobre, .74), .8, [.45]);
+  o += pontosTela(([[-.5, -.3], [-.22, -.62], [.12, -.44], [.4, -.62], [.56, -.24], [-.1, -.1], [-.64, -.02], [.26, -.12]] as Pt[]).map(([u, w]) => [dome[0] + u * rx, dome[1] + w * rx] as Pt), P.noite ? '#FFF1B8' : '#F6E9B8', 2);
+  // átomo: núcleo e três órbitas
+  const q = iso(xm, ym, zc + r + .5), el = P.noite ? '#FFE27A' : OURO, orb = [0, 60, 120].map(a => `<ellipse rx="11" ry="4" transform="rotate(${a})"/>`).join('');
+  o += `<path d="M${f1(q[0])},${f1(q[1] + 14)}V${f1(q[1])}" stroke="${P.ferro}" stroke-width="1.6"/>` + (P.noite ? `<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="22" fill="${gradLuz('#4BE3A0', .6)}"/>` : '') + `<g transform="translate(${f1(q[0])} ${f1(q[1])})"><g fill="none" stroke="${tom(P, shade(v, .8), '#7FF0C0')}" stroke-width="1.3">${orb}</g><circle r="3.4" fill="${gradEsf(v, 1.5, .7)}"/><circle cx="11" r="1.7" fill="${el}"/><circle cx="-5.5" cy="-9.5" r="1.7" fill="${el}"/><circle cx="-5.5" cy="9.5" r="1.7" fill="${el}"/></g>`;
+  // gerador de Van de Graaff
+  const gx = X - .5, gy = Y - .52, s = iso(gx, gy, zt + .74);
+  o += lateral(gx, gy, zt, .1, .2, P.ferro) + lateral(gx, gy, zt + .1, .5, .07, tom(P, '#F2B63E', '#B98A34')) + `<circle cx="${f1(s[0])}" cy="${f1(s[1])}" r="6" fill="${gradEsf(tom(P, '#D5DCE6', '#8E97C6'), 1.4, .62)}"/><path class="cv-pisca" d="M${f1(s[0] + 5)},${f1(s[1] - 3)}l3.4,-1.4l-1,2.4l4,-.6M${f1(s[0] + 3)},${f1(s[1] - 5)}l1.4,-3.4l1.4,1.8l1.6,-3.6" fill="none" stroke="${tom(P, '#7D89FF', '#C9D2FF')}" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return o + letreiro('y', Y + .04, xm - .84, xm + .84, z + .02, z + .46, P, { cor: v, texto: 'FÍSICA', tam: 6.8, espaco: 1.1, esp: .07 });
 }
-
-export function pergola(x0: number, y0: number, w: number, d: number, P: Paleta): string {
-  const mad = P.noite ? '#6E553F' : '#C0916A', z = 1.15;
-  let o = sombraChao(x0 + w / 2, y0 + d / 2, w * .55, d * .45, P) + banco(x0 + w / 2 - .45, y0 + d / 2 - .14, P, 'x');
-  for (const [x, y] of [[x0, y0], [x0 + w, y0], [x0, y0 + d], [x0 + w, y0 + d]] as [number, number][]) o += box(x - .04, y - .04, 0, .08, .08, z, mad, { r: shade(mad, .78) });
-  o += box(x0 - .1, y0 - .04, z, w + .2, .08, .07, mad) + box(x0 - .1, y0 + d - .04, z, w + .2, .08, .07, mad);
-  for (let k = 0; k <= 5; k++) { const x = x0 + (k * w) / 5; o += box(x - .025, y0 - .15, z + .07, .05, d + .3, .05, shade(mad, 1.08)); }
-  const flores = ['#F4A6C0', '#C77DFF', '#FFFFFF', '#F4A6C0'];
-  for (let k = 0; k < 9; k++) {
-    const t = k / 8, c = iso(x0 + w * t, (k % 2 ? y0 + d : y0) + (k % 3 - 1) * .06, z + .05);
-    o += `<circle cx="${f1(c[0])}" cy="${f1(c[1] + 1)}" r="3.4" fill="${shade(P.arvore, .9)}"/><circle cx="${f1(c[0] + 1.6)}" cy="${f1(c[1] - .6)}" r="1.4" fill="${flores[k % 4]}"/>`;
-  }
-  for (const [x, y] of [[x0, y0 + d], [x0 + w, y0 + d]] as [number, number][]) {
-    const a = iso(x, y, .1), b = iso(x, y, z);
-    o += `<path d="M${f1(a[0])},${f1(a[1])} Q${f1(a[0] + 3)},${f1((a[1] + b[1]) / 2)} ${f1(b[0])},${f1(b[1])}" stroke="${shade(P.arvore, .85)}" stroke-width="2" fill="none"/>`;
-  }
-  return o;
-}
-
-export function hortaIrrigacao(P: Paleta): string {
-  const cano = P.noite ? '#6A7090' : '#3A4366';
-  let o = box(16.32, 19.42, 0, .12, .12, .4, cano);
-  for (let i = 0; i < 3; i++) {
-    const y = 19.61 + i * .5;
-    o += linha3([[16.38, y - .2, .17], [16.5, y, .17], [19.3, y, .17]], cano, .8);
-    for (const x of [17.3, 18.6]) {
-      const c = iso(x, y, .32);
-      o += linha3([[x, y, .17], [x, y, .3]], cano, .9) +
-        `<path class="cv-pisca" style="animation-delay:-${(i * .4 + x * .1).toFixed(2)}s" d="M${f1(c[0] - 6)},${f1(c[1] + 3)} Q${f1(c[0])},${f1(c[1] - 7)} ${f1(c[0] + 6)},${f1(c[1] + 3)}" stroke="${P.aguaLuz}" stroke-width="1.1" fill="none" stroke-dasharray="1.6 1.6"/>`;
-    }
-  }
-  return o;
-}
+const projetarSombra = (x: number, y: number, z: number): P3[] => Array.from({ length: 18 }, (_, k) => { const a = (k / 18) * Math.PI * 2; return [x + .26 + Math.cos(a) * .8, y - .06 + Math.sin(a) * .8, z + .003] as P3; });

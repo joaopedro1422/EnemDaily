@@ -1,7 +1,8 @@
 import { SomService } from '../som/som.service';
+import { finalizarSvg } from './motor';
 import { ExtrasCampus } from './especiais';
 import { ChangeDetectorRef, Component, inject, ElementRef, EventEmitter, HostListener, Input, NgZone, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild, ViewEncapsulation } from '@angular/core';
-import { Avenida, Caixa, Destaque, FichaEstrutura, Peca, Progresso, Trilha, caixaDaRegiao, caixaEm, paletaDe, regiao, renderizarCampus } from './campus';
+import { Avenida, Caixa, Destaque, FichaEstrutura, Peca, Progresso, Trilha, caixaDaRegiao, paletaDe, regiao, renderizarCampus } from './campus';
 import { INTERVALO_CARROS, MAX_CARROS, Visitante, corDoVisitante, duracaoNaAvenida, veiculoDeVisita } from './visitas';
 import { AvatarComponent } from '../avatar/avatar.component';
 
@@ -13,7 +14,7 @@ const NUVENS: [number, number, number, number][] = [[8, 6, 58, 70], [52, 14, 46,
   imports: [AvatarComponent],
   encapsulation: ViewEncapsulation.None,
   template: `
-    <div class="cv-palco ed-campus-palco" [class.cv-noite]="noite" [class.cv-interativo]="interativo" [class.com-ficha]="!!ficha">
+    <div class="cv-palco ed-campus-palco" [class.cv-noite]="noite" [class.com-ficha]="!!ficha">
       <div class="cv-ceu" aria-hidden="true">
         @if (!noite) {
           @for (n of nuvens; track $index) {
@@ -24,10 +25,12 @@ const NUVENS: [number, number, number, number][] = [[8, 6, 58, 70], [52, 14, 46,
           }
         }
       </div>
-      <div class="cv-cena" #cena
-           (pointerdown)="iniciarArraste($event)" (pointermove)="arrastar($event)" (pointerup)="soltar($event)" (pointercancel)="soltar($event)"
-           (wheel)="rolar($event)" (dblclick)="enquadrar()"></div>
+      <div class="cv-cena" #cena></div>
       @if (interativo) {
+        <!-- os gestos ficam numa camada à parte: trocar o cursor da cena recalcularia o estilo de cada peça do campus -->
+        <div class="cv-toque" #camada
+             (pointerdown)="iniciarArraste($event)" (pointermove)="arrastar($event)" (pointerup)="soltar($event)" (pointercancel)="soltar($event)"
+             (wheel)="rolar($event)" (dblclick)="enquadrar()"></div>
         <div class="ed-campus-zoom">
           <button type="button" (click)="zoom(.8)" aria-label="Aproximar">+</button>
           <button type="button" (click)="zoom(1.25)" aria-label="Afastar">−</button>
@@ -35,7 +38,7 @@ const NUVENS: [number, number, number, number][] = [[8, 6, 58, 70], [52, 14, 46,
         </div>
       }
       @if (ficha) {
-        <aside class="ed-campus-ficha" [class.largo]="fichaLarga" [class.sai]="fechandoFicha" [style.--c]="ficha.cor" role="dialog" [attr.aria-label]="ficha.nome">
+        <aside #cartao class="ed-campus-ficha" [class.largo]="fichaLarga" [class.sai]="fechandoFicha" [style.--c]="ficha.cor" role="dialog" [attr.aria-label]="ficha.nome">
           <button type="button" class="ef-fechar" (click)="fecharFicha()" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
           <span class="ef-area"><i></i>{{ ficha.area }}</span>
           <h3>{{ ficha.nome }}</h3>
@@ -70,7 +73,8 @@ const NUVENS: [number, number, number, number][] = [[8, 6, 58, 70], [52, 14, 46,
     </div>
   `,
   styles: [`
-    ed-campus { display: block; position: relative; }
+    /* z-index: o campus é pintado depois do resto da página, senão o navegador compara cada cartão dela com cada pessoa que anda aqui */
+    ed-campus { display: block; position: relative; z-index: 1; }
     .ed-campus-palco { position: absolute; inset: 0; border-radius: inherit; }
     .ed-campus-zoom { position: absolute; right: 12px; bottom: 12px; z-index: 3; display: grid; gap: 6px; }
     .ed-campus-zoom button { width: 36px; height: 36px; border-radius: 10px; border: 0; background: rgba(255,255,255,.92); color: #121A33; font: 700 18px var(--ed-fonte); display: grid; place-items: center; cursor: pointer; box-shadow: 0 4px 14px -8px rgba(18,26,51,.5); }
@@ -135,6 +139,8 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
   /** Avisa a página quando o cartão de uma estrutura abre ou fecha (para esconder os controles por cima). */
   @Output() fichaAberta = new EventEmitter<boolean>();
   @ViewChild('cena', { static: true }) cenaRef!: ElementRef<HTMLDivElement>;
+  @ViewChild('camada') private camadaRef?: ElementRef<HTMLDivElement>;
+  @ViewChild('cartao') private fichaRef?: ElementRef<HTMLElement>;
 
   readonly nuvens = NUVENS;
   noite = false;
@@ -148,8 +154,17 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
   private ultimo: Progresso | null = null;
   private ultimosExtras: ExtrasCampus | null = null;
   private vb: Caixa | null = null;
+  /** Aonde a câmera está indo, enquanto anda. */
+  private destino: Caixa | null = null;
+  private parados: Animation[] = [];
   private terreno: Caixa | null = null;
   private quadro = 0;
+  /** Enquadramento em que o desenho está pintado; a distância dele até a câmera (vb) vira transform. */
+  private pintado: Caixa | null = null;
+  private assenta: ReturnType<typeof setTimeout> | undefined;
+  /** No Chrome e parentes o campus interativo mora numa camada só dele, e o gesto já começa sem tranco. Nos outros ela só existe durante o movimento. */
+  private readonly camadaFixa = 'userAgentData' in navigator;
+  private medidor: ResizeObserver | null = null;
   private timers: ReturnType<typeof setTimeout>[] = [];
   private arraste: { x: number; y: number; vb: Caixa; id: number } | null = null;
   private dedos = new Map<number, { x: number; y: number }>();
@@ -157,7 +172,7 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
   private fichas: Record<string, FichaEstrutura> = {};
   private vbAntesDaFicha: Caixa | null = null;
   private toque: { x: number; y: number; t: number; id: number } | null = null;
-  private quadroPairar = 0;
+  private esperaPairar: ReturnType<typeof setTimeout> | undefined;
   private readonly idFoco = 'cv-foco-' + Math.random().toString(36).slice(2, 8);
   private avenida: Avenida | null = null;
   private visita: { carros: Visitante[][]; onibus: boolean; inicio: number; atrasos: number[] } | null = null;
@@ -171,6 +186,11 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
   ngOnInit(): void {
     this.iniciado = true;
     this.desenhar(true);
+    this.zone.runOutsideAngular(() => {
+      let primeira = true;
+      this.medidor = new ResizeObserver(() => { if (!primeira && this.pintado !== this.vb) this.assentar(0); primeira = false; });
+      this.medidor.observe(this.cenaRef.nativeElement);
+    });
     if (this.visitas) this.agendarVisitas();
   }
 
@@ -183,7 +203,9 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     cancelAnimationFrame(this.quadro);
-    cancelAnimationFrame(this.quadroPairar);
+    clearTimeout(this.esperaPairar);
+    clearTimeout(this.assenta);
+    this.medidor?.disconnect();
     this.timers.forEach(clearTimeout);
     this.timersVisita.forEach(clearTimeout);
   }
@@ -226,6 +248,7 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
     const terrenoAnterior = this.terreno;
     this.terreno = cena.terreno;
     this.cenaRef.nativeElement.innerHTML = cena.svg;
+    this.parados = [];
     this.avenida = cena.avenida;
     this.montarVisitas();
     this.fichas = cena.fichas;
@@ -342,29 +365,98 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
     const r = this.cenaRef.nativeElement.getBoundingClientRect(), vb = this.terreno ?? this.vb;
     const px = vb && r.width && r.height ? Math.min(r.width / vb[2], r.height / vb[3]) : 1;
     const raio = Math.max(11, Math.min(70, 14 / px));
-    g.innerHTML = carros.map((c, i) => veiculoDeVisita(this.avenida!, P, c, onibus, atrasos[i] - passou, raio)).join('');
+    g.innerHTML = finalizarSvg(carros.map((c, i) => veiculoDeVisita(this.avenida!, P, c, onibus, atrasos[i] - passou, raio)).join(''));
   }
 
   private mostrarDestaques(destaques: Destaque[]) {
-    destaques.forEach(d => this.timers.push(setTimeout(() => this.animarCamera(caixaEm(d.x, d.y, d.terreno ? 11 : 7.5, .62), 1000), Math.max(0, d.atraso - 900))));
+    destaques.forEach(d => this.timers.push(setTimeout(() => this.animarCamera(d.camera, 1000), Math.max(0, d.atraso - 900))));
     const fim = Math.max(...destaques.map(d => d.atraso + (d.terreno ? 2600 : 1600)));
     this.timers.push(setTimeout(() => this.animarCamera(this.alvoCamera(), 1200), fim));
   }
 
-  private definirViewBox(c: Caixa) {
-    this.vb = [...c] as Caixa;
-    const svg = this.cenaRef.nativeElement.querySelector('svg');
-    svg?.setAttribute('viewBox', c.map(v => Math.round(v * 10) / 10).join(' '));
+  // ───────────── câmera ─────────────
+  // Com a câmera em movimento o campus não é redesenhado: o que já está pintado só é deslocado e ampliado, e isso a placa
+  // de vídeo faz sozinha. Quando ela para, o desenho é refeito no enquadramento novo e volta a ficar nítido.
+
+  /** Quem anda pelo campus espera a câmera parar: sem isso, cada quadro do arraste refaz o estilo e a pintura de todos eles. */
+  private congelar(todos = false) {
+    if (this.parados.length && !todos) return;
+    const vivas = this.cenaRef.nativeElement.querySelector('svg')?.getAnimations?.({ subtree: true }) ?? [];
+    // só para o que não acaba nunca, e os carros de visita: o que está chegando agora continua
+    const novas = vivas.filter(a => a.playState === 'running' && (a.effect?.getTiming().iterations === Infinity || (a.effect as KeyframeEffect).target?.classList.contains('cv-visita')));
+    novas.forEach(a => a.pause());
+    this.parados.push(...novas);
   }
 
-  private animarCamera(alvo: Caixa, dur: number) {
+  private descongelar() {
+    this.parados.forEach(a => a.play());
+    this.parados = [];
+  }
+
+  /** Pinta o campus neste enquadramento. */
+  private definirViewBox(c: Caixa) {
+    clearTimeout(this.assenta);
+    this.vb = this.pintado = [...c] as Caixa;
+    const cena = this.cenaRef.nativeElement, svg = cena.querySelector('svg'), caixa = c.map(v => Math.round(v * 100) / 100).join(' ');
+    if (!svg) return;
+    if (svg.getAttribute('viewBox') !== caixa) svg.setAttribute('viewBox', caixa);
+    svg.style.transform = '';
+    cena.classList.toggle('cv-solta', this.interativo && this.camadaFixa);
+  }
+
+  /** Mostra outro enquadramento sem repintar. Parada, a cena cai em pixels inteiros para não perder a nitidez. */
+  private moverCamera(c: Caixa, parada = false) {
+    clearTimeout(this.assenta);
+    const cena = this.cenaRef.nativeElement, svg = cena.querySelector('svg'), p = this.pintado, r = cena.getBoundingClientRect();
+    if (!svg || !p || !r.width || !r.height) { this.definirViewBox(c); return; }
+    this.vb = [...c] as Caixa;
+    const k0 = Math.min(r.width / p[2], r.height / p[3]), k1 = Math.min(r.width / c[2], r.height / c[3]), s = k1 / k0;
+    const dpr = window.devicePixelRatio || 1, canto = (i: 0 | 1, lado: number) => { const v = (lado - c[i + 2] * k1) / 2 - c[i] * k1 - s * ((lado - p[i + 2] * k0) / 2 - p[i] * k0); return (parada ? Math.round(v * dpr) / dpr : v).toFixed(3); };
+    cena.classList.add('cv-solta');
+    svg.style.transform = `translate(${canto(0, r.width)}px, ${canto(1, r.height)}px) scale(${s.toFixed(5)})`;
+  }
+
+  /** O mesmo, no meio de um gesto: repinta se o campus foi ampliado ou afastado demais, ou assim que os dedos sossegarem. */
+  private moverNoGesto(c: Caixa) {
+    const s = this.pintado ? this.pintado[2] / c[2] : 1;
+    if (s < .45 || s > 4) { this.definirViewBox(c); return; }
+    this.congelar();
+    this.moverCamera(c);
+    this.assentar(160);
+  }
+
+  /** A câmera parou: volta a pintar nítido. Se ela só foi para o lado, o que está pintado continua valendo. */
+  private assentar(espera: number) {
+    clearTimeout(this.assenta);
+    this.zone.runOutsideAngular(() => this.assenta = setTimeout(() => {
+      this.descongelar();
+      const p = this.pintado, c = this.vb;
+      if (!p || !c || p === c) return;
+      if (espera && this.interativo && this.camadaFixa && Math.abs(p[2] / c[2] - 1) < 1e-4) { this.moverCamera(c, true); return; }
+      this.definirViewBox(c);
+    }, espera));
+  }
+
+  /** Leva a câmera até lá. Nos passos de zoom (`gesto`) ela sai rápido e não para para repintar, porque costumam vir vários seguidos. */
+  private animarCamera(alvo: Caixa, dur: number, gesto = false) {
     cancelAnimationFrame(this.quadro);
-    const de = this.vb ?? alvo, t0 = performance.now();
+    const de = this.vb ?? alvo;
+    this.destino = alvo;
+    // para se afastar muito, já pinta o destino: a cena começa ampliada e chega nítida, sem pedaço faltando nas bordas
+    const afasta = !gesto && alvo[2] > de[2] * 1.5;
+    if (afasta) { this.definirViewBox(alvo); this.moverCamera(de); }
+    this.congelar(!gesto);
+    let espera = afasta ? 2 : gesto ? 0 : 1, t0 = 0;
     this.zone.runOutsideAngular(() => {
       const passo = (t: number) => {
-        const k = Math.min(1, (t - t0) / dur), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-        this.definirViewBox(de.map((v, i) => v + (alvo[i] - v) * e) as Caixa);
-        if (k < 1) this.quadro = requestAnimationFrame(passo);
+        if (espera-- > 0) { this.quadro = requestAnimationFrame(passo); return; }
+        t0 ||= t;
+        const k = Math.min(1, (t - t0) / dur), e = gesto ? 1 - Math.pow(1 - k, 3) : k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+        const c = de.map((v, i) => v + (alvo[i] - v) * e) as Caixa;
+        if (gesto) this.moverNoGesto(c); else this.moverCamera(c);
+        if (k < 1) { this.quadro = requestAnimationFrame(passo); return; }
+        this.destino = null;
+        this.assentar(gesto ? 160 : 0);
       };
       this.quadro = requestAnimationFrame(passo);
     });
@@ -376,31 +468,37 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
     this.animarCamera(this.foco ? this.alvoCamera() : this.terreno, 600);
   }
 
-  zoom(fator: number, cx = .5, cy = .5) {
+  /** Aproxima ou afasta em volta de um ponto da tela, em pixels a partir do centro. Passos seguidos se somam. */
+  zoom(fator: number, px = 0, py = 0) {
     if (!this.vb) return;
-    const [x, y, w, h] = this.vb;
+    const r = this.cenaRef.nativeElement.getBoundingClientRect(), [x, y, w, h] = this.destino ?? this.vb;
     const limite = this.terreno ? this.terreno[2] * 1.4 : w * 4;
     const nw = Math.max(160, Math.min(limite, w * fator)), nh = nw * h / w;
-    this.animarCamera([x + (w - nw) * cx, y + (h - nh) * cy, nw, nh], 260);
+    const e = Math.max(w / r.width, h / r.height) - Math.max(nw / r.width, nh / r.height);
+    this.animarCamera([x + (w - nw) / 2 + px * e, y + (h - nh) / 2 + py * e, nw, nh], 260, true);
   }
 
   rolar(e: WheelEvent) {
     if (!this.interativo) return;
     e.preventDefault();
     const r = this.cenaRef.nativeElement.getBoundingClientRect();
-    this.zoom(e.deltaY > 0 ? 1.12 : .89, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+    // cada volta da roda vale 12%; o touchpad manda muitos passos pequenos, e cada um vale a sua parte
+    const passo = Math.max(-100, Math.min(100, e.deltaY * (e.deltaMode ? 34 : 1) * (e.ctrlKey ? 6 : 1)));
+    this.zoom(Math.exp(passo * .00115), e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2);
   }
 
   iniciarArraste(e: PointerEvent) {
     if (!this.interativo || !this.vb) return;
     cancelAnimationFrame(this.quadro);
+    this.destino = null;
     this.dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    this.cenaRef.nativeElement.setPointerCapture(e.pointerId);
+    this.camadaRef?.nativeElement.setPointerCapture(e.pointerId);
+    this.congelar();
     if (this.dedos.size === 2) { this.arraste = null; this.toque = null; this.iniciarPinca(); return; }
     if (this.dedos.size > 2) return;
-    this.toque = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId };
+    this.toque = { x: e.clientX, y: e.clientY, t: e.timeStamp, id: e.pointerId };
     this.arraste = { x: e.clientX, y: e.clientY, vb: [...this.vb] as Caixa, id: e.pointerId };
-    this.cenaRef.nativeElement.classList.add('cv-arrastando');
+    this.camadaRef?.nativeElement.classList.add('cv-arrastando');
   }
 
   arrastar(e: PointerEvent) {
@@ -412,16 +510,18 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
     const r = this.cenaRef.nativeElement.getBoundingClientRect();
     const [x, y, w, h] = this.arraste.vb;
     const escala = Math.max(w / r.width, h / r.height);
-    this.definirViewBox([x - (e.clientX - this.arraste.x) * escala, y - (e.clientY - this.arraste.y) * escala, w, h]);
+    this.moverNoGesto([x - (e.clientX - this.arraste.x) * escala, y - (e.clientY - this.arraste.y) * escala, w, h]);
   }
 
   soltar(e: PointerEvent) {
     const t = this.toque;
     this.toque = null;
-    const foiToque = !!t && t.id === e.pointerId && !this.pinca && e.type === 'pointerup' && performance.now() - t.t < 600 && Math.hypot(e.clientX - t.x, e.clientY - t.y) <= 8;
+    const foiToque = !!t && t.id === e.pointerId && !this.pinca && e.type === 'pointerup' && e.timeStamp - t.t < 600 && Math.hypot(e.clientX - t.x, e.clientY - t.y) <= 8;
     if (foiToque) this.tocar(e.clientX, e.clientY);
     this.dedos.delete(e.pointerId);
-    this.cenaRef.nativeElement.releasePointerCapture?.(e.pointerId);
+    this.camadaRef?.nativeElement.releasePointerCapture?.(e.pointerId);
+    // o dedo pode ter parado a câmera no meio do caminho
+    if (!this.destino) this.assentar(160);
     if (this.pinca) {
       this.pinca = null;
       // o dedo que ficou na tela continua arrastando, sem pular
@@ -430,7 +530,7 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
       return;
     }
     if (!this.arraste) return;
-    this.cenaRef.nativeElement.classList.remove('cv-arrastando');
+    this.camadaRef?.nativeElement.classList.remove('cv-arrastando');
     this.arraste = null;
   }
 
@@ -443,7 +543,7 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
   private iniciarPinca() {
     if (!this.vb) return;
     this.pinca = { ...this.medirPinca(), vb: [...this.vb] as Caixa };
-    this.cenaRef.nativeElement.classList.add('cv-arrastando');
+    this.camadaRef?.nativeElement.classList.add('cv-arrastando');
   }
 
   private moverPinca() {
@@ -456,7 +556,7 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
     const px = this.pinca.mx - r.left - r.width / 2, py = this.pinca.my - r.top - r.height / 2;
     const wx = x + w / 2 + px * e0, wy = y + h / 2 + py * e0;
     const qx = agora.mx - r.left - r.width / 2, qy = agora.my - r.top - r.height / 2;
-    this.definirViewBox([wx - qx * e1 - nw / 2, wy - qy * e1 - nh / 2, nw, nh]);
+    this.moverNoGesto([wx - qx * e1 - nw / 2, wy - qy * e1 - nh / 2, nw, nh]);
   }
 
   // ───────────── toque nas estruturas: zoom, destaque e cartão ─────────────
@@ -474,8 +574,9 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   private pairar(x: number, y: number) {
-    cancelAnimationFrame(this.quadroPairar);
-    this.quadroPairar = requestAnimationFrame(() => { this.cenaRef.nativeElement.style.cursor = this.estruturaEm(x, y) ? 'pointer' : ''; });
+    // achar a estrutura sob o cursor custa caro num campus cheio: só quando o mouse sossega
+    clearTimeout(this.esperaPairar);
+    this.zone.runOutsideAngular(() => this.esperaPairar = setTimeout(() => this.camadaRef?.nativeElement.classList.toggle('cv-sobre', !!this.estruturaEm(x, y)), 45));
   }
 
   private tocar(x: number, y: number) {
@@ -497,25 +598,25 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
     }
     if (!isFinite(x0)) return;
     // estruturas muito compridas (trilhos, avenida) enquadram só o trecho em volta do toque
-    const m = svg.getScreenCTM()?.inverse(), ponto = m ? new DOMPoint(x, y).matrixTransform(m) : null;
-    if (ponto && this.terreno && x1 - x0 > this.terreno[2] * .45) {
-      const mw = this.terreno[2] * .16, mh = mw * .6;
-      x0 = ponto.x - mw; x1 = ponto.x + mw; y0 = ponto.y - mh; y1 = ponto.y + mh;
+    const r = this.cenaRef.nativeElement.getBoundingClientRect(), [vx, vy, vw, vh] = this.vb, escala = Math.max(vw / r.width, vh / r.height);
+    if (this.terreno && x1 - x0 > this.terreno[2] * .45) {
+      const mw = this.terreno[2] * .16, mh = mw * .6, px = vx + vw / 2 + (x - r.left - r.width / 2) * escala, py = vy + vh / 2 + (y - r.top - r.height / 2) * escala;
+      x0 = px - mw; x1 = px + mw; y0 = py - mh; y1 = py + mh;
     }
     if (!this.ficha) { this.vbAntesDaFicha = [...this.vb] as Caixa; this.fichaAberta.emit(true); }
-    const r = this.cenaRef.nativeElement.getBoundingClientRect();
     this.fichaLarga = r.width >= 720;
     this.ficha = this.fichas[id];
     this.fechandoFicha = false;
     this.montarFoco(svg, grupos, [x0, y0, x1 - x0, y1 - y0]);
+    this.cdr.detectChanges();
     this.animarCamera(this.caixaDaFicha([x0, y0, x1 - x0, y1 - y0], r), 750);
     if (this.sons) this.som.pop();
-    this.cdr.markForCheck();
   }
 
   /** Câmera que encaixa a estrutura na parte da tela que o cartão não cobre. */
   private caixaDaFicha(b: Caixa, r: DOMRect): Caixa {
-    const livre = this.fichaLarga ? { x: 0, y: 0, w: r.width - 352, h: r.height } : { x: 0, y: 0, w: r.width, h: r.height * .52 };
+    const cartao = this.fichaRef?.nativeElement.offsetTop ?? r.height * .52;
+    const livre = this.fichaLarga ? { x: 0, y: 0, w: r.width - 352, h: r.height } : { x: 0, y: 0, w: r.width, h: Math.max(r.height * .3, cartao) };
     const bw = b[2] * 1.3 + 40, bh = b[3] * 1.3 + 40;
     const minimo = this.terreno ? this.terreno[2] / 9 : 200;
     const maximo = this.terreno ? this.terreno[2] * 1.2 : Infinity;
@@ -530,10 +631,11 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
     const NS = 'http://www.w3.org/2000/svg', fid = this.idFoco + '-contorno';
     const foco = document.createElementNS(NS, 'g');
     foco.setAttribute('class', 'cv-foco');
-    const rx = Math.max(18, b[2] * .5), ry = rx * .36;
+    const rx = Math.max(18, b[2] * .5), ry = rx * .36, [tx, ty, tw, th] = (this.terreno ?? b).map(Math.round);
     foco.innerHTML = `<defs><filter id="${fid}" x="-8%" y="-8%" width="116%" height="116%"><feMorphology in="SourceAlpha" operator="dilate" radius="2.2" result="d"/><feFlood flood-color="#FFFFFF"/><feComposite in2="d" operator="in" result="c"/><feGaussianBlur in="c" stdDeviation=".7" result="cb"/><feMerge><feMergeNode in="cb"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>` +
-      `<rect class="cv-foco-veu" x="-50000" y="-50000" width="100000" height="100000"/>` +
-      `<ellipse class="cv-foco-anel" cx="${(b[0] + b[2] / 2).toFixed(1)}" cy="${(b[1] + b[3] - ry * .6).toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}"/>`;
+      `<rect class="cv-foco-veu" x="${tx - tw * 2}" y="${ty - th * 5}" width="${tw * 5}" height="${th * 11}"/>` +
+      // num terreno largo, ou num trecho de trilho, o anel cairia fora do lugar: ali basta o contorno
+      (b[2] < b[3] * 1.15 ? `<ellipse class="cv-foco-anel" cx="${(b[0] + b[2] / 2).toFixed(1)}" cy="${(b[1] + b[3] - ry * .6).toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}"/>` : '');
     const alvo = document.createElementNS(NS, 'g');
     alvo.setAttribute('class', 'cv-foco-alvo');
     alvo.setAttribute('filter', `url(#${fid})`);

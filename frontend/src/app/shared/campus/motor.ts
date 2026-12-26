@@ -1,487 +1,234 @@
-export const U = 22;
-const CX = 0.866;
-const CY = 0.5;
+// O motor do campus. A base (projeção, luz, sombra e formas), as plantas, o terreno e a arquitetura ficam em arquivos
+// próprios e saem todos por aqui; neste arquivo ficam as peças prontas que os prédios usam: andares, entradas, gente e objetos.
+import {
+  Paleta, P3, Predio, U, CX, iso, f1, shade, mix, box, blocos, folha, riscos, pontos, poly, retX, retY, degrade,
+  gradV, gradCil, gradEsf, gradLuz, sombraBloco, sombraRedonda
+} from './base';
+import { vaso } from './vegetacao';
+import { tom } from './kit';
+import { vaos, distribuir, panoDeVidro, porta, marquise, terraco, cornija, friso, lajeAberta, tijolos, quinas, arCondicionado, exaustor, claraboia, cantaria, texto, quatroAguas, toldo, SOMBRA, OpcoesVao } from './fachadas';
 
-export type Pt = [number, number];
-export type P3 = [number, number, number?];
+export * from './base';
+export * from './vegetacao';
+export * from './terreno';
+export * from './fachadas';
+export * from './kit';
 
-export const f1 = (n: number) => Math.round(n * 10) / 10;
-export const iso = (x: number, y: number, z = 0): Pt => [(x - y) * CX * U, (x + y) * CY * U - z * U];
+// ───── prédio de andares ─────
 
-export function shade(h: string, f: number): string {
-  if (!h || h[0] !== '#') return h;
-  const c = [1, 3, 5].map(i => Math.max(0, Math.min(255, Math.round(parseInt(h.slice(i, i + 2), 16) * f))));
-  return '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
-}
-
-export function mix(a: string, b: string, t: number): string {
-  const ca = [1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16));
-  const cb = [1, 3, 5].map(i => parseInt(b.slice(i, i + 2), 16));
-  return '#' + ca.map((v, i) => Math.round(v + (cb[i] - v) * t).toString(16).padStart(2, '0')).join('');
-}
-
-export interface Paleta {
-  noite: boolean;
-  sombra: string;
-  grama: string;
-  gramaEscura: string;
-  placaL: string;
-  placaR: string;
-  caminho: string;
-  caminho2: string;
-  praca: string;
-  parede: string;
-  moldura: string;
-  concreto: string;
-  telhado: string;
-  caneta: string;
-  janela: string;
-  janelaD: string;
-  porta: string;
-  vidro: string;
-  arvore: string;
-  arvoreLuz: string;
-  pinheiro: string;
-  outono: string;
-  tronco: string;
-  madeira: string;
-  ferro: string;
-  agua: string;
-  aguaLuz: string;
-  terra: string;
-  quadra: string;
-  linha: string;
-  painel: string;
-  luz: string;
-  calca: string;
-  cabelo: string[];
-  pele: string[];
-  bronze: string;
-  lc: string;
-  ch: string;
-  cn: string;
-  mt: string;
-  branco: string;
-  decorado?: boolean;
-  registro?: number[][];
-  desloc?: number;
-}
-
-export const DIA: Paleta = {
-  noite: false, sombra: 'rgba(24,34,86,.13)', grama: '#BEE3C6', gramaEscura: '#A9D7B4', placaL: '#2C3660', placaR: '#1F284A',
-  caminho: '#F4F5F9', caminho2: '#DFE3EC', praca: '#ECEFF6', parede: '#FFFFFF', moldura: '#E3E8F2', concreto: '#C9CFDC', telhado: '#DDE2F0',
-  caneta: '#2836C6', janela: '#3A4887', janelaD: '#2F3B73', porta: '#26305A', vidro: '#BFE6D4', arvore: '#56B47B', arvoreLuz: '#86D0A2',
-  pinheiro: '#2F8A5C', outono: '#E2A33A', tronco: '#8A6B55', madeira: '#C0916A', ferro: '#3A4366', agua: '#7FCBF0', aguaLuz: '#B9E6FA',
-  terra: '#8C6E5A', quadra: '#4F5FD6', linha: '#FFFFFF', painel: '#24307E', luz: '#FFF1B8', calca: '#2A3354',
-  cabelo: ['#2B2018', '#5A3A22', '#1B1B22', '#A0612E'], pele: ['#F1C7A3', '#D9A07B', '#A86B4A', '#7A4A33'], bronze: '#B07A45',
-  lc: '#C7455A', ch: '#12A5E1', cn: '#36B37D', mt: '#D08C21', branco: '#FFFFFF'
-};
-
-export const NOITE: Paleta = {
-  noite: true, sombra: 'rgba(0,0,0,.18)', grama: '#2E4B4A', gramaEscura: '#284241', placaL: '#151B36', placaR: '#10152C',
-  caminho: '#3C456A', caminho2: '#333B5D', praca: '#394268', parede: '#5D679A', moldura: '#4A5384', concreto: '#3F4772', telhado: '#4B5590',
-  caneta: '#7D89FF', janela: '#FFD66B', janelaD: '#F2C55A', porta: '#1B2142', vidro: '#6FA88F', arvore: '#2F6F52', arvoreLuz: '#3E8564',
-  pinheiro: '#245A41', outono: '#9A6A22', tronco: '#4D3D35', madeira: '#6E553F', ferro: '#2A3152', agua: '#3E7FB0', aguaLuz: '#5C9BCB',
-  terra: '#4A3A30', quadra: '#3341A0', linha: '#C9CEF0', painel: '#151E55', luz: '#FFD66B', calca: '#1A2040',
-  cabelo: ['#140F0B', '#2B1C11', '#0E0E13', '#5A361A'], pele: ['#B8957A', '#A57B5F', '#7F523A', '#5C3828'], bronze: '#7A5530',
-  lc: '#B7384D', ch: '#0B8CBF', cn: '#249468', mt: '#B87B10', branco: '#E6E9F5'
-};
-
-const pts = (a: P3[]) => a.map(p => { const q = iso(p[0], p[1], p[2] ?? 0); return f1(q[0]) + ',' + f1(q[1]); }).join(' ');
-export const poly = (a: P3[], fill: string, extra = '') => `<polygon points="${pts(a)}" fill="${fill}"${extra}/>`;
-export const linha3 = (a: P3[], cor: string, larg = 1.3, extra = '') => `<polyline points="${pts(a)}" fill="none" stroke="${cor}" stroke-width="${larg}" stroke-linecap="round" stroke-linejoin="round"${extra}/>`;
-
-export interface CorFaces { l?: string; r?: string; t?: string; }
-export function box(x: number, y: number, z: number, w: number, d: number, h: number, c: string, o: CorFaces = {}): string {
-  const t = z + h;
-  return poly([[x, y + d, z], [x + w, y + d, z], [x + w, y + d, t], [x, y + d, t]], o.l || shade(c, .92)) +
-    poly([[x + w, y, z], [x + w, y + d, z], [x + w, y + d, t], [x + w, y, t]], o.r || shade(c, .8)) +
-    poly([[x, y, t], [x + w, y, t], [x + w, y + d, t], [x, y + d, t]], o.t || c);
-}
-export const topo = (x0: number, y0: number, x1: number, y1: number, z: number, fill: string, extra = '') =>
-  poly([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], fill, extra);
-export const faceY = (Y: number, x0: number, x1: number, z0: number, z1: number, fill: string, extra = '') =>
-  poly([[x0, Y, z0], [x1, Y, z0], [x1, Y, z1], [x0, Y, z1]], fill, extra);
-export const faceX = (X: number, y0: number, y1: number, z0: number, z1: number, fill: string, extra = '') =>
-  poly([[X, y0, z0], [X, y1, z0], [X, y1, z1], [X, y0, z1]], fill, extra);
-
-export function cilindro(cx: number, cy: number, z: number, h: number, r: number, cor: string): string {
-  const b = iso(cx, cy, z), t = iso(cx, cy, z + h), rx = r * U * 1.2247, ry = r * U * .7071;
-  const L = f1(b[0] - rx), R = f1(b[0] + rx), C = f1(b[0]);
-  return `<path d="M${L},${f1(t[1])} L${L},${f1(b[1])} A${f1(rx)},${f1(ry)} 0 0 0 ${R},${f1(b[1])} L${R},${f1(t[1])} A${f1(rx)},${f1(ry)} 0 0 1 ${L},${f1(t[1])} Z" fill="${shade(cor, .92)}"/>` +
-    `<path d="M${C},${f1(t[1] + ry)} L${C},${f1(b[1] + ry)} A${f1(rx)},${f1(ry)} 0 0 0 ${R},${f1(b[1])} L${R},${f1(t[1])} A${f1(rx)},${f1(ry)} 0 0 1 ${C},${f1(t[1] + ry)} Z" fill="${shade(cor, .8)}"/>` +
-    `<ellipse cx="${f1(t[0])}" cy="${f1(t[1])}" rx="${f1(rx)}" ry="${f1(ry)}" fill="${cor}"/>`;
-}
-
-export function elipseChao(x: number, y: number, z: number, r: number, cor: string, extra = ''): string {
-  const c = iso(x, y, z);
-  return `<ellipse cx="${f1(c[0])}" cy="${f1(c[1])}" rx="${f1(r * U * 1.2247)}" ry="${f1(r * U * .7071)}" fill="${cor}"${extra}/>`;
-}
-
-export function cupula(cx: number, cy: number, z: number, r: number, cor: string): string {
-  const t = iso(cx, cy, z), rx = r * U * 1.2247, ry = r * U * .7071, hg = rx * .92;
-  const L = f1(t[0] - rx), R = f1(t[0] + rx), C = f1(t[0]), Y = f1(t[1]);
-  return `<path d="M${L},${Y} A${f1(rx)},${f1(hg)} 0 0 1 ${R},${Y} A${f1(rx)},${f1(ry)} 0 0 1 ${L},${Y} Z" fill="${cor}"/>` +
-    `<path d="M${C},${f1(t[1] - hg)} A${f1(rx)},${f1(hg)} 0 0 1 ${R},${Y} A${f1(rx)},${f1(ry)} 0 0 1 ${C},${f1(t[1] + ry)} Z" fill="${shade(cor, .82)}"/>`;
-}
-
-export function sombraChao(x: number, y: number, rx: number, ry: number, P: Paleta): string {
-  const g = iso(x, y, 0);
-  return `<ellipse cx="${f1(g[0] + 2)}" cy="${f1(g[1] + 1)}" rx="${f1(rx * U)}" ry="${f1(ry * U)}" fill="${P.sombra}"/>`;
-}
-
-export interface Predio { x: number; y: number; w: number; d: number; z0: number; h: number; }
-export interface OpcoesJanela { passo?: number; larg?: number; base?: number; topo?: number; pular?: (i: number, n: number) => boolean; cor?: string; semDireita?: boolean; }
+export interface OpcoesJanela { passo?: number; larg?: number; base?: number; topo?: number; pular?: (i: number, n: number) => boolean; cor?: string; semDireita?: boolean; parede?: string; vao?: OpcoesVao; }
 
 export function janelas(b: Predio, z: number, h: number, P: Paleta, o: OpcoesJanela = {}): string {
-  let s = '';
-  const Y = b.y + b.d, X = b.x + b.w, passo = o.passo ?? .9;
-  const nl = Math.max(1, Math.round(b.w / passo)), nr = Math.max(1, Math.round(b.d / passo));
-  const ww = o.larg ?? .42, z0 = z + h * (o.base ?? .32), z1 = z + h * (o.topo ?? .8);
-  const cor = o.cor ?? P.janela, corD = o.cor ? shade(o.cor, .86) : P.janelaD;
-  const moldura = ` stroke="${P.moldura}" stroke-width=".7"`;
-  for (let i = 0; i < nl; i++) {
-    if (o.pular?.(i, nl)) continue;
-    const xc = b.x + (i + .5) * b.w / nl;
-    s += faceY(Y + .002, xc - ww / 2, xc + ww / 2, z0, z1, cor, moldura);
-    s += faceY(Y + .003, xc - ww / 2 - .04, xc + ww / 2 + .04, z0 - .05, z0, P.concreto);
-    if (!P.noite) s += faceY(Y + .004, xc - ww / 2 + .04, xc - ww / 2 + .11, z0 + .06, z1 - .06, 'rgba(255,255,255,.3)');
-  }
-  if (!o.semDireita) {
-    for (let i = 0; i < nr; i++) {
-      const yc = b.y + (i + .5) * b.d / nr;
-      s += faceX(X + .002, yc - ww / 2, yc + ww / 2, z0, z1, corD, moldura);
-    }
-  }
-  return s;
+  const passo = o.passo ?? .9, ww = o.larg ?? .46, z0 = z + h * (o.base ?? .28), z1 = z + h * (o.topo ?? .82), op: OpcoesVao = { parede: o.parede, cor: o.cor, semente: Math.round(z * 10), ...o.vao };
+  return vaos('y', b.y + b.d + .002, distribuir(b.x, b.x + b.w, Math.max(1, Math.round(b.w / passo)), ww, z0, z1, o.pular), P, op) +
+    (o.semDireita ? '' : vaos('x', b.x + b.w + .002, distribuir(b.y, b.y + b.d, Math.max(1, Math.round(b.d / passo)), ww, z0, z1), P, { ...op, cor: o.cor ? shade(o.cor, .86) : undefined }));
 }
 
-export function fundacao(b: Predio, P: Paleta): string {
-  return topo(b.x - .2, b.y - .2, b.x + b.w + .6, b.y + b.d + .6, .004, P.sombra) +
-    box(b.x - .14, b.y - .14, 0, b.w + .28, b.d + .28, b.z0, P.concreto);
+/** Base de pedra do prédio, com o encontro escurecido no chão. alt é a altura do prédio, para a sombra projetada. */
+export function fundacao(b: Predio, P: Paleta, alt = b.z0, pedra?: string): string {
+  const x = b.x - .14, y = b.y - .14, w = b.w + .28, d = b.d + .28, cor = pedra ?? P.concreto;
+  return sombraBloco(P, b.x, b.y, b.w, b.d, alt) + sombraBloco(P, x, y, w, d, b.z0) + folha([[[x, y + d, .004], [x + w, y + d, .004], [x + w + .1, y + d + .1, .004], [x - .02, y + d + .1, .004]]], SOMBRA) +
+    box(x, y, 0, w, d, b.z0, cor, { t: shade(cor, 1.1) }) + cantaria('y', y + d + .001, x, x + w, 0, b.z0, cor, .12, .42) + cantaria('x', x + w + .001, y, y + d, 0, b.z0, cor, .12, .42);
 }
 
-export function andar(b: Predio, i: number, P: Paleta, o: OpcoesJanela & { parede?: string } = {}): string {
-  const z = b.z0 + i * b.h;
-  return box(b.x, b.y, z, b.w, b.d, b.h, o.parede ?? P.parede) +
-    box(b.x - .03, b.y - .03, z, b.w + .06, b.d + .06, .07, P.concreto) + janelas(b, z, b.h, P, o);
+/** Paredes de um andar com degradê suave e um friso na linha do piso. */
+export function andar(b: Predio, i: number, P: Paleta, o: OpcoesJanela & { friso?: string } = {}): string {
+  const z = b.z0 + i * b.h, cor = o.parede ?? P.parede, corFriso = o.friso ?? (P.noite ? '#8E97C6' : '#FFFFFF');
+  return sombraBloco(P, b.x, b.y, b.w, b.d, z + b.h) + lajeAberta(b.x, b.y, b.w, b.d, z + b.h, P) + paredes(b, z, b.h, cor) + tijolos('y', b.y + b.d + .001, b.x + .2, b.x + b.w - .2, z + .1, z + b.h - .06, cor, i * 3 + 2, .05, [.24, .1]) + tijolos('x', b.x + b.w + .001, b.y + .1, b.y + b.d - .2, z + .1, z + b.h - .06, cor, i * 5 + 2, .05, [.24, .1]) +
+    janelas(b, z, b.h, P, { ...o, parede: cor }) + quinas(b.x + b.w, b.y + b.d, z + .06, z + b.h, corFriso, .2, .18) + friso(b.x, b.y, b.w, b.d, z, i ? .06 : .1, i ? .035 : .05, i ? corFriso : tom(P, '#CFC8BA', '#5A638F'), i > 0);
+}
+/** As duas faces visíveis de um bloco, com luz de cima e a base mais escura. Não desenha o topo. */
+export function paredes(b: { x: number; y: number; w: number; d: number }, z: number, h: number, cor: string, forca = 1): string {
+  const l = shade(cor, .97), r = shade(cor, .77);
+  return folha([retY(b.y + b.d, b.x, b.x + b.w, z, z + h)], degrade('y', b.w, h, shade(l, 1 + .03 * forca), shade(l, 1 - .08 * forca))) +
+    folha([retX(b.x + b.w, b.y, b.y + b.d, z, z + h)], degrade('x', b.d, h, shade(r, 1 + .04 * forca), shade(r, 1 - .1 * forca)));
 }
 
 export function fachadaVidro(b: Predio, i: number, P: Paleta, cor?: string): string {
   const z = b.z0 + i * b.h, Y = b.y + b.d, X = b.x + b.w;
-  const v = cor ?? (P.noite ? P.janela : '#8FA6E8');
-  let s = box(b.x, b.y, z, b.w, b.d, b.h, P.parede) + faceY(Y + .002, b.x + .1, X - .1, z + .1, z + b.h - .1, v, ' fill-opacity=".92"') +
-    faceX(X + .002, b.y + .1, Y - .1, z + .1, z + b.h - .1, shade(v, .85), ' fill-opacity=".92"');
-  const n = Math.round(b.w / .6);
-  for (let k = 1; k < n; k++) { const x = b.x + .1 + k * (b.w - .2) / n; s += linha3([[x, Y + .003, z + .1], [x, Y + .003, z + b.h - .1]], P.moldura, .8); }
-  return s + box(b.x - .03, b.y - .03, z, b.w + .06, b.d + .06, .07, P.concreto);
+  return sombraBloco(P, b.x, b.y, b.w, b.d, z + b.h) + lajeAberta(b.x, b.y, b.w, b.d, z + b.h, P) + paredes(b, z, b.h, P.parede) + panoDeVidro('y', Y + .002, b.x + .1, X - .1, z + .12, z + b.h - .06, P, { cor, semente: i + 3 }) +
+    panoDeVidro('x', X + .002, b.y + .1, Y - .1, z + .12, z + b.h - .06, P, { cor, semente: i + 7 }) + friso(b.x, b.y, b.w, b.d, z, .08, .035, P.noite ? '#8E97C6' : '#FFFFFF', i > 0);
 }
 
+/** Cobertura plana: cornija na cor do prédio, platibanda e a laje afundada com os equipamentos. */
 export function telhado(b: Predio, n: number, P: Paleta, cor?: string, equipamentos = false): string {
-  const z = b.z0 + n * b.h;
-  let s = box(b.x - .08, b.y - .08, z, b.w + .16, b.d + .16, .15, P.telhado) + box(b.x - .08, b.y - .08, z + .15, b.w + .16, b.d + .16, .07, cor ?? P.caneta) +
-    topo(b.x + .12, b.y + .12, b.x + b.w - .12, b.y + b.d - .12, z + .221, shade(P.telhado, .9));
-  if (equipamentos) s += box(b.x + .4, b.y + .35, z + .22, .55, .45, .32, P.concreto) + box(b.x + b.w - 1.0, b.y + .35, z + .22, .45, .45, .26, P.concreto);
+  const z = b.z0 + n * b.h, c = cor ?? P.caneta, x = b.x - .1, y = b.y - .1, w = b.w + .2, d = b.d + .2;
+  let s = sombraBloco(P, b.x, b.y, b.w, b.d, z + .3) + cornija(b.x, b.y, b.w, b.d, z, P.noite ? '#8E97C6' : '#FFFFFF', { alt: .09, sai: .1 }) + box(x + .03, y + .03, z + .09, w - .06, d - .06, .1, c) + terraco(x, y, w, d, z + .19, P, P.noite ? '#7983B4' : '#F1EFE9', { alt: .16 });
+  if (equipamentos) s += arCondicionado(b.x + .35, b.y + .3, z + .21, P) + exaustor(b.x + 1.15, b.y + .5, z + .21, P) + (b.w > 3 ? arCondicionado(b.x + b.w - 1, b.y + .35, z + .21, P, .9) : '') + (b.d > 2.4 && b.w > 3 ? claraboia(b.x + b.w * .36, b.y + b.d * .52, z + .21, b.w * .3, .62, P) : '');
   return s;
 }
 
+/** Porta principal na face da frente: escada, porta de vidro, marquise com pilares e vasos. */
 export function entrada(b: Predio, P: Paleta, xc: number, cor?: string): string {
-  const Y = b.y + b.d, z = b.z0;
-  return box(xc - .7, Y + .14, 0, 1.4, .42, z * .5, P.concreto) + box(xc - .7, Y, 0, 1.4, .3, z, P.concreto) +
-    faceY(Y + .003, xc - .38, xc + .38, z, z + .98, P.noite ? P.janela : '#5A6BB0', ` stroke="${P.moldura}" stroke-width=".8"`) +
-    faceY(Y + .004, xc - .02, xc + .02, z, z + .98, P.moldura) + box(xc - .62, Y, z + 1.04, 1.24, .5, .07, cor ?? P.caneta);
+  const Y = b.y + b.d, z = b.z0, pedra = P.noite ? P.concreto : '#DEDACF';
+  return sombraBloco(P, xc - .75, Y, 1.5, .5, z) + box(xc - .78, Y + .28, 0, 1.56, .2, z * .5, pedra) + box(xc - .72, Y, 0, 1.44, .3, z, pedra) + porta('y', Y + .003, xc, .74, z, .92, P, { vidro: true }) +
+    vaso(xc - .56, Y + .15, z, P, .8) + vaso(xc + .56, Y + .15, z, P, .8) + marquise('y', Y, xc - .66, xc + .66, z + 1.04, .5, cor ?? P.caneta);
 }
-
+/** A mesma entrada, na face da direita. */
 export function entradaLateral(b: Predio, P: Paleta, yc: number, cor?: string): string {
-  const X = b.x + b.w, z = b.z0;
-  return box(X, yc - .7, 0, .3, 1.4, z, P.concreto) +
-    faceX(X + .003, yc - .38, yc + .38, z, z + .98, P.noite ? P.janela : '#4C5C9E', ` stroke="${P.moldura}" stroke-width=".8"`) +
-    box(X, yc - .62, z + 1.04, .5, 1.24, .07, cor ?? P.caneta);
+  const X = b.x + b.w, z = b.z0, pedra = P.noite ? P.concreto : '#DEDACF';
+  return sombraBloco(P, X, yc - .72, .5, 1.44, z) + box(X + .28, yc - .78, 0, .2, 1.56, z * .5, pedra) + box(X, yc - .72, 0, .3, 1.44, z, pedra) + porta('x', X + .003, yc, .74, z, .92, P, { vidro: true }) + marquise('x', X, yc - .66, yc + .66, z + 1.04, .5, cor ?? P.caneta);
 }
 
-export type TipoArvore = 'redonda' | 'pinheiro' | 'alta' | 'arbusto' | 'florida' | 'outono';
-export function arvore(x: number, y: number, P: Paleta, s = 1, tipo: TipoArvore = 'redonda'): string {
-  if (tipo === 'arbusto') {
-    const a = iso(x, y, .32 * s), r = .4 * s * U;
-    return sombraChao(x, y, .4 * s, .2 * s, P) + `<circle cx="${f1(a[0] - r * .45)}" cy="${f1(a[1] + 2)}" r="${f1(r * .75)}" fill="${shade(P.arvore, .9)}"/><circle cx="${f1(a[0] + r * .4)}" cy="${f1(a[1] + 1)}" r="${f1(r * .8)}" fill="${shade(P.arvore, .82)}"/><circle cx="${f1(a[0] - r * .1)}" cy="${f1(a[1] - r * .25)}" r="${f1(r * .62)}" fill="${P.arvoreLuz}"/>`;
-  }
-  let o = sombraChao(x, y, .55 * s, .28 * s, P) + box(x - .07, y - .07, 0, .14, .14, .55 * s, P.tronco);
-  if (tipo === 'pinheiro') {
-    const b = iso(x, y, .35 * s), t = iso(x, y, 2 * s), r = .55 * s * U;
-    o += `<polygon points="${f1(b[0] - r)},${f1(b[1])} ${f1(t[0])},${f1(t[1])} ${f1(b[0] + r)},${f1(b[1])} ${f1(b[0])},${f1(b[1] + r * .28)}" fill="${P.pinheiro}"/>` +
-      `<polygon points="${f1(t[0])},${f1(t[1])} ${f1(b[0] + r)},${f1(b[1])} ${f1(b[0])},${f1(b[1] + r * .28)}" fill="${shade(P.pinheiro, .8)}"/>`;
-  } else if (tipo === 'alta') {
-    const c = iso(x, y, 1.35 * s), rx = .34 * s * U, ry = .95 * s * U;
-    o += `<ellipse cx="${f1(c[0])}" cy="${f1(c[1])}" rx="${f1(rx)}" ry="${f1(ry)}" fill="${P.pinheiro}"/><ellipse cx="${f1(c[0] + rx * .3)}" cy="${f1(c[1] + ry * .1)}" rx="${f1(rx * .65)}" ry="${f1(ry * .85)}" fill="${shade(P.pinheiro, .85)}"/>`;
-  } else {
-    const base = tipo === 'outono' ? P.outono : P.arvore;
-    const c = iso(x, y, 1.1 * s), r = .62 * s * U;
-    o += `<circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="${f1(r)}" fill="${base}"/><circle cx="${f1(c[0] + r * .3)}" cy="${f1(c[1] + r * .26)}" r="${f1(r * .7)}" fill="${shade(base, .86)}"/><circle cx="${f1(c[0] - r * .3)}" cy="${f1(c[1] - r * .32)}" r="${f1(r * .42)}" fill="${tipo === 'outono' ? shade(P.outono, 1.18) : P.arvoreLuz}"/>`;
-    if (tipo === 'florida') {
-      for (let k = 0; k < 7; k++) {
-        const a = k * 2.4, d = r * (.25 + (k % 3) * .22);
-        o += `<circle cx="${f1(c[0] + Math.cos(a) * d)}" cy="${f1(c[1] + Math.sin(a) * d * .8)}" r="2" fill="${k % 2 ? '#F4A6C0' : '#FFFFFF'}"/>`;
-      }
-    }
-  }
-  return o;
-}
+// ───── gente ─────
 
-export function pessoa(x: number, y: number, P: Paleta, cor: string, v = 0, anda?: [number, number, number, number?]): string {
-  const g = iso(x, y, 0);
-  const pele = P.pele[v % P.pele.length], cabelo = P.cabelo[(v + 1) % P.cabelo.length];
-  const corpo = `<ellipse cx="0" cy="0" rx="3.6" ry="1.6" fill="${P.sombra}"/><rect x="-1.9" y="-4.4" width="3.8" height="4.6" rx="1.2" fill="${P.calca}"/><rect x="-2.7" y="-11.2" width="5.4" height="7.8" rx="2.5" fill="${cor}"/><circle cx="0" cy="-13.7" r="2.6" fill="${pele}"/><path d="M-2.7,-13.5 a2.7,2.7 0 0 1 5.4,0 l-.6,-.5 q-2.1,-.9 -4.2,0 z" fill="${cabelo}"/>`;
+const CALCAS = { dia: ['#2A3354', '#4A5C8C', '#6A5748', '#3B3F4E', '#8A6F52'], noite: ['#1A2040', '#2E3A62', '#43382F', '#262938', '#54432F'] };
+/** Uma pessoa em pé, com braços, pernas, tênis e cabelo de verdade. A origem é o chão. */
+export function boneco(P: Paleta, cor: string, v = 0, andando = false, sentado?: 'x' | 'y'): string {
+  const pele = P.pele[v % P.pele.length], cabelo = P.cabelo[(v + 1) % P.cabelo.length], calca = CALCAS[P.noite ? 'noite' : 'dia'][(v * 3 + 1) % 5], tipo = v % 5, a = andando ? 1.1 : 0;
+  const mochila = v % 3 === 1 ? `<rect x="-3.6" y="-11.3" width="3.2" height="5.6" rx="1.3" fill="${shade(P.noite ? '#7D89FF' : ['#E8A33A', '#4C6FE0', '#D4576B'][v % 2 + (v % 7 ? 0 : 1)], .9)}"/>` : '';
+  const lado = sentado === 'x' ? 1 : -1, sentada = `<path d="M-1.2,-5.2l${3.9 * lado},2.2v4.3M1.3,-5.2l${3.9 * lado},2.2v4.3" fill="none" stroke="${calca}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M${f1(-1.2 + 3.9 * lado - (sentado === 'x' ? 0 : 1.2))},1.8h1.5M${f1(1.3 + 3.9 * lado - (sentado === 'x' ? 0 : 1.2))},1.8h1.5" fill="none" stroke="${P.noite ? '#C9CEF0' : v % 2 ? '#FFFFFF' : '#2B3050'}" stroke-width="1.5" stroke-linecap="round"/>`;
+  const pernas = `<path d="M-1.1,-5.4L${f1(-1.2 - a)},-.9M1.1,-5.4L${f1(1.2 + a)},-.9" fill="none" stroke="${calca}" stroke-width="2.2" stroke-linecap="round"/><path d="M${f1(-1.8 - a)},-.1h1.4M${f1(.8 + a)},-.1h1.4" fill="none" stroke="${P.noite ? '#C9CEF0' : v % 2 ? '#FFFFFF' : '#2B3050'}" stroke-width="1.5" stroke-linecap="round"/>`;
+  const tronco = `<path d="M-2.7,-10.2q0,-1.6 1.6,-1.6h2.2q1.6,0 1.6,1.6l.1,5q-2.8,1.1 -5.6,0z" fill="${cor}"/><path d="M.8,-11.8h.4q1.6,0 1.6,1.6l.1,5q-1,.5 -2.2,.6z" fill="${shade(cor, .8)}"/>`;
+  const bracos = `<path d="M-2.6,-10.2L${f1(-3.4 + a * .8)},-6.7M2.7,-10.2L${f1(3.5 - a * .8)},-6.7" fill="none" stroke="${shade(cor, .88)}" stroke-width="1.7" stroke-linecap="round"/><path d="M${f1(-3.5 + a * .9)},-5.9h.01M${f1(3.6 - a * .9)},-5.9h.01" stroke="${pele}" stroke-width="1.7" stroke-linecap="round"/>`;
+  const cab = [
+    'M-2.9,-14.1a2.9,2.9 0 0 1 5.8,0q-.7,-1.2 -2.3,-1.4q-1.8,.7 -3.5,1.4z',
+    'M-3,-14.2a3,3 0 0 1 6,0l.4,3.9q-1,.6 -1.7,0l-.2,-3.2q-1.5,-.3 -2.9,-1.1q-.5,.8 -.9,1.1l0,3.2q-.8,.6 -1.6,0z',
+    'M-2.9,-14.1a2.9,2.9 0 0 1 1.7,-2.6a1.6,1.6 0 1 1 2.4,0a2.9,2.9 0 0 1 1.7,2.6q-.7,-1.2 -2.3,-1.4q-1.8,.7 -3.5,1.4z',
+    'M-3.5,-14a3.5,3.5 0 1 1 7,0q-.5,.9 -1,.9q.3,-2 -2.5,-2.2q-2.8,.2 -2.5,2.2q-.5,0 -1,-.9z',
+    'M-2.9,-14.6a2.9,2.9 0 0 1 5.8,0l1.7,.4q0,.7 -1.4,.6h-6.1z'
+  ][tipo];
+  return (sentado ? bracos + tronco + sentada : mochila + pernas + bracos + tronco) + `<circle cx="0" cy="-14.1" r="2.65" fill="${pele}"/><path d="${cab}" fill="${tipo === 4 ? shade(cor, .72) : cabelo}"/>`;
+}
+export function pessoa(x: number, y: number, P: Paleta, cor: string, v = 0, anda?: [number, number, number, number?, number?]): string {
+  const g = iso(x, y, 0), sombra = `<ellipse cx="1.4" cy=".2" rx="4.2" ry="1.7" fill="${P.sombra}"/>`;
   if (anda) {
-    const [dx, dy, dur, atraso = 0] = anda;
-    const lado = (v % 2 ? -1 : 1) * Math.min(1.3, Math.max(.8, Math.hypot(dx, dy) * .5));
+    // vai por uma mão e volta pela outra, sem sair da largura do caminho
+    const [dx, dy, dur, atraso = 0, mao = .16] = anda;
+    const lado = (v % 2 ? -1 : 1) * mao;
     const px = Math.abs(dx) >= Math.abs(dy) ? 0 : lado, py = Math.abs(dx) >= Math.abs(dy) ? lado : 0;
-    const pt = (wx: number, wy: number) => { const q = iso(x + wx, y + wy, 0); return `${f1(q[0] - g[0])},${f1(q[1] - g[1])}`; };
-    const caminho = `M0,0 L${pt(dx, dy)} L${pt(dx + px, dy + py)} L${pt(px, py)} Z`;
-    const total = (dur * 1.5).toFixed(1);
-    return `<g transform="translate(${f1(g[0])},${f1(g[1])})"><g><animateMotion dur="${total}s" begin="-${atraso}s" repeatCount="indefinite" path="${caminho}"/><g class="cv-passo" style="animation-delay:-${(atraso % 1).toFixed(2)}s">${corpo}</g></g></g>`;
+    const pt = (wx: number, wy: number) => { const q = iso(x + wx, y + wy, 0); return `${f1(q[0] - g[0])}px,${f1(q[1] - g[1])}px`; };
+    return `<g transform="translate(${f1(g[0])},${f1(g[1])})"><g class="cv-caminha" style="--a:${pt(dx, dy)};--b:${pt(dx + px, dy + py)};--c:${pt(px, py)};animation-duration:${(dur * 1.5).toFixed(1)}s;animation-delay:-${atraso}s">${sombra}<g class="cv-passo" style="animation-delay:-${(atraso % 1).toFixed(2)}s">${boneco(P, cor, v, true)}</g></g></g>`;
   }
-  return `<g transform="translate(${f1(g[0])},${f1(g[1])})">${corpo}</g>`;
+  return `<g transform="translate(${f1(g[0])},${f1(g[1])})">${sombra}${boneco(P, cor, v)}</g>`;
 }
 
+/** Pessoa sentada num banco ou cadeira de assento z, virada para a esquerda ('y') ou para a direita ('x'). livro é a cor da capa. */
+export function sentado(x: number, y: number, P: Paleta, cor: string, v = 0, face: 'x' | 'y' = 'y', livro?: string, z = .24): string {
+  const g = iso(x, y, z), d = face === 'x' ? 1 : -1;
+  return `<g transform="translate(${f1(g[0])},${f1(g[1] + 5)})">${boneco(P, cor, v, false, face)}${livro ? `<path d="M${f1(d * 3.2 - 3)},-8.4l3,1.1l3,-1.1v3.4l-3,1.1l-3,-1.1z" fill="${livro}"/><path d="M${f1(d * 3.2 - 2.4)},-8.5l2.4,.9l2.4,-.9v2.8l-2.4,.9l-2.4,-.9z" fill="${P.noite ? '#C9CEE6' : '#FFFDF6'}"/>` : ''}</g>`;
+}
+
+// ───── objetos da praça ─────
+
+/** Banco de ripas com pés de ferro. */
 export function banco(x: number, y: number, P: Paleta, eixo: 'x' | 'y' = 'x', cor?: string): string {
   const m = cor ?? P.madeira;
-  if (eixo === 'x') return box(x + .05, y + .06, 0, .07, .16, .22, P.ferro) + box(x + .78, y + .06, 0, .07, .16, .22, P.ferro) + box(x, y, .22, .9, .28, .06, m) + box(x, y, .28, .9, .06, .26, m);
-  return box(x + .06, y + .05, 0, .16, .07, .22, P.ferro) + box(x + .06, y + .78, 0, .16, .07, .22, P.ferro) + box(x, y, .22, .28, .9, .06, m) + box(x, y, .28, .06, .9, .26, m);
+  if (eixo === 'x') return sombraBloco(P, x, y, .9, .3, .42) + blocos([[x + .08, y + .02, 0, .05, .26, .2], [x + .77, y + .02, 0, .05, .26, .2]], P.ferro) + blocos([[x, y, .3, .9, .04, .08], [x, y, .42, .9, .04, .08]], m) + blocos([[x, y + .04, .2, .9, .08, .04], [x, y + .14, .2, .9, .08, .04], [x, y + .24, .2, .9, .08, .04]], m, { t: shade(m, 1.16) });
+  return sombraBloco(P, x, y, .3, .9, .42) + blocos([[x + .02, y + .08, 0, .26, .05, .2], [x + .02, y + .77, 0, .26, .05, .2]], P.ferro) + blocos([[x, y, .3, .04, .9, .08], [x, y, .42, .04, .9, .08]], m) + blocos([[x + .04, y, .2, .08, .9, .04], [x + .14, y, .2, .08, .9, .04], [x + .24, y, .2, .08, .9, .04]], m, { t: shade(m, 1.16) });
 }
 
+/** Poste de lanterna; de noite acende um clarão no ar e outro no chão. */
 export function poste(x: number, y: number, P: Paleta, alt = 1.6): string {
-  const g = iso(x, y, 0), t = iso(x, y, alt + .06);
-  let o = '';
-  if (P.noite) o += `<ellipse cx="${f1(g[0])}" cy="${f1(g[1])}" rx="${f1(1.1 * U)}" ry="${f1(.55 * U)}" fill="${P.luz}" opacity=".16"/>`;
-  o += box(x - .04, y - .04, 0, .08, .08, alt, P.ferro) + box(x - .1, y - .1, alt, .2, .2, .06, P.ferro);
-  if (P.noite) o += `<circle cx="${f1(t[0])}" cy="${f1(t[1])}" r="13" fill="${P.luz}" opacity=".22"/>`;
-  return o + `<circle cx="${f1(t[0])}" cy="${f1(t[1] + 2)}" r="3.2" fill="${P.luz}"/>`;
+  const g = iso(x, y, 0), t = iso(x, y, alt), X = f1(g[0]), Y = f1(g[1]), T = f1(t[1]), k = Math.min(1.25, .85 + alt * .1);
+  let o = sombraBloco(P, x - .035, y - .035, .07, .07, alt + .2);
+  if (P.noite) o += `<ellipse cx="${X}" cy="${Y}" rx="${f1(1.35 * U)}" ry="${f1(.72 * U)}" fill="${gradLuz('#FFD66B', .42)}"/>`;
+  o += `<path d="M${f1(g[0] - 3)},${f1(g[1] + .4)}q3,2 6,0l-1.5,-3.4l-.6,-3.6h-1.8l-.6,3.6z" fill="${gradCil(P.ferro, 1.4)}"/><path d="M${X},${f1(g[1] - 5)}V${T}" stroke="${P.ferro}" stroke-width="2"/><path d="M${f1(g[0] - .5)},${f1(g[1] - 5)}V${T}" stroke="${shade(P.ferro, 1.7)}" stroke-width=".6"/>`;
+  if (P.noite) o += `<circle cx="${X}" cy="${f1(t[1] - 3 * k)}" r="15" fill="${gradLuz('#FFD66B', .75)}"/>`;
+  return o + `<g transform="translate(${X} ${T}) scale(${f1(k * 10) / 10})"><path d="M-1.8,0L-3,-5.4H3L1.8,0z" fill="${P.noite ? '#FFF1B8' : '#FFF6DC'}"/><path d="M.3,0L.6,-5.4H3L1.8,0z" fill="${P.noite ? '#FFD66B' : '#F1DFAE'}"/><path d="M-2.2,.5h4.4M-3.9,-5.6Q0,-9.8 3.9,-5.6zM0,-8.4v-1.4" fill="${P.ferro}" stroke="${P.ferro}" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></g>`;
 }
 
-let semente = 1;
-export function aleatorio(s: number) {
-  semente = s * 9301 + 7;
-  return () => (semente = (semente * 9301 + 49297) % 233280) / 233280;
+export const textoNoPlano = (x: number, y: number, z: number, t: string, cor: string, tam: number, relevo?: string) => texto('y', x, y, z, t, cor, tam, -.1, relevo);
+
+/** Letreiro em chapa, com espessura, fio interno e hastes. */
+export function placa(x: number, y: number, z: number, P: Paleta, t: string, cor: string, larg = 64, alt = 1.15, textoCor = '#FFFFFF'): string {
+  const meio = larg / 2 / (CX * U), haste = meio * .6, z0 = z + alt, z1 = z0 + 18 / U, m = .055;
+  return blocos([[x - haste - .03, y - .06, z, .06, .06, alt + .5], [x + haste - .03, y - .06, z, .06, .06, alt + .5]], P.ferro) + box(x - meio, y - .02, z0, 2 * meio, .07, z1 - z0, cor, { l: cor, r: shade(cor, .62), t: shade(cor, 1.25) }) +
+    riscos([[...retY(y + .052, x - meio + m, x + meio - m, z0 + m, z1 - m), [x - meio + m, y + .052, z1 - m]]], mix(cor.length === 7 ? cor : '#24307E', '#FFFFFF', .42), .7) + textoNoPlano(x, y + .055, (z0 + z1) / 2, t, textoCor, 8.2, shade(cor, .6));
 }
 
-export function canteiro(x: number, y: number, w: number, d: number, P: Paleta, s = 1, cores?: string[]): string {
-  let o = box(x - .04, y - .04, 0, w + .08, d + .08, .1, P.concreto) + box(x, y, .1, w, d, .08, P.terra);
-  const paleta = cores ?? [P.lc, P.ch, P.cn, P.mt, P.branco];
-  const rnd = aleatorio(s);
-  const n = Math.max(3, Math.round(w * d * 14));
-  for (let i = 0; i < n; i++) {
-    const p = iso(x + .1 + rnd() * (w - .2), y + .1 + rnd() * (d - .2), .24);
-    o += `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="2.2" fill="${i % 3 === 0 ? P.arvore : paleta[Math.floor(rnd() * paleta.length)]}"/>`;
-  }
-  return o;
+/** Plaquinha de madeira com veio e telhadinho. */
+export function placaMadeira(x: number, y: number, P: Paleta, t: string): string {
+  const meio = 29 / (CX * U), z0 = .62, z1 = z0 + 15 / U, m = P.madeira;
+  return sombraBloco(P, x - meio, y, 2 * meio, .06, z1) + blocos([[x - meio * .62 - .05, y - .05, 0, .09, .09, z1], [x + meio * .62 - .04, y - .05, 0, .09, .09, z1]], P.tronco) + box(x - meio, y + .03, z0, 2 * meio, .05, z1 - z0, m, { t: shade(m, 1.2) }) +
+    riscos([.33, .66].map(k => [[x - meio, y + .082, z0 + (z1 - z0) * k], [x + meio, y + .082, z0 + (z1 - z0) * k]] as P3[]), shade(m, .78), .6) + box(x - meio - .05, y - .02, z1, 2 * meio + .1, .14, .05, shade(m, .72)) + textoNoPlano(x, y + .09, (z0 + z1) / 2, t, shade(m, .34), 8);
 }
 
-export function textoNoPlano(x: number, y: number, z: number, texto: string, cor: string, tam: number): string {
-  const c = iso(x, y, z);
-  return `<text transform="translate(${f1(c[0])} ${f1(c[1])}) skewY(30)" y="${f1(tam * .36)}" text-anchor="middle" font-family="Schibsted Grotesk, Arial, sans-serif" font-size="${tam}" font-weight="800" fill="${cor}" letter-spacing="-.1">${texto}</text>`;
-}
-
-export function placa(x: number, y: number, z: number, P: Paleta, texto: string, cor: string, larg = 64, alt = 1.15, textoCor = '#FFFFFF'): string {
-  const meio = larg / 2 / (CX * U), haste = meio * .6, z0 = z + alt, z1 = z0 + 18 / U;
-  return box(x - haste - .03, y - .03, z, .06, .06, alt + .1, P.ferro) + box(x + haste - .03, y - .03, z, .06, .06, alt + .1, P.ferro) +
-    faceY(y + .04, x - meio, x + meio, z0, z1, cor, ` stroke="${shade(cor, .78)}" stroke-width=".7"`) +
-    textoNoPlano(x, y + .045, (z0 + z1) / 2, texto, textoCor, 8.2);
-}
-
-export function placaMadeira(x: number, y: number, P: Paleta, texto: string): string {
-  const meio = 29 / (CX * U), z0 = .7, z1 = z0 + 14 / U;
-  return box(x - .05, y - .05, 0, .1, .1, z1 - .05, P.tronco) +
-    faceY(y + .06, x - meio, x + meio, z0, z1, P.madeira, ` stroke="${shade(P.madeira, .7)}" stroke-width=".8"`) +
-    textoNoPlano(x, y + .065, (z0 + z1) / 2, texto, shade(P.madeira, .38), 8);
-}
-
+/** O símbolo do ENEM Daily (quatro círculos, três cheios) numa face da frente. */
 export function simboloFaceY(Y: number, xc: number, zc: number, s: number, P: Paleta, fundo?: string): string {
-  const r = s * .24;
-  let o = fundo ? faceY(Y + .002, xc - s * .62, xc + s * .62, zc - s * .62, zc + s * .62, fundo) : '';
-  ([[-1, 1], [1, 1], [-1, -1], [1, -1]] as const).forEach(([a, b], i) => {
-    const cx = xc + a * s * .3, cz = zc + b * s * .3, anel: P3[] = [], dent: P3[] = [];
-    for (let k = 0; k < 18; k++) {
-      const t = k / 18 * Math.PI * 2;
-      anel.push([cx + Math.cos(t) * r, Y + .004, cz + Math.sin(t) * r]);
-      dent.push([cx + Math.cos(t) * r * .5, Y + .005, cz + Math.sin(t) * r * .5]);
-    }
-    o += poly(anel, 'none', ` stroke="${P.caneta}" stroke-width="2.1"`);
-    if (i < 3) o += poly(dent, P.caneta);
-  });
-  return o;
+  const r = s * .24, circ = (cx: number, cz: number, q: number, y: number): P3[] => Array.from({ length: 21 }, (_, k) => { const t = (k / 20) * Math.PI * 2; return [cx + Math.cos(t) * q, y, cz + Math.sin(t) * q] as P3; }), c = ([[-1, 1], [1, 1], [-1, -1], [1, -1]] as const).map(([a, b]) => [xc + a * s * .3, zc + b * s * .3] as const);
+  return (fundo ? box(xc - s * .62, Y, zc - s * .62, s * 1.24, .05, s * 1.24, fundo, { l: fundo }) : '') + riscos(c.map(([a, b]) => circ(a, b, r, Y + .054)), P.caneta, 2.1) + folha(c.slice(0, 3).map(([a, b]) => circ(a, b, r * .52, Y + .055)), P.caneta);
 }
 
-export function caminho(x0: number, y0: number, x1: number, y1: number, P: Paleta): string {
-  if (P.registro) { const d = P.desloc ?? 0; P.registro.push([Math.min(x0, x1), Math.min(y0, y1) + d, Math.max(x0, x1), Math.max(y0, y1) + d]); }
-  return topo(x0, y0, x1, y1, .012, P.caminho) + topo(x0, y0, x0 + .06, y1, .013, P.caminho2) + topo(x1 - .06, y0, x1, y1, .013, P.caminho2) +
-    topo(x0, y0, x1, y0 + .06, .013, P.caminho2) + topo(x0, y1 - .06, x1, y1, .013, P.caminho2);
-}
-
-export function sebe(x: number, y: number, w: number, d: number, h: number, P: Paleta): string {
-  return box(x, y, 0, w, d, h, shade(P.arvore, .9), { t: P.arvoreLuz });
-}
-
+/** Cerca de ripas com ponta. */
 export function cerca(a: [number, number], b: [number, number], P: Paleta, cor?: string): string {
-  const c = cor ?? P.madeira, n = Math.max(2, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / .5));
-  let o = '';
-  for (let i = 0; i <= n; i++) {
-    const x = a[0] + (b[0] - a[0]) * i / n, y = a[1] + (b[1] - a[1]) * i / n;
-    o += box(x - .03, y - .03, 0, .06, .06, .42, c);
-  }
-  return o + linha3([[a[0], a[1], .34], [b[0], b[1], .34]], shade(c, .8), 1.4) + linha3([[a[0], a[1], .18], [b[0], b[1], .18]], shade(c, .8), 1.4);
+  const c = cor ?? P.madeira, comp = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(2, Math.round(comp / .5)), m = Math.max(4, Math.round(comp / .16)), emX = Math.abs(b[0] - a[0]) >= Math.abs(b[1] - a[1]), pt = (t: number, z: number): P3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, z];
+  const l = emX ? 1 : .8, ripas: P3[][] = [], h = .4;
+  for (let i = 0; i < m; i++) { const t = (i + .5) / m, g = .36 / m; ripas.push([pt(t - g, .04), pt(t + g, .04), pt(t + g, h - .05), pt(t, h), pt(t - g, h - .05)]); }
+  return folha([[pt(0, 0), pt(1, 0), [b[0] + .16, b[1] - .07, 0], [a[0] + .16, a[1] - .07, 0]]], SOMBRA) + riscos([[pt(0, .12), pt(1, .12)], [pt(0, .28), pt(1, .28)]], shade(c, .66), 1.6) + folha(ripas, shade(c, l * 1.04)) +
+    blocos(Array.from({ length: n + 1 }, (_, i) => { const p = pt(i / n, 0); return [p[0] - .035, p[1] - .035, 0, .07, .07, .47] as [number, number, number, number, number, number]; }), shade(c, .92));
 }
 
 export function bandeirinhas(a: [number, number, number], b: [number, number, number], P: Paleta, n = 10): string {
-  const cores = [P.lc, P.ch, P.cn, P.mt, P.caneta];
-  const A = iso(a[0], a[1], a[2]), B = iso(b[0], b[1], b[2]);
-  let o = `<path d="M${f1(A[0])},${f1(A[1])} Q${f1((A[0] + B[0]) / 2)},${f1((A[1] + B[1]) / 2 + 10)} ${f1(B[0])},${f1(B[1])}" fill="none" stroke="${P.ferro}" stroke-width=".7"/>`;
-  for (let i = 1; i < n; i++) {
-    const t = i / n, x = A[0] + (B[0] - A[0]) * t, y = A[1] + (B[1] - A[1]) * t + Math.sin(t * Math.PI) * 5;
-    o += `<path d="M${f1(x - 2.6)},${f1(y)} l5.2,0 l-2.6,5.4 z" fill="${cores[i % cores.length]}"/>`;
-  }
-  return o;
+  const cores = [P.lc, P.ch, P.cn, P.mt, P.caneta], A = iso(a[0], a[1], a[2]), B = iso(b[0], b[1], b[2]), d = cores.map(() => '');
+  for (let i = 1; i < n; i++) { const t = i / n, x = A[0] + (B[0] - A[0]) * t, y = A[1] + (B[1] - A[1]) * t + Math.sin(t * Math.PI) * 5; d[i % 5] += `M${f1(x - 2.7)},${f1(y)}l5.4,${f1((B[1] - A[1]) / Math.max(20, Math.abs(B[0] - A[0])) * 5.4)}l-2.6,5.6z`; }
+  return `<path d="M${f1(A[0])},${f1(A[1])}Q${f1((A[0] + B[0]) / 2)},${f1((A[1] + B[1]) / 2 + 10)} ${f1(B[0])},${f1(B[1])}" fill="none" stroke="${P.ferro}" stroke-width=".7"/>` + d.map((k, i) => (k ? `<path d="${k}" fill="${cores[i]}"/>` : '')).join('');
 }
 
-export function quiosque(x: number, y: number, P: Paleta, cor: string, texto?: string): string {
-  let o = sombraChao(x + .5, y + .5, .8, .4, P) + box(x, y, 0, 1.1, 1.0, .95, P.parede) + faceY(y + 1.002, x + .15, x + .95, .4, .85, P.noite ? P.janela : '#5A6BB0') +
-    box(x - .12, y - .12, .95, 1.34, 1.24, .1, cor) + box(x - .12, y + .9, .7, 1.34, .34, .06, cor);
-  if (texto) o += placa(x + .55, y + .5, 1.05, P, texto, cor, 46, .45);
-  return o;
+/** Barraquinha: balcão com produtos, toldo listrado e telhado de quatro águas. */
+export function quiosque(x: number, y: number, P: Paleta, cor: string, t?: string): string {
+  const w = 1.1, d = 1, X = x + w, Y = y + d, m = P.noite ? '#7C84B4' : '#FBF6EA', escuro = P.noite ? '#FFD66B' : '#3B4468';
+  let o = sombraBloco(P, x, y, w, d, 1.3) + box(x - .06, y - .06, 0, w + .12, d + .12, .06, P.concreto) + box(x, y, .06, w, d, .9, m) + folha([retY(Y + .002, x + .1, X - .1, .46, .9), retX(X + .002, y + .1, Y - .1, .46, .9)], escuro);
+  o += pontos([.2, .36, .52, .68, .84].map(k => [x + w * k, Y - .06, .58] as P3), P.lc, 3) + pontos([.28, .44, .6, .76].map(k => [x + w * k, Y - .06, .66] as P3), P.mt, 2.8) + pontos([.25, .5, .75].map(k => [X - .06, y + d * k, .6] as P3), P.cn, 2.8);
+  o += box(x + .04, Y, .4, w - .08, .13, .06, P.madeira) + box(X, y + .04, .4, .13, d - .08, .06, P.madeira) + folha([retY(Y + .003, x + .14, X - .14, .1, .36)], shade(cor, .95)) + folha([retX(X + .003, y + .14, Y - .14, .1, .36)], shade(cor, .74));
+  o += quatroAguas(x - .14, y - .14, X + .14, Y + .14, .96, 1.42, cor, P, 0, { liso: true }) + toldo('y', Y + .13, x - .14, X + .14, 1, .16, cor, '#FFFFFF', P, .12) + toldo('x', X + .13, y - .14, Y + .14, 1, .16, cor, '#FFFFFF', P, .12);
+  return t ? o + placa(x + .62, y + .58, 1.2, P, t, cor, 25, .14) : o;
 }
 
+/** Torre de treliça com faixas e luz no topo. */
 export function antena(x: number, y: number, h: number, P: Paleta, cor = '#C7455A'): string {
-  const b1 = iso(x - .45, y, 0), b2 = iso(x + .45, y, 0), b3 = iso(x, y + .45, 0), t = iso(x, y, h);
-  let o = `<g stroke="${P.ferro}" stroke-width="1.2" fill="none"><path d="M${f1(b1[0])},${f1(b1[1])} L${f1(t[0])},${f1(t[1])} L${f1(b2[0])},${f1(b2[1])}"/><path d="M${f1(b3[0])},${f1(b3[1])} L${f1(t[0])},${f1(t[1])}"/>`;
-  for (let k = 1; k < 6; k++) {
-    const f = k / 6, p1 = [b1[0] + (t[0] - b1[0]) * f, b1[1] + (t[1] - b1[1]) * f], p2 = [b2[0] + (t[0] - b2[0]) * f, b2[1] + (t[1] - b2[1]) * f], p3 = [b3[0] + (t[0] - b3[0]) * f, b3[1] + (t[1] - b3[1]) * f];
-    o += `<path d="M${f1(p1[0])},${f1(p1[1])} L${f1(p3[0])},${f1(p3[1])} L${f1(p2[0])},${f1(p2[1])}"/>`;
+  const base = [iso(x - .45, y, 0), iso(x, y + .45, 0), iso(x + .45, y, 0)], t = iso(x, y, h), n = Math.max(5, Math.round(h * 2.2)), em = (p: number[], f: number) => [p[0] + (t[0] - p[0]) * f, p[1] + (t[1] - p[1]) * f];
+  let pernas = '', trelica = '', faixas = '';
+  base.forEach(p => (pernas += `M${f1(p[0])},${f1(p[1])}L${f1(t[0])},${f1(t[1])}`));
+  for (let k = 0; k < n; k++) {
+    const f = 1 - Math.pow(1 - k / n, 1), g = (k + 1) / n;
+    for (const [a, b] of [[0, 1], [1, 2]]) { const p = em(base[a], f), q = em(base[b], g), r = em(base[b], f), s = em(base[a], g); trelica += `M${f1(p[0])},${f1(p[1])}L${f1(q[0])},${f1(q[1])}M${f1(r[0])},${f1(r[1])}L${f1(s[0])},${f1(s[1])}M${f1(s[0])},${f1(s[1])}L${f1(q[0])},${f1(q[1])}`; }
+    if (k % 2) base.forEach(b => { const p = em(b, f), q = em(b, g); faixas += `M${f1(p[0])},${f1(p[1])}L${f1(q[0])},${f1(q[1])}`; });
   }
-  return o + `</g><circle class="cv-pisca" cx="${f1(t[0])}" cy="${f1(t[1])}" r="3" fill="${cor}"/>`;
+  return sombraBloco(P, x - .1, y - .1, .2, .2, h) + blocos([[x - .55, y - .1, 0, .2, .2, .1], [x + .35, y - .1, 0, .2, .2, .1], [x - .1, y + .35, 0, .2, .2, .1]], P.concreto) + `<path d="${trelica}" fill="none" stroke="${shade(P.ferro, 1.25)}" stroke-width=".7"/><path d="${pernas}" fill="none" stroke="${P.noite ? '#8E97C6' : '#EEF1F7'}" stroke-width="1.9" stroke-linecap="round"/><path d="${faixas}" fill="none" stroke="${P.lc}" stroke-width="1.9"/>` +
+    (P.noite ? `<circle cx="${f1(t[0])}" cy="${f1(t[1])}" r="11" fill="${gradLuz(cor, .6)}"/>` : '') + `<circle class="cv-pisca" cx="${f1(t[0])}" cy="${f1(t[1])}" r="3" fill="${cor}"/>`;
 }
 
+/** Estátua de bronze num pedestal de pedra: a figura de túnica segura um livro e ergue uma tocha. */
 export function estatua(x: number, y: number, P: Paleta, cor?: string): string {
-  const c = cor ?? P.bronze, g = iso(x, y, .9);
-  return sombraChao(x, y, .6, .3, P) + box(x - .4, y - .4, 0, .8, .8, .9, P.concreto) +
-    `<g transform="translate(${f1(g[0])},${f1(g[1])}) scale(1.9)"><rect x="-1.9" y="-4.4" width="3.8" height="4.6" rx="1.2" fill="${shade(c, .8)}"/><rect x="-2.7" y="-11.2" width="5.4" height="7.8" rx="2.5" fill="${c}"/><circle cx="0" cy="-13.7" r="2.6" fill="${shade(c, 1.12)}"/><rect x="2" y="-11" width="1.6" height="5" rx=".8" fill="${c}" transform="rotate(-35 2.8 -11)"/></g>`;
-}
-
-export function lago(cx: number, cy: number, rx: number, ry: number, P: Paleta): string {
-  const borda: P3[] = [], agua: P3[] = [];
-  for (let k = 0; k < 28; k++) {
-    const t = k / 28 * Math.PI * 2, w = 1 + Math.sin(t * 3) * .06;
-    borda.push([cx + Math.cos(t) * (rx + .25) * w, cy + Math.sin(t) * (ry + .25) * w, .01]);
-    agua.push([cx + Math.cos(t) * rx * w, cy + Math.sin(t) * ry * w, .02]);
-  }
-  const c = iso(cx, cy, .02);
-  return poly(borda, P.caminho2) + poly(agua, P.agua) + `<g class="cv-agua"><path d="M${f1(c[0] - 18)},${f1(c[1] - 3)} q6,-3 12,0 M${f1(c[0] + 4)},${f1(c[1] + 6)} q6,-3 12,0" stroke="${P.aguaLuz}" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>`;
+  const c = cor ?? P.bronze, g = iso(x, y, .92), pedra = P.noite ? P.concreto : '#DAD6CB', e = shade(c, .62), l = shade(c, 1.34);
+  return sombraBloco(P, x - .4, y - .4, .8, .8, 2.1) + box(x - .5, y - .5, 0, 1, 1, .12, pedra) + box(x - .42, y - .42, .12, .84, .84, .1, pedra) + box(x - .33, y - .33, .22, .66, .66, .58, pedra) + box(x - .4, y - .4, .8, .8, .8, .12, pedra) + folha([retY(y + .335, x - .2, x + .2, .38, .62)], shade(c, 1.05)) + riscos([[[x - .13, y + .337, .54], [x + .13, y + .337, .54]], [[x - .13, y + .337, .46], [x + .13, y + .337, .46]]], e, .7) +
+    `<g transform="translate(${f1(g[0])},${f1(g[1])}) scale(1.12)"><path d="M3,-20.4Q7.2,-22 7.6,-28.4" fill="none" stroke="${shade(c, .86)}" stroke-width="2.6" stroke-linecap="round"/><path d="M6.2,-28.6h2.9l-.5,4.4h-1.9z" fill="${e}"/><path d="M7.6,-28.6q-2.4,-2.6 0,-6.4q2.6,3.6 0,6.4z" fill="${P.noite ? '#FFC566' : '#F2B33D'}"/>` +
+    `<path d="M-5.4,.4L-4.4,-12Q-4.8,-19.4 -3.2,-21.8Q0,-23.6 3.2,-21.8Q4.8,-19.4 4.4,-12L5.4,.4Q0,2.8 -5.4,.4z" fill="${gradCil(c, 1.5)}"/><path d="M-2.6,.2Q-2.8,-7 -1.2,-13M.6,1Q.4,-7 .8,-14M3.2,.2Q3,-6 2.4,-12M-3.6,-12.4Q0,-10.6 3.8,-12.4" fill="none" stroke="${e}" stroke-width=".9" stroke-linecap="round"/>` +
+    `<path d="M-3.4,-20Q-6.4,-16 -3,-14" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/><path d="M-4.6,-16.6l4.4,1.2v4.4l-4.4,-1.2z" fill="${l}"/><circle cx="0" cy="-25.6" r="3.1" fill="${gradEsf(c, 1.4, .62)}"/><path d="M-3.2,-25.8q.2,-3.4 3.2,-3.4t3.2,3.4q-1.4,-1.7 -3.2,-1.6t-3.2,1.6z" fill="${e}"/></g>`;
 }
 
 export function fumaca(x: number, y: number, z: number, P: Paleta): string {
-  const c = iso(x, y, z), cor = P.noite ? '#8E97B8' : '#FFFFFF';
-  return [0, 1, 2].map(i => `<circle class="cv-fumaca" style="animation-delay:-${i * 1.1}s" cx="${f1(c[0])}" cy="${f1(c[1])}" r="${4 + i}" fill="${cor}" opacity=".7"/>`).join('');
+  const c = iso(x, y, z), cor = P.noite ? '#AAB2D2' : '#FFFFFF';
+  return [0, 1, 2].map(i => `<circle class="cv-fumaca" style="animation-delay:-${i * 1.1}s" cx="${f1(c[0])}" cy="${f1(c[1])}" r="${5.5 + i}" fill="${gradLuz(cor, .95)}"/>`).join('');
 }
 
-export function turbina(x: number, y: number, h: number, P: Paleta): string {
-  const b = iso(x, y, 0), t = iso(x, y, h);
-  const pas = [0, 120, 240].map(a => `<path d="M0,0 L-2.2,-2 L0,-30 L2.2,-2 Z" fill="${P.parede}" transform="rotate(${a})"/>`).join('');
-  return sombraChao(x, y, .5, .25, P) + `<path d="M${f1(b[0] - 3)},${f1(b[1])} L${f1(t[0] - 1.2)},${f1(t[1])} L${f1(t[0] + 1.2)},${f1(t[1])} L${f1(b[0] + 3)},${f1(b[1])} Z" fill="${P.parede}"/><path d="M${f1(b[0])},${f1(b[1])} L${f1(t[0])},${f1(t[1])} L${f1(t[0] + 1.2)},${f1(t[1])} L${f1(b[0] + 3)},${f1(b[1])} Z" fill="${shade(P.parede, .82)}"/>` +
-    `<g transform="translate(${f1(t[0])},${f1(t[1])})"><g class="cv-gira">${pas}</g><circle r="2.6" fill="${P.concreto}"/></g>`;
+/** Aerogerador: torre afinando, nacele e pás com perfil. */
+export function turbina(x: number, y: number, h: number, P: Paleta, girando = true): string {
+  const b = iso(x, y, 0), t = iso(x, y, h), cor = P.noite ? '#8E97C6' : '#FFFFFF';
+  const pas = !girando ? '' : [0, 120, 240].map(a => `<path d="M-1.4,-1.5Q-3.6,-8 -.5,-31Q.6,-31.6 .9,-30Q2.6,-10 1.4,-1.5z" fill="${cor}" transform="rotate(${a})"/><path d="M.2,-2Q1.6,-12 .5,-30.6L.9,-30Q2.6,-10 1.4,-1.5z" fill="${shade(cor, .8)}" transform="rotate(${a})"/>`).join('');
+  return sombraRedonda(P, x, y, .1, h) + `<ellipse cx="${f1(b[0])}" cy="${f1(b[1])}" rx="7.4" ry="3.8" fill="${shade(P.concreto, .95)}"/><ellipse cx="${f1(b[0])}" cy="${f1(b[1] - 1)}" rx="6" ry="3" fill="${shade(P.concreto, 1.12)}"/><path d="M${f1(b[0] - 3.4)},${f1(b[1] - 1)}L${f1(t[0] - 1.3)},${f1(t[1])}h2.6L${f1(b[0] + 3.4)},${f1(b[1] - 1)}q-3.4,2.2 -6.8,0z" fill="${gradCil(cor, 1.2)}"/>` +
+    `<path d="M${f1(t[0] - 3)},${f1(t[1] - 2.6)}h7.6q2,2.6 0,5.2h-7.6q-1.6,-2.6 0,-5.2z" fill="${gradV(cor, shade(cor, .72))}"/><g transform="translate(${f1(t[0] - 2)},${f1(t[1])})"><g class="cv-gira">${pas}</g><circle r="2.7" fill="${gradEsf(cor)}"/></g>`;
 }
 
+/** Pirâmide de vidro com a malha de metal e o céu refletido. */
 export function piramide(cx: number, cy: number, z: number, s: number, h: number, P: Paleta, cor?: string): string {
-  const v = cor ?? (P.noite ? '#5E78C9' : '#A9C4F5'), a: P3 = [cx, cy, z + h];
-  let o = poly([[cx - s, cy + s, z], [cx + s, cy + s, z], a], shade(v, .95), ' fill-opacity=".9"') + poly([[cx + s, cy - s, z], [cx + s, cy + s, z], a], shade(v, .8), ' fill-opacity=".9"');
-  for (let k = 1; k < 4; k++) {
-    const f = k / 4;
-    o += linha3([[cx - s + s * f, cy + s - s * f, z + h * f], [cx + s - s * f, cy + s - s * f, z + h * f], [cx + s - s * f, cy - s + s * f, z + h * f]], P.moldura, .7);
+  const v = cor ?? (P.noite ? '#5E78C9' : '#9CC3F2'), a: P3 = [cx, cy, z + h], n = 5, l: P3[][] = [], esc: P3[][] = [], cla: P3[][] = [], B: P3 = [cx + s, cy + s, z], E: P3 = [cx - s, cy + s, z], D: P3 = [cx + s, cy - s, z];
+  const ponto = (p: P3, q: P3, u: number, f: number): P3 => { const r = (i: 0 | 1 | 2) => { const m = (p[i] as number) + ((q[i] as number) - (p[i] as number)) * u; return m + ((a[i] as number) - m) * f; }; return [r(0), r(1), r(2)]; };
+  for (const [p, q, lado] of [[E, B, 0], [B, D, 1]] as [P3, P3, number][]) for (let k = 0; k < n; k++) {
+    const f = k / n, m = n - k, em = (i: number, g: number) => { const L = 1 - g; return ponto(p, q, L < .001 ? .5 : i / m, g); };
+    if (k) l.push([em(0, f), em(m, f)]);
+    for (let i = 0; i < m; i++) { const A = em(i, f), C = em(i + 1, f), T = k === n - 1 ? a : ponto(p, q, i / (m - 1 || 1), (k + 1) / n); l.push([A, T, C]); const r = (i * 7 + k * 5 + lado * 3) % 9; if (r === 1 || r === 6) esc.push([A, C, T]); else if (r === 4) cla.push([A, C, T]); }
   }
-  return o + linha3([[cx - s, cy + s, z], a, [cx + s, cy - s, z]], P.moldura, .8) + linha3([[cx + s, cy + s, z], a], P.moldura, .8);
+  return sombraBloco(P, cx - s * .5, cy - s * .5, s, s, z + h * .6) + poly([E, B, a], degrade('y', s * 2, h, shade(v, 1.24), shade(v, .92))) + poly([D, B, a], degrade('x', s * 2, h, shade(v, .98), shade(v, .68))) + folha(esc, shade(v, .72), ' opacity=".5"') + folha(cla, '#FFFFFF', ' opacity=".4"') + riscos(l, P.noite ? '#8E97C6' : '#FFFFFF', .6, ' opacity=".85"') + riscos([[E, a, D], [B, a], [E, B, D]], P.noite ? '#B9C0DE' : '#FFFFFF', 1.2, ' stroke-linejoin="round"');
 }
 
 export function degraus(x: number, y: number, w: number, d: number, n: number, P: Paleta, eixo: 'x' | 'y', cor?: string): string {
   let o = '';
   for (let i = 0; i < n; i++) {
-    const c = i === n - 1 && cor ? cor : P.concreto;
-    if (eixo === 'y') o += box(x, y + i * d / n, 0, w, d / n, .22 * (n - i), c);
-    else o += box(x + i * w / n, y, 0, w / n, d, .22 * (n - i), c);
+    const c = i === n - 1 && cor ? cor : P.noite ? P.concreto : '#DEDACF';
+    o += eixo === 'y' ? box(x, y + i * d / n, 0, w, d / n, .22 * (n - i), c) : box(x + i * w / n, y, 0, w / n, d, .22 * (n - i), c);
   }
   return o;
 }
 
-export function grama(x0: number, y0: number, x1: number, y1: number, P: Paleta): string {
-  const rnd = aleatorio(Math.round(x0 * 31 + y0 * 17 + x1 * 7 + y1));
-  let o = '';
-  const n = Math.round((x1 - x0) * (y1 - y0) * .55);
-  for (let i = 0; i < n; i++) {
-    const p = iso(x0 + .2 + rnd() * (x1 - x0 - .4), y0 + .2 + rnd() * (y1 - y0 - .4), 0);
-    o += `<path d="M${f1(p[0] - 2)},${f1(p[1])} l1,-3 l1,3 l1,-2.4 l1,2.4" fill="none" stroke="${P.gramaEscura}" stroke-width=".9" stroke-linecap="round"/>`;
-  }
-  return o;
-}
-
-// ───── pacote de decoração: flores nos caminhos e pontes de pedra ─────
-
-// Ponte de pedra em arco: o tabuleiro sobe no meio, tem guarda-corpo dos dois lados
-// e um vão em arco aparecendo na face voltada para quem olha.
-export function ponteDePedra(a: number, b: number, c: number, w: number, eixo: 'x' | 'y', P: Paleta): string {
-  const pedra = P.noite ? '#70748C' : '#D2CABA', escura = shade(pedra, .78), clara = shade(pedra, 1.07), agua = shade(P.agua, .62);
-  const N = 16, zAgua = -.25, z0 = .1, sobe = Math.max(.25, Math.min(.45, Math.abs(b - a) * .16)), muro = .2;
-  const pt = (t: number, lado: number, z: number): P3 => (eixo === 'x' ? [a + (b - a) * t, c + (lado * w) / 2, z] : [c + (lado * w) / 2, a + (b - a) * t, z]);
-  const zt = (t: number) => z0 + sobe * Math.sin(Math.PI * t);
-  const ts = Array.from({ length: N + 1 }, (_, i) => i / N);
-  const face = eixo === 'x' ? pedra : shade(pedra, .84);
-  let o = '';
-  // guarda-corpo do fundo
-  o += poly([...ts.map(t => pt(t, -1, zt(t))), ...ts.slice().reverse().map(t => pt(t, -1, zt(t) + muro))], shade(face, .92));
-  o += poly([...ts.map(t => pt(t, -1, zt(t) + muro)), ...ts.slice().reverse().map(t => pt(t, -.8, zt(t) + muro))], clara);
-  // tabuleiro de pedra
-  o += poly([...ts.map(t => pt(t, -.8, zt(t))), ...ts.slice().reverse().map(t => pt(t, .8, zt(t)))], P.noite ? '#8A8EA6' : '#E6DFD0');
-  for (let i = 1; i < N; i++) o += linha3([pt(i / N, -.8, zt(i / N) + .002), pt(i / N, .8, zt(i / N) + .002)], shade(pedra, .9), .5);
-  // face da frente, da água até o topo do guarda-corpo, com o vão em arco
-  o += poly([...ts.map(t => pt(t, 1, zAgua)), ...ts.slice().reverse().map(t => pt(t, 1, zt(t) + muro))], face);
-  const vao: P3[] = [];
-  for (let k = 0; k <= 14; k++) { const t = .2 + (.6 * k) / 14; vao.push(pt(t, 1.001, zAgua + (zt(.5) - .16 - zAgua) * Math.sin(Math.PI * (k / 14)))); }
-  o += poly(vao, agua);
-  for (let k = 1; k < 8; k++) {
-    const u = k / 8, t = .2 + .6 * u, ang = Math.PI * u, z = zAgua + (zt(.5) - .16 - zAgua) * Math.sin(ang);
-    const dt = -Math.cos(ang) * .04, dz = Math.sin(ang) * .1;
-    o += linha3([pt(t, 1.002, z), pt(t + dt, 1.002, z + dz)], escura, .8);
-  }
-  for (const f of [.35, .65]) o += linha3(ts.map(t => pt(t, 1.002, zAgua + (zt(t) - zAgua) * f)), shade(face, .9), .5, ' stroke-dasharray="3 2"');
-  o += linha3(ts.map(t => pt(t, 1.003, zt(t))), escura, .9);
-  o += poly([...ts.map(t => pt(t, 1, zt(t) + muro)), ...ts.slice().reverse().map(t => pt(t, .8, zt(t) + muro))], clara);
-  // pilaretes nas cabeceiras
-  for (const t of [0, 1]) for (const lado of [-1, 1]) { const p = pt(t, lado, 0); o += box(p[0] - .07, p[1] - .07, 0, .14, .14, z0 + muro + .12, pedra, { t: clara, r: escura }); }
-  return o;
-}
-
-// Friso de flores dos dois lados de cada caminho, cortado onde encontra outro caminho.
-export function floresDosCaminhos(reg: number[][], P: Paleta, excluir: number[][] = []): string {
-  const verde = P.noite ? '#2F6F52' : '#58B87A', [c1, c2] = P.noite ? ['#C77D9C', '#C9A24A'] : ['#F28AB2', '#F5C84C'];
-  const off = .1, passo = .06, margem = .06;
-  const cobre = (x: number, y: number, ignora: number) =>
-    reg.some((r, i) => i !== ignora && x > r[0] - margem && x < r[2] + margem && y > r[1] - margem && y < r[3] + margem) ||
-    excluir.some(r => x > r[0] && x < r[2] && y > r[1] && y < r[3]);
-  const trechos: P3[][] = [];
-  reg.forEach((r, i) => {
-    const [x0, y0, x1, y1] = r;
-    if (x1 - x0 < .2 || y1 - y0 < .2) return;
-    const lados: [number, number, number, number][] = [[x0 - off, y0 - off, x1 + off, y0 - off], [x0 - off, y1 + off, x1 + off, y1 + off], [x0 - off, y0 - off, x0 - off, y1 + off], [x1 + off, y0 - off, x1 + off, y1 + off]];
-    for (const [ax, ay, bx, by] of lados) {
-      const n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / passo));
-      let atual: P3[] = [];
-      for (let k = 0; k <= n; k++) {
-        const t = k / n, x = ax + (bx - ax) * t, y = ay + (by - ay) * t;
-        if (!cobre(x, y, i)) atual.push([x, y, .02]);
-        else { if (atual.length > 2) trechos.push(atual); atual = []; }
-      }
-      if (atual.length > 2) trechos.push(atual);
-    }
-  });
-  const d = (pts: P3[]) => { const a = iso(pts[0][0], pts[0][1], .02), b = iso(pts[pts.length - 1][0], pts[pts.length - 1][1], .02); return `M${f1(a[0])},${f1(a[1])} L${f1(b[0])},${f1(b[1])}`; };
-  const caminhos = trechos.map(d).join(' ');
-  if (!caminhos) return '';
-  return `<path d="${caminhos}" stroke="${verde}" stroke-width="3" stroke-linecap="round" fill="none"/>` +
-    `<path d="${caminhos}" stroke="${c1}" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0 6" fill="none"/>` +
-    `<path d="${caminhos}" stroke="${c2}" stroke-width="2" stroke-linecap="round" stroke-dasharray="0 6" stroke-dashoffset="3" fill="none"/>`;
-}

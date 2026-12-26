@@ -1,11 +1,14 @@
-import { ChaveMarco, ExtrasCampus, MARCOS, ROTULO_METRICA, desenharHospital, desenharDistrito, desenhoComMarcos, marcoDaPeca, marcosAtingidos, valorMetrica } from './especiais';
+import { ChaveMarco, ExtrasCampus, MARCOS, ROTULO_METRICA, desenhoComMarcos, marcoDaPeca, marcosAtingidos, valorMetrica } from './especiais';
+import { desenharHospital } from './hospital';
+import { Area, desenharDistrito } from './lazer';
 import { DefEstrutura, ESPECIAIS, ESTRUTURAS, TEXTO_LOJAS, estruturaDaPeca } from './estruturas';
-import { TRILHAS, Peca, Trilha, BASE_GERAL, portaoSimples } from './pecas';
+import { TRILHAS, Peca, Trilha, BASE_GERAL } from './pecas';
 import { NIVEIS_ACABAMENTO, pecasDeAcabamento } from './acabamentos';
 import { ACERTOS_ABRE_PRACA, ACERTOS_POR_NEGOCIO, NEGOCIOS, PALCO_ATIVO, desenharPraca, negociosAbertos } from './alimentacao';
 import { desenharMetro } from './metro';
 import { desenharOnibus, FUNDO_PONTO } from './onibus';
-import { Paleta, DIA, NOITE, box, grama, iso, f1, U, shade, topo, linha3, caminho, floresDosCaminhos } from './motor';
+import { portaoSimples } from './centro';
+import { Paleta, P3, DIA, NOITE, grama, iso, f1, U, shade, caminho, floresDosCaminhos, placaTerreno, galeria, folha, riscos, pontos, blocos, retT, aleatorio, camadaDeSombras, recorte, finalizarSvg } from './motor';
 
 export type { Peca, Trilha } from './pecas';
 export type Progresso = Record<Trilha, number>;
@@ -134,7 +137,15 @@ export function caixaEm(x: number, y: number, larguraMundo = 9, proporcao = .78)
   return [c[0] - w / 2, c[1] - h / 2, w, h];
 }
 
-export interface Destaque { rotulo: string; nome: string; cor: string; x: number; y: number; terreno: boolean; atraso: number; }
+/** Câmera que mostra um lugar inteiro do terreno, com folga em volta e um respiro embaixo para o aviso. alto: altura do que há no fundo dele; perto: a menor largura mostrada. */
+export function caixaDoLugar(l: Area, alto: number, perto: number, proporcao = .62): Caixa {
+  const esq = iso(l.x0, l.y1)[0], dir = iso(l.x1, l.y0)[0], topo = iso(l.x0, l.y0, alto)[1], pe = iso(l.x1, l.y1)[1];
+  const w = Math.max(perto * 2 * .866 * U, (dir - esq) * 1.25, ((pe - topo) * 1.25) / proporcao), h = w * proporcao;
+  return [(esq + dir - w) / 2, (topo + pe) / 2 - h * .46, w, h];
+}
+
+/** Algo que acabou de chegar: o que o aviso diz e para onde a câmera vai. */
+export interface Destaque { rotulo: string; nome: string; cor: string; x: number; y: number; terreno: boolean; atraso: number; camera: Caixa; }
 /** O que o cartão mostra ao tocar numa estrutura do campus. */
 export interface FichaEstrutura {
   id: string; nome: string; area: string; cor: string; texto: string;
@@ -147,6 +158,8 @@ export interface Avenida { xa: number; xb: number; y: number; }
 export interface Cena { svg: string; caixa: Caixa; ceu: boolean; novas: Peca[]; terreno: Caixa; destaques: Destaque[]; fichas: Record<string, FichaEstrutura>; avenida: Avenida; }
 export interface OpcoesCena { acesas?: Partial<Record<Trilha, boolean>> | null; novasDesde?: Progresso | null; atrasoInicial?: number; intervalo?: number; camera?: Caixa; extras?: ExtrasCampus | null; extrasAntes?: ExtrasCampus | null; }
 
+/** Etapas que ficam em cima da laje do andar de baixo. */
+const TAMPA_LAJE = /andar|telhado|cobertura|servidores|cornija|cúpula|laje|placa HUMANAS|versão|sede/;
 const BASE_PORTAL: Record<string, number> = { 'Portal de tijolos': 16, 'Portal de concreto': 26, 'Portal com arco': 26 };
 
 export const paletaDe = (noite: boolean): Paleta => (noite ? NOITE : DIA);
@@ -156,31 +169,46 @@ export const ESTRADA_PEDRAS = 70;
 export const ESTRADA_ASFALTO = 200;
 export const tipoEstrada = (pecas: number): TipoEstrada => (pecas >= ESTRADA_ASFALTO ? 'asfalto' : pecas >= ESTRADA_PEDRAS ? 'pedras' : 'terra');
 
-function estrada(xa: number, xb: number, y: number, tipo: TipoEstrada, P: Paleta): string {
-  const L = 1.15, z = .006, y2 = y + L;
-  const base = box(xa, y, -.9, xb - xa, L, .9, shade(P.grama, .96), { l: P.placaL, r: P.placaR });
+/** A avenida da frente. lados diz quais laterais de terra ficam à mostra. */
+function estrada(xa: number, xb: number, y: number, tipo: TipoEstrada, P: Paleta, lados: 'yx' | 'x', acesso?: number[], rios: [number, number][] = []): string {
+  const L = 1.15, z = .006, y2 = y + L, comp = xb - xa, rnd = aleatorio(Math.round(comp * 7 + y)), faixa = (a: number, b: number, h = z): P3[] => retT(xa, a, xb, b, h);
+  const base = placaTerreno(xa, y, xb, y2, P, lados, shade(P.grama, .96), .9, .02) + (lados === 'yx' ? rios.map(([a, b]) => galeria(y2, a, b, P)).join('') : '');
+  const ondulada = (yb: number, passo: number, solta: number): P3[] => Array.from({ length: Math.max(2, Math.round(comp / passo)) + 1 }, (_, i) => [xa + (comp * i) / Math.max(2, Math.round(comp / passo)), yb + (rnd() - .5) * solta, z] as P3);
   if (tipo === 'terra') {
-    const terra = P.noite ? '#5E4B3A' : '#CFAE84', sulco = P.noite ? '#4E3E30' : '#B8956A';
-    let o = base + topo(xa, y + .05, xb, y2 - .05, z, terra);
-    o += topo(xa, y + .28, xb, y + .36, z + .001, sulco) + topo(xa, y2 - .36, xb, y2 - .28, z + .001, sulco);
-    for (let x = xa + .6; x < xb - .3; x += 1.7) { const c = iso(x, y + .62, z); o += `<ellipse cx="${f1(c[0])}" cy="${f1(c[1])}" rx="3" ry="1.3" fill="${sulco}" opacity=".7"/>`; }
-    return o;
+    const terra = P.noite ? '#5E4B3A' : '#D2AE80', sulco = P.noite ? '#4E3E30' : '#B28D60', bs = [ondulada(y + .08, .4, .09), ondulada(y2 - .08, .4, .09)];
+    const soltas = (n: number, a: number, b: number): P3[] => Array.from({ length: n }, () => [xa + rnd() * comp, y + a + rnd() * (b - a), z] as P3);
+    return base + riscos(bs, shade(sulco, .92), 4, ' stroke-linejoin="round"') + folha([[...bs[0], ...bs[1].slice().reverse()]], terra) +
+      riscos([ondulada(y + .32, .8, .05), ondulada(y2 - .32, .8, .05)], sulco, 4.2, ' stroke-linejoin="round" opacity=".7"') + riscos([ondulada(y + .34, .8, .04), ondulada(y2 - .3, .8, .04)], shade(sulco, .82), 1.6, ' stroke-linejoin="round" opacity=".5"') +
+      pontos(soltas(Math.round(comp * 1.6), .1, L - .1), shade(terra, 1.2), 1.8) + pontos(soltas(Math.round(comp * 1.3), .1, L - .1), shade(sulco, .8), 1.7) + pontos(soltas(Math.round(comp * 1.1), L / 2 - .08, L / 2 + .08), P.gramaEscura, 3) + pontos(soltas(Math.round(comp * .8), L / 2 - .07, L / 2 + .07), shade(P.grama, 1.1), 2);
   }
   if (tipo === 'pedras') {
-    const pedra = P.noite ? '#5B6178' : '#C3C7D0', junta = P.noite ? '#474C60' : '#A6ABB6';
-    let o = base + topo(xa, y, xb, y2, z, junta) + topo(xa, y, xb, y + .1, z + .002, P.concreto) + topo(xa, y2 - .1, xb, y2, z + .002, P.concreto);
-    const passo = .34, linhas = 3;
-    for (let r = 0; r < linhas; r++) {
-      const ya = y + .14 + r * ((L - .28) / linhas), yb = ya + (L - .28) / linhas - .04;
-      for (let x = xa + (r % 2 ? passo / 2 : 0); x < xb - .02; x += passo) o += topo(Math.max(xa, x), ya, Math.min(xb, x + passo - .05), yb, z + .001, shade(pedra, .97 + ((Math.floor(x * 7) + r) % 3) * .03));
+    const pedra = P.noite ? '#5B6178' : '#C6C4C0', tons: P3[][][] = [[], [], []], passo = .3, linhas = 4, ini = y + .13, alto = (L - .26) / linhas, luz: P3[][] = [];
+    for (let r = 0; r < linhas; r++) for (let x = xa + (r % 2 ? -passo / 2 : 0); x < xb - .02; x += passo) {
+      const a = Math.max(xa, x), b = Math.min(xb, x + passo - .045), ya = ini + r * alto, yb = ya + alto - .04;
+      if (b - a < .04) continue;
+      tons[Math.floor(rnd() * 3)].push(retT(a, ya, b, yb, z)); luz.push([[a, yb, z], [a, ya, z], [b, ya, z]]);
     }
-    return o;
+    return base + folha([faixa(y, y2)], shade(pedra, .7)) + tons.map((l, i) => folha(l, shade(pedra, [.93, 1, 1.07][i]))).join('') + riscos(luz, shade(pedra, 1.16), .6, ' opacity=".7"') + guias(xa, xb, y, y2, P, .1, acesso);
   }
-  const asfalto = P.noite ? '#262A3A' : '#454B5E', guia = P.noite ? '#6A7090' : '#D9DDE6';
-  let o = base + topo(xa, y, xb, y + .16, z + .002, guia) + topo(xa, y + .16, xb, y2 - .16, z, asfalto) + topo(xa, y2 - .16, xb, y2, z + .002, guia);
-  const ym = y + L / 2;
-  for (let x = xa + .3; x < xb - .4; x += .9) o += linha3([[x, ym, z + .003], [x + .45, ym, z + .003]], '#F2C94C', 1.4);
-  return o;
+  const asfalto = P.noite ? '#2A2F42' : '#545A68', ym = y + L / 2, branco = P.noite ? '#8E97B8' : '#F3F3EE', traco = (a: number, b: number, l: number): P3[] => retT(a, l - .022, b, l + .022, z), centro: P3[][] = [], bordas: P3[][] = [], remendos: P3[][] = [];
+  for (let x = xa + .3; x < xb - .4; x += .95) if (Math.abs(x + .22 - 13) > .95) centro.push(traco(x, x + .48, ym));
+  for (const [a, b] of [[xa, 12.25], [13.75, xb]]) bordas.push([[a, y2 - .23, z], [b, y2 - .23, z]]);
+  for (const [a, b] of [...(acesso ? [[xa, acesso[0] - .2], [acesso[1] + .2, 12.25]] : [[xa, 12.25]]), [13.75, xb]]) bordas.push([[a, y + .23, z], [b, y + .23, z]]);
+  for (let x = xa + 1; x < xb - 2; x += 2.6 + rnd() * 3) remendos.push(retT(x, y + .3 + rnd() * .3, x + .5 + rnd() * .8, y + .5 + rnd() * .36, z));
+  const pinta = (n: number): P3[] => Array.from({ length: n }, () => [xa + rnd() * comp, y + .2 + rnd() * (L - .4), z] as P3), faixaPedestre = Array.from({ length: 6 }, (_, i) => retT(12.42, y + .2 + i * .13, 13.58, y + .275 + i * .13, z)), bueiros: P3[] = [], setas: P3[][] = [];
+  for (let x = xa + 3; x < xb - 1; x += 7.5) bueiros.push([x, y + .42, z]);
+  // mão única: as duas faixas seguem o mesmo sentido dos veículos
+  for (let x = xa + 5.2; x < xb - 2; x += 9) if (Math.abs(x - 13) > 2) for (const v of [y + .37, y2 - .37]) setas.push([[x, v - .018, z], [x + .42, v - .018, z], [x + .42, v - .07, z], [x + .66, v, z], [x + .42, v + .07, z], [x + .42, v + .018, z], [x, v + .018, z]]);
+  return base + folha([faixa(y + .1, y2 - .1)], asfalto) + folha([faixa(y + .1, y + .2)], shade(asfalto, .74), ' opacity=".7"') + folha(remendos, shade(asfalto, .88)) + pontos(pinta(Math.round(comp * 2)), shade(asfalto, 1.22), .9) + pontos(pinta(Math.round(comp * 1.4)), shade(asfalto, .78), 1) +
+    folha(centro, branco) + folha(setas, branco, ' opacity=".85"') + riscos(bordas, branco, .9, ' opacity=".75"') + folha(faixaPedestre, branco, ' opacity=".92"') + pontos(bueiros, shade(asfalto, .62), 4.6) + pontos(bueiros, shade(asfalto, 1.16), 2.6) + guias(xa, xb, y, y2, P, .16, acesso);
+}
+/** Calçadas estreitas dos dois lados da avenida, com o meio-fio alto e as juntas das placas. */
+function guias(xa: number, xb: number, y: number, y2: number, P: Paleta, larg: number, acesso?: number[]): string {
+  const c = P.noite ? '#6A7299' : '#DDD8CC', h = .055, juntas: P3[][] = [], n = Math.round((xb - xa) / .5), [a, b] = acesso ?? [xb, xb], q = acesso ? larg + .04 : 0, canto = (p: number, s: number): P3[] => [[p, y, h], [p + s * q, y, h], [p + s * q, y + larg, h]];
+  for (let i = 1; i < n; i++) { const x = xa + ((xb - xa) * i) / n; if (x < a - q || x > b + q) juntas.push([[x, y, h], [x, y + larg, h], [x, y + larg, 0]]); juntas.push([[x, y2 - larg, h], [x, y2, h]]); }
+  // a calçada abre e arredonda os cantos onde a rua do hospital encosta na avenida
+  const boca = acesso ? folha([[[a - q, y + larg + .01, .007], [a - q, y, .007], [b + q, y, .007], [b + q, y + larg + .01, .007]]], P.noite ? '#2A2F42' : '#545A68') + folha([[[a, y, 0], [a - q, y + larg, 0], [a - q, y + larg, h], [a, y, h]]], shade(c, .74)) + folha([canto(a, -1), canto(b, 1)], shade(c, 1.07)) : '';
+  return boca + blocos([[xa, y, 0, a - q - xa, larg, h], ...(acesso ? [[b + q, y, 0, xb - b - q, larg, h] as [number, number, number, number, number, number]] : []), [xa, y2 - larg, 0, xb - xa, larg, h]], c, { l: shade(c, .74) }) + riscos(juntas, shade(c, .8), .6);
 }
 
 export function renderizarCampus(prog: Progresso, P: Paleta, o: OpcoesCena = {}): Cena {
@@ -219,6 +247,7 @@ export function renderizarCampus(prog: Progresso, P: Paleta, o: OpcoesCena = {})
   if (marcos.has('decoracao')) P = { ...P, decorado: true };
   const novosMarcos = new Set<ChaveMarco>();
   if (o.extrasAntes) { const antes = marcosAtingidos(o.extrasAntes); marcos.forEach(m => { if (!antes.has(m)) novosMarcos.add(m); }); }
+  const marcosDeAntes = new Set([...marcos].filter(m => !novosMarcos.has(m)));
 
 
   const novas = o.novasDesde ? novasPecas(o.novasDesde, prog) : [];
@@ -228,9 +257,46 @@ export function renderizarCampus(prog: Progresso, P: Paleta, o: OpcoesCena = {})
   const atrasoMarcos = (o.atrasoInicial ?? 350) + novas.length * (o.intervalo ?? 520);
 
   const Pc: Paleta = tipoEstrada(totalDePecas(prog)) === 'terra'
-    ? { ...P, caminho: P.noite ? '#5E4B3A' : '#D6B88E', caminho2: P.noite ? '#4E3E30' : '#BC9A6E' }
+    ? { ...P, chaoDeTerra: true, caminho: P.noite ? '#5E4B3A' : '#D9BA8E', caminho2: P.noite ? '#4E3E30' : '#B99568' }
     : { ...P };
-  if (P.decorado) Pc.registro = [];
+  // caminhos que ligam as áreas: a entrada, a área de lazer e a praça de alimentação
+  const comCaminhos = visiveis.some(p => p.nome === 'Primeiros caminhos'), temDistrito = marcos.has('terra') || marcos.has('campo'), acertosTotais = o.extras?.acertos ?? 0;
+  const ligacoes: [number, number, number, number][] = [];
+  if (y1 > 16.05 && comCaminhos) ligacoes.push([12.5, 15.9, 13.5, y1]);
+  if (x1 > 16 && comCaminhos && (temDistrito || visiveis.some(p => p.trilha === 'exatas' && p.lote))) ligacoes.push([16, 12.5, x1, 13.5]);
+  // da ponte da praça de alimentação o caminho dá a volta na Reitoria pelos dois lados e desce até o jardim
+  if (negociosAbertos(acertosTotais) >= 0 && y0 < 2) {
+    const jardim = visiveis.some(p => p.nome === 'Jardim da reitoria');
+    ligacoes.push([12.5, y0, 13.5, 1.94], [10.04, 1.52, 12.5, 1.94], [13.5, 1.52, 15.86, 1.94], [10.04, 1.94, 10.46, 8.62], [15.44, 1.94, 15.86, 8.62]);
+    if (!jardim) ligacoes.push([10.46, 8.2, 12.5, 8.62], [13.5, 8.2, 15.44, 8.62]);
+  }
+  // uma passada só para anotar por onde passam os caminhos: assim o meio-fio de cada um já nasce aberto nos cruzamentos
+  const Pv: Paleta = { ...Pc, registro: ligacoes.map(l => [...l]), sombras: [] };
+  for (const p of exibidas) if (p.camada <= 0 || p.nome === 'Jardim da reitoria' || p.nome === 'Ponte do lago') { Pv.desloc = desloc(p); (desenhoComMarcos(p, marcos) ?? p.desenho)(Pv); }
+  Pc.vias = Pv.registro;
+  Pc.registro = [];
+  // as sombras de tudo que já existia formam uma camada só; as do que está chegando aparecem junto com a peça
+  const fixas: string[] = [], corte = recorte(x0, y0, x1, y1);
+  let sombrasNovas = '';
+  // a laje de um andar só aparece enquanto o de cima (ou o telhado) não chega
+  const cobertas = new Set<Peca>(), tampados = new Set<string>();
+  for (const p of [...exibidas].reverse()) {
+    const [predio, parte] = p.nome.split(' · ');
+    if (!parte) continue;
+    if (tampados.has(predio)) cobertas.add(p);
+    else if (TAMPA_LAJE.test(parte) && !atraso.has(p)) tampados.add(predio);
+  }
+  const desenharPeca = (p: Peca, desenho: (P: Paleta) => string, dy: number, anima: string) => {
+    Pc.coberta = cobertas.has(p);
+    Pc.desloc = dy;
+    Pc.sombras = anima ? [] : fixas;
+    const arte = desenho(Pc);
+    if (anima && Pc.sombras!.length) sombrasNovas += camadaDeSombras(Pc.sombras!, P, anima + corte);
+    Pc.desloc = 0;
+    Pc.sombras = fixas;
+    Pc.coberta = false;
+    return arte;
+  };
   let floresPostas = false;
   let corpo = '', marcas = '';
   const portaoNaFrente = exibidas.some(p => p.nome === 'Portão simples');
@@ -239,8 +305,9 @@ export function renderizarCampus(prog: Progresso, P: Paleta, o: OpcoesCena = {})
     if (!floresPostas && p.camada >= 1) { corpo += '%%FLORES%%'; floresPostas = true; }
     const substituta = saindo.get(p);
     if (substituta) {
-      const dy0 = desloc(p), b0 = iso(0, 0, 0), b1 = iso(0, dy0, 0), arte = (desenhoComMarcos(p, marcos) ?? p.desenho)(Pc);
-      corpo += `<g class="cv-peca cv-sai" style="animation-delay:${atraso.get(substituta) ?? atrasoMarcos}ms">${dy0 ? `<g transform="translate(${f1(b1[0] - b0[0])} ${f1(b1[1] - b0[1])})">${arte}</g>` : arte}</g>`;
+      const quando = `style="animation-delay:${atraso.get(substituta) ?? atrasoMarcos}ms"`;
+      const dy0 = desloc(p), b0 = iso(0, 0, 0), b1 = iso(0, dy0, 0), arte = desenharPeca(p, desenhoComMarcos(p, marcos) ?? p.desenho, dy0, ` class="cv-sai" ${quando}`);
+      corpo += `<g class="cv-peca cv-sai" ${quando}>${dy0 ? `<g transform="translate(${f1(b1[0] - b0[0])} ${f1(b1[1] - b0[1])})">${arte}</g>` : arte}</g>`;
       continue;
     }
     const d = atraso.get(p);
@@ -250,9 +317,14 @@ export function renderizarCampus(prog: Progresso, P: Paleta, o: OpcoesCena = {})
     const upgrade = !nova && marco !== null && novosMarcos.has(marco);
     const dy = desloc(p), base0 = iso(0, 0, 0), base1 = iso(0, dy, 0);
     const apagada = P.noite && !!o.acesas && p.trilha !== 'geral' && o.acesas[p.trilha] === false;
-    const arte0 = (variante ?? p.desenho)(Pc), arte = apagada ? apagarLuzes(arte0) : arte0;
+    const arte0 = desenharPeca(p, variante ?? p.desenho, dy, nova || upgrade ? ` class="cv-nova cv-nova-surge" style="animation-delay:${nova ? d : atrasoMarcos}ms"` : ''), arte = apagada ? apagarLuzes(arte0) : arte0;
     const desenho0 = dy ? `<g transform="translate(${f1(base1[0] - base0[0])} ${f1(base1[1] - base0[1])})">${arte}</g>` : arte;
     const est = estruturaDaPeca(p.trilha, p.nome), desenho = est ? `<g data-est="${est.id}">${desenho0}</g>` : desenho0;
+    if (upgrade) {
+      // a versão anterior fica no lugar até a nova aparecer
+      const quando = `style="animation-delay:${atrasoMarcos + 260}ms"`, velha = desenharPeca(p, desenhoComMarcos(p, marcosDeAntes) ?? p.desenho, dy, ` class="cv-sai" ${quando}`);
+      if (velha) corpo += `<g class="cv-peca cv-sai" ${quando}>${dy ? `<g transform="translate(${f1(base1[0] - base0[0])} ${f1(base1[1] - base0[1])})">${velha}</g>` : velha}</g>`;
+    }
     corpo += upgrade
       ? `<g class="cv-peca cv-nova cv-nova-surge" style="animation-delay:${atrasoMarcos}ms">${desenho}</g>`
       : `<g class="cv-peca${nova ? ' cv-nova cv-nova-' + p.anim : ''}"${nova ? ` style="animation-delay:${d}ms"` : ''}>${desenho}</g>`;
@@ -262,16 +334,16 @@ export function renderizarCampus(prog: Progresso, P: Paleta, o: OpcoesCena = {})
     }
   }
 
-  const acesso = y1 > 16.05 && visiveis.some(p => p.nome === 'Primeiros caminhos') ? caminho(12.5, 15.9, 13.5, y1, Pc) : '';
   const portaoSaindo = [...saindo.keys()].find(p => p.nome === 'Portão simples');
   if (portaoNaFrente) corpo += portaoSaindo
     ? `<g class="cv-peca cv-sai" style="animation-delay:${atraso.get(saindo.get(portaoSaindo)!) ?? atrasoMarcos}ms">${portaoSimples(y1 - .28, Pc)}</g>`
     : `<g class="cv-peca">${portaoSimples(y1 - .28, Pc)}</g>`;
-  const CENTRO: ChaveMarco[] = ['praca', 'reitoria', 'fonte', 'portal'];
-  const upgradesCentro = MARCOS.filter(m => novosMarcos.has(m.chave) && CENTRO.includes(m.chave));
+  const CENTRO: ChaveMarco[] = ['praca', 'decoracao', 'reitoria', 'fonte', 'portal'];
+  // só conta como novidade o que já está de pé: a melhoria de algo ainda não construído aparece quando a peça chegar
+  const upgradesCentro = MARCOS.filter(m => novosMarcos.has(m.chave) && CENTRO.includes(m.chave) && (m.chave === 'decoracao' || exibidas.some(p => marcoDaPeca(p) === m.chave)));
   let vez = atrasoMarcos + (upgradesCentro.length ? 1600 : 0);
   const turno = (dur: number) => { const a = vez; vez += dur; return a; };
-  const novoDistrito = novosMarcos.has('terra') || novosMarcos.has('campo') || novosMarcos.has('quadras') || novosMarcos.has('piscina') || novosMarcos.has('trilha') || novosMarcos.has('pista');
+  const LAZER: ChaveMarco[] = ['terra', 'campo', 'estadio', 'quadras', 'piscina', 'aquatico', 'trilha', 'pista'], novoDistrito = LAZER.some(k => novosMarcos.has(k));
   const aDistrito = novoDistrito ? turno(novosMarcos.has('terra') ? 2600 : 1600) : atrasoMarcos;
   const aHospital = novosMarcos.has('posto') || novosMarcos.has('hospital') ? turno(2600) : atrasoMarcos;
   const aMetro = novosMarcos.has('trem') || novosMarcos.has('metro') ? turno(2600) : atrasoMarcos;
@@ -280,55 +352,63 @@ export function renderizarCampus(prog: Progresso, P: Paleta, o: OpcoesCena = {})
   const novoNaPraca = negAntes !== null && negAgora >= 0 && negAgora > negAntes;
   const aPraca = novoNaPraca ? turno(negAntes! < 0 ? 2600 : 1600) : atrasoMarcos;
   const distrito = desenharDistrito(x1, y0, y1, marcos, P, novosMarcos, aDistrito, 13);
-  const ligaLazer = x1 > 16 && (distrito || visiveis.some(p => p.trilha === 'exatas' && p.lote)) && visiveis.some(p => p.nome === 'Primeiros caminhos') ? caminho(16, 12.5, x1, 13.5, Pc) : '';
-  const terreno = box(x0, y0, -.9, x1 - x0, y1 - y0, .9, P.grama, { l: P.placaL, r: P.placaR }) +
-    topo(x0, y1 - .08, x1, y1, .001, shade(P.grama, .95)) + topo(x1 - .08, y0, x1, y1, .001, shade(P.grama, .9)) + grama(x0, y0, x1, y1, P);
+  const terreno = placaTerreno(x0, y0, x1, y1, P, distrito ? '' : 'x') + grama(x0, y0, x1, y1, P) + ligacoes.map(l => caminho(...l, Pc)).join('');
   const aOdonto = novosMarcos.has('odonto') && !novosMarcos.has('hospital') ? turno(2200) : aHospital + 900;
   const temHospital = marcos.has('posto') || marcos.has('hospital'), terrenoNovo = novosMarcos.has('posto') || (novosMarcos.has('hospital') && !marcos.has('posto'));
   const hospital = temHospital ? desenharHospital(x0, y0, y1, P, terrenoNovo, aHospital, marcos.has('hospital') && marcos.has('odonto'), novosMarcos.has('odonto'), aOdonto, !marcos.has('hospital'), novosMarcos.has('hospital') && !terrenoNovo) : null;
   // a praça cobre o fundo inteiro (do hospital ao lazer), assim os rios laterais desembocam no rio dela sem degrau
   const praca = desenharPraca(hospital ? hospital.x0 : x0, distrito ? distrito.x1 : x1, y0, o.extras?.acertos ?? 0, P, o.extrasAntes ? o.extrasAntes.acertos ?? 0 : null, aPraca);
-  const ligaPraca = praca && y0 < 6.3 ? caminho(12.5, y0, 13.5, 6.3, Pc) : '';
   const xIni = Math.min(hospital ? hospital.x0 : x0, praca?.x0 ?? x0);
   const xFim = Math.max(distrito ? distrito.x1 : x1, praca?.x1 ?? x1);
-  const rua = estrada(xIni, xFim, y1, tipoEstrada(totalDePecas(prog)), P);
   const temTrilho = marcos.has('trem') || marcos.has('metro');
+  const rios = [hospital, distrito].flatMap(l => (l ? [l.rio] : []));
+  const rua = estrada(xIni, xFim, y1, tipoEstrada(totalDePecas(prog)), P, temTrilho ? 'x' : 'yx', hospital?.acesso, rios);
   const onibus = marcos.has('van') || marcos.has('onibus')
-    ? desenharOnibus(xIni, xFim, y1 + 1.15, P, !temTrilho, marcos.has('onibus') ? 'onibus' : 'van', novosMarcos.has('van') || novosMarcos.has('onibus'), novosMarcos.has('van') || novosMarcos.has('onibus'), aOnibus)
+    ? desenharOnibus(xIni, xFim, y1 + 1.15, P, !temTrilho, marcos.has('onibus') ? 'onibus' : 'van', novosMarcos.has('van') || novosMarcos.has('onibus'), novosMarcos.has('van') || novosMarcos.has('onibus'), aOnibus, novosMarcos.has('onibus') && marcos.has('van') && !novosMarcos.has('van'))
     : null;
   const idPonto = marcos.has('onibus') ? 'onibus' : 'van', idEstacao = marcos.has('metro') ? 'metro' : 'trem';
   if (onibus) { onibus.ponto = `<g data-est="${idPonto}">${onibus.ponto}</g>`; onibus.onibus = `<g data-est="${idPonto}">${onibus.onibus}</g>`; }
-  const metro = marcos.has('trem') || marcos.has('metro') ? desenharMetro(xIni, xFim, y1 + 1.15, P, novosMarcos.has('trem') || (novosMarcos.has('metro') && !marcos.has('trem')), aMetro, !marcos.has('metro'), novosMarcos.has('metro') && !novosMarcos.has('trem'), onibus?.ponto ?? '') : null;
+  const metro = marcos.has('trem') || marcos.has('metro') ? desenharMetro(xIni, xFim, y1 + 1.15, P, novosMarcos.has('trem') || (novosMarcos.has('metro') && !marcos.has('trem')), aMetro, !marcos.has('metro'), novosMarcos.has('metro') && !novosMarcos.has('trem'), onibus?.ponto ?? '', true, rios) : null;
   const caixaTerreno = caixaDoTerreno(xIni, praca ? praca.y0 : distrito || hospital ? y0 - .4 : y0, xFim, y1 + 1.15 + (metro ? metro.fundo : onibus ? FUNDO_PONTO : 0));
   const caixa = o.camera ?? caixaTerreno;
+  const flores = P.decorado ? floresDosCaminhos(Pc.registro, Pc) : '';
+  const florido = flores && novosMarcos.has('decoracao') ? `<g class="cv-peca cv-nova cv-nova-surge" style="animation-delay:${atrasoMarcos}ms">${flores}</g>` : flores;
   if (!floresPostas) corpo += '%%FLORES%%';
-  const flores = Pc.registro ? floresDosCaminhos(Pc.registro, Pc, [[10.4, 10.4, 15.6, 15.6]]) : '';
-  corpo = corpo.replace('%%FLORES%%', flores && novosMarcos.has('decoracao') ? `<g class="cv-peca cv-nova cv-nova-surge" style="animation-delay:${atrasoMarcos}ms">${flores}</g>` : flores);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${caixa.map(f1).join(' ')}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Campus com ${totalDePecas(prog)} peças construídas">${praca?.svg ?? ''}${hospital?.svg ?? ''}<g class="cv-terreno">${terreno}${acesso}${ligaLazer}${ligaPraca}</g>${corpo}${distrito?.svg ?? ''}<g class="cv-estrada">${rua}</g><g class="cv-visitas"></g>${onibus?.onibus ?? ''}${metro ? `<g data-est="${idEstacao}">${metro.svg}</g>` : ''}${!metro ? onibus?.ponto ?? '' : ''}<g>${marcas}</g></svg>`;
+  corpo = corpo.replace('%%FLORES%%', () => florido + camadaDeSombras(fixas, P, corte) + sombrasNovas);
+  const svg = finalizarSvg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${caixa.map(f1).join(' ')}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Campus com ${totalDePecas(prog)} peças construídas">${praca?.svg ?? ''}${hospital?.svg ?? ''}<g class="cv-terreno">${terreno}</g>${corpo}${distrito?.svg ?? ''}<g class="cv-estrada">${rua}</g><g class="cv-visitas"></g>${onibus?.onibus ?? ''}${metro ? `<g data-est="${idEstacao}">${metro.svg}</g>` : ''}${!metro ? onibus?.ponto ?? '' : ''}${hospital?.ceu ?? ''}<g>${marcas}</g></svg>`);
+  // para onde a câmera vai quando algo chega: sempre o lugar do que é novo, inteiro na tela
   const destaques: Destaque[] = [];
-  const meioY = (y0 + y1) / 2;
-  upgradesCentro.forEach(m => {
-    const [x, y] = m.chave === 'reitoria' ? [13, 7.8] : m.chave === 'portal' ? [13, Math.min(25.6, y1 - .6)] : [13, 13];
-    if (!destaques.some(d => d.x === x && d.y === y)) destaques.push({ rotulo: 'Upgrade do campus', nome: upgradesCentro.map(u => u.nome).join(' · '), cor: '#2836C6', x, y, terreno: false, atraso: atrasoMarcos });
-  });
-  if (novoDistrito && distrito) {
-    const extra = MARCOS.filter(m => (m.chave === 'campo' || m.chave === 'quadras' || m.chave === 'piscina' || m.chave === 'trilha' || m.chave === 'pista') && novosMarcos.has(m.chave)).map(m => m.nome);
-    destaques.push(novosMarcos.has('terra')
-      ? { rotulo: 'Novo terreno liberado', nome: 'Área de lazer', cor: '#36B37D', x: (distrito.x0 + distrito.x1) / 2, y: meioY, terreno: true, atraso: aDistrito }
-      : { rotulo: 'Nova estrutura na área de lazer', nome: extra.join(' · '), cor: '#36B37D', x: (distrito.x0 + distrito.x1) / 2, y: meioY, terreno: false, atraso: aDistrito });
+  const destacar = (rotulo: string, nome: string, cor: string, atraso: number, lugares: [Area, number][], terreno = false) => {
+    const lados = lugares.map(l => l[0]), a: Area = { x0: Math.min(...lados.map(l => l.x0)), x1: Math.max(...lados.map(l => l.x1)), y0: Math.min(...lados.map(l => l.y0)), y1: Math.max(...lados.map(l => l.y1)) };
+    destaques.push({ rotulo, nome, cor, atraso, terreno, x: (a.x0 + a.x1) / 2, y: (a.y0 + a.y1) / 2, camera: caixaDoLugar(a, Math.max(...lugares.map(l => l[1])), terreno ? 11 : 7.5) });
+  };
+  const lote = (lx0: number, ly0: number, lx1: number, ly1: number): Area => ({ x0: lx0, y0: ly0, x1: lx1, y1: ly1 }), nomes = (l: { nome: string }[]) => l.map(m => m.nome).join(' · ');
+  if (upgradesCentro.length) {
+    const yPortal = Math.min(26.2, y1), onde: Partial<Record<ChaveMarco, [Area, number]>> = {
+      praca: [lote(10.4, 10.4, 15.6, 15.6), 1], fonte: [lote(10.4, 10.4, 15.6, 15.6), 1.6], decoracao: [lote(8, 8, 18, 18), 1], reitoria: [lote(10.7, 2.7, 15.3, 5.7), 7.6], portal: [lote(10.4, yPortal - 1.4, 15.6, yPortal), 4.4]
+    };
+    destacar('Upgrade do campus', nomes(upgradesCentro), '#2836C6', atrasoMarcos, upgradesCentro.map(m => onde[m.chave]!));
   }
-  if (novosMarcos.has('decoracao')) destaques.push({ rotulo: 'Upgrade do campus', nome: 'Caminhos floridos e pontes de pedra', cor: '#36B37D', x: 13, y: 13, terreno: false, atraso: atrasoMarcos });
-  if (onibus && (novosMarcos.has('van') || novosMarcos.has('onibus'))) destaques.push({ rotulo: novosMarcos.has('van') ? 'Novo no campus' : 'Upgrade do campus', nome: novosMarcos.has('onibus') ? (novosMarcos.has('van') ? 'Ponto de ônibus' : 'Ônibus') : 'Ponto de van', cor: '#2836C6', x: 17.2, y: y1 + 1.6, terreno: false, atraso: aOnibus });
-  if (novosMarcos.has('trem') && metro) destaques.push({ rotulo: 'Novo terreno liberado', nome: 'Estação de trem', cor: '#2836C6', x: 13, y: y1 + 2.4, terreno: true, atraso: aMetro });
-  else if (novosMarcos.has('metro') && metro) destaques.push({ rotulo: 'Upgrade do campus', nome: 'Estação de metrô', cor: '#2836C6', x: 13, y: y1 + 2.4, terreno: false, atraso: aMetro });
-  if (novosMarcos.has('odonto') && !novosMarcos.has('hospital') && hospital) destaques.push({ rotulo: 'Nova estrutura no hospital', nome: 'Clínica de Odontologia', cor: '#2BB5A8', x: (hospital.x0 + x0) / 2, y: y0 + 3, terreno: false, atraso: aOdonto });
-  if (terrenoNovo && hospital) destaques.push({ rotulo: 'Novo terreno liberado', nome: marcos.has('hospital') ? 'Hospital Universitário' : 'Posto de saúde', cor: '#E5484D', x: (hospital.x0 + x0) / 2, y: meioY, terreno: true, atraso: aHospital });
-  else if (novosMarcos.has('hospital') && hospital) destaques.push({ rotulo: 'Upgrade do campus', nome: 'Hospital Universitário', cor: '#E5484D', x: (hospital.x0 + x0) / 2, y: meioY, terreno: false, atraso: aHospital });
+  if (novoDistrito && distrito) {
+    const { campo, quadras, pista, piscina } = distrito.lugares, onde: Partial<Record<ChaveMarco, [Area, number]>> = {
+      terra: [campo, 1], campo: [campo, 1.4], estadio: [campo, 3.4], quadras: [quadras, 1.6], trilha: [pista, 1.2], pista: [pista, 1.2], piscina: [piscina, 1], aquatico: [piscina, 2.6]
+    };
+    const chegou = MARCOS.filter(m => LAZER.includes(m.chave) && novosMarcos.has(m.chave)), abriu = novosMarcos.has('terra');
+    destacar(abriu ? 'Novo terreno liberado' : 'Nova estrutura na área de lazer', abriu ? 'Área de lazer' : nomes(chegou), '#36B37D', aDistrito, chegou.map(m => onde[m.chave]!), abriu);
+  }
+  if (onibus && (novosMarcos.has('van') || novosMarcos.has('onibus'))) destacar(novosMarcos.has('van') ? 'Novo no campus' : 'Upgrade do campus', novosMarcos.has('onibus') ? (novosMarcos.has('van') ? 'Ponto de ônibus' : 'Ônibus') : 'Ponto de van', '#2836C6', aOnibus, [[lote(15.4, y1, 19, y1 + 2.1), 1.6]]);
+  if (metro && (novosMarcos.has('trem') || novosMarcos.has('metro'))) {
+    const abriu = novosMarcos.has('trem');
+    destacar(abriu ? 'Novo terreno liberado' : 'Upgrade do campus', abriu ? 'Estação de trem' : 'Estação de metrô', '#2836C6', aMetro, [[lote(10.4, y1 + 1.15, 15.6, y1 + 1.15 + metro.fundo), 2]], abriu);
+  }
+  if (hospital) {
+    const { posto, hospital: predio, odonto } = hospital.lugares;
+    if (novosMarcos.has('odonto') && !novosMarcos.has('hospital')) destacar('Nova estrutura no hospital', 'Clínica de Odontologia', '#2BB5A8', aOdonto, [[odonto, 3]]);
+    if (terrenoNovo || novosMarcos.has('hospital')) destacar(terrenoNovo ? 'Novo terreno liberado' : 'Upgrade do campus', marcos.has('hospital') ? 'Hospital Universitário' : 'Posto de saúde', '#E5484D', aHospital, [marcos.has('hospital') ? [predio, 5.4] : [posto, 3.2]], terrenoNovo);
+  }
   if (novoNaPraca && praca) {
-    const yPraca = praca.y0 + 4.9;
-    destaques.push(negAntes! < 0
-      ? { rotulo: 'Novo terreno liberado', nome: 'Praça de alimentação · ' + NEGOCIOS[0].nome, cor: '#E5484D', x: 13, y: yPraca, terreno: true, atraso: aPraca }
-      : { rotulo: 'Novo na praça de alimentação', nome: NEGOCIOS[negAgora - 1].nome, cor: NEGOCIOS[negAgora - 1].cor, x: 13, y: yPraca, terreno: false, atraso: aPraca });
+    const abriu = negAntes! < 0, n = NEGOCIOS[negAgora - 1];
+    destacar(abriu ? 'Novo terreno liberado' : 'Novo na praça de alimentação', abriu ? 'Praça de alimentação · ' + NEGOCIOS[0].nome : n.nome, abriu ? '#E5484D' : n.cor, aPraca, [[praca.novas, 2.4]], abriu);
   }
   // fichas do que dá para tocar
   const fichas: Record<string, FichaEstrutura> = {};
@@ -337,9 +417,9 @@ export function renderizarCampus(prog: Progresso, P: Paleta, o: OpcoesCena = {})
   if (hospital) especiais.push(marcos.has('hospital') ? 'hospital' : 'posto');
   if (hospital && marcos.has('hospital') && marcos.has('odonto')) especiais.push('odonto');
   if (distrito) {
-    especiais.push(marcos.has('campo') ? 'campo' : 'terra');
+    especiais.push(marcos.has('estadio') ? 'estadio' : marcos.has('campo') ? 'campo' : 'terra');
     if (marcos.has('quadras')) especiais.push('quadras');
-    if (marcos.has('piscina')) especiais.push('piscina');
+    if (marcos.has('piscina')) especiais.push(marcos.has('aquatico') ? 'aquatico' : 'piscina');
     if (marcos.has('pista')) especiais.push('pista'); else if (marcos.has('trilha')) especiais.push('trilha');
   }
   if (metro) especiais.push(idEstacao);
@@ -408,17 +488,21 @@ function fichaDaTrilha(def: DefEstrutura, prog: Progresso, marcos: Set<ChaveMarc
   return { id: def.id, nome: def.nome, area: AREA_NOME[t], cor: r.cor, texto: def.texto, conquistas, proxima, etapas: pecas.length > 1 ? [vis.length, pecas.length] : null };
 }
 
+const nivelAntes = (chave: string) => Object.keys(ESPECIAIS).find(k => ESPECIAIS[k].proximo === chave);
+
 function fichaEspecial(chave: string, marcos: Set<ChaveMarco>, extras: ExtrasCampus | null): FichaEstrutura {
-  const d = ESPECIAIS[chave], m = MARCOS.find(x => x.chave === d.marco)!;
-  const anterior = Object.values(ESPECIAIS).find(e => e.proximo === chave);
-  const conquistas: string[] = [];
-  if (anterior) {
-    const ma = MARCOS.find(x => x.chave === anterior.marco)!;
-    conquistas.push(`Começou como ${anterior.nome.toLowerCase()} com ${fmt(ma.meta)} ${ROTULO_METRICA[ma.metrica]}`);
-    conquistas.push(`Virou ${d.nome} com ${fmt(m.meta)} ${ROTULO_METRICA[m.metrica]}`);
-  } else conquistas.push(`Liberado com ${fmt(m.meta)} ${ROTULO_METRICA[m.metrica]}`);
+  const d = ESPECIAIS[chave];
+  // todos os níveis do lugar, do primeiro ao último
+  const niveis = [d];
+  for (let a = nivelAntes(chave); a; a = nivelAntes(a)) niveis.unshift(ESPECIAIS[a]);
+  const atual = niveis.length;
+  for (let p = d.proximo; p; p = ESPECIAIS[p].proximo) niveis.push(ESPECIAIS[p]);
+  const conquistas = niveis.slice(0, atual).map((e, i) => {
+    const m = MARCOS.find(x => x.chave === e.marco)!, quando = `com ${fmt(m.meta)} ${ROTULO_METRICA[m.metrica]}`;
+    return i ? `Virou ${e.nome} ${quando}` : atual > 1 ? `Começou como ${e.nome} ${quando}` : `Liberado ${quando}`;
+  });
   const proxima = d.proximo && !marcos.has(d.proximo as ChaveMarco) ? { titulo: ESPECIAIS[d.proximo].nome, quando: quandoMarco(ESPECIAIS[d.proximo].marco, extras) } : null;
-  return { id: chave, nome: d.nome, area: d.area, cor: d.cor, texto: d.texto, conquistas, proxima, etapas: null };
+  return { id: chave, nome: d.nome, area: d.area, cor: d.cor, texto: d.texto, conquistas, proxima, etapas: niveis.length > 1 ? [atual, niveis.length] : null };
 }
 
 function fichaLoja(i: number): FichaEstrutura {
