@@ -1,198 +1,216 @@
 <main class="ld">
 
-  <section class="ld-hero">
-    <div class="ld-hero-texto">
-      <h1>Nunca foi tão <span class="ld-sub-h1">divertido</span> estudar para o ENEM!</h1>
-      <p class="ld-lead">Complete o desafio de hoje em poucos minutos, ganhe XP, evolua o seu campus universitário e dispute entre amigos.</p>
-    </div>
-
-    <section class="desafio ld-desafio" aria-labelledby="ld-titulo-desafio">
-      <div class="desafio-capa">
-        <div class="capa-texto">
-          <span class="capa-rotulo">Desafio de hoje</span>
-          <h2 id="ld-titulo-desafio">4 questões te esperando</h2>
-          <div class="capa-relogio"><span>Renova em</span><b>{{ tempoRestante }}</b></div>
-        </div>
-        <ed-simbolo-dia class="capa-simbolo" [cores]="[null, null, null, null]" corAnel="rgba(255,255,255,.95)" />
-        <button class="btn-capa" type="button" (click)="responder('linguagens')">
-          <ed-icone class="btn-capa-area" nome="book-open" [tamanho]="16" style="color: var(--ed-lc-texto)" />
-          Responder Linguagens
-          <ed-icone nome="arrow-right" [tamanho]="18" />
-        </button>
+  <!-- abertura: o símbolo da marca em tamanho gigante, uma bolinha para cada questão do dia -->
+  <section class="ab" #abertura>
+    <div class="ab-dentro dentro">
+      <div class="ab-texto">
+        <h1>Nunca foi tão <span class="marcador">divertido</span> estudar para o ENEM!</h1>
+        <p class="ab-lead">Complete o desafio de hoje em poucos minutos, ganhe XP, evolua o seu campus universitário e dispute entre amigos.</p>
       </div>
-      <ol class="cartao-resposta">
-        @for (l of linhas; track l.info.chave) {
-          <li>
-            <button class="linha" type="button" [style.--a]="l.info.cor" [style.--at]="l.info.corTexto" (click)="responder(l.info.chave)">
-              <span class="area-ico"><ed-icone [nome]="l.info.icone" [tamanho]="18" /></span>
-              <span class="linha-texto">
-                <b>{{ l.info.nome }}</b>
-                @if (l.assunto) { <span>{{ l.assunto }}</span> }
-                @else if (carregados < 4) { <span class="carregando-linha"><ed-carregando [mini]="true" />Carregando</span> }
-                @else { <span>Questão do dia</span> }
+
+      <ol class="ab-questoes" aria-label="As 4 questões de hoje">
+        @for (l of linhas; track l.info.chave; let i = $index) {
+          <li [style.--i]="i">
+            <button class="bq" type="button" [style.--a]="l.info.cor" [attr.aria-label]="'Responder ' + l.info.nome" (click)="responder(l.info.chave)">
+              <span class="bq-anel"></span><span class="bq-disco"></span><span class="bq-sombra"></span>
+              <img class="bq-predio" [src]="'landing/' + l.predio.img + '.webp'" [attr.width]="l.predio.w" [attr.height]="l.predio.h" [style.height.%]="l.predio.altura" [style.bottom.%]="l.predio.base" alt="" fetchpriority="high" decoding="async">
+              <span class="bq-etiqueta">
+                <b>{{ l.info.nome }}</b><ed-icone nome="arrow-right" [tamanho]="18" />
+                <small>@if (l.assunto) { {{ l.assunto }} } @else if (carregados < 4) { Carregando } @else { Questão do dia }</small>
               </span>
-              <span class="linha-acao">Responder<ed-icone nome="chevron-right" [tamanho]="18" /></span>
             </button>
           </li>
         }
       </ol>
-      <div class="desafio-rodape">
+
+      <section class="ab-dia" aria-labelledby="ld-titulo-desafio">
+        <div class="ab-dia-linha">
+          <div>
+            <span class="ab-rotulo">Desafio de hoje</span>
+            <h2 id="ld-titulo-desafio">4 questões te esperando</h2>
+          </div>
+          <div class="ab-relogio"><span class="ab-rotulo">Renova em</span><b>@for (p of tempoRestante.split(':'); track $index) { @if ($index) {<i>:</i>}<span>{{ p }}</span> }</b></div>
+        </div>
+        <div class="ab-acoes">
+          <button class="bt bt-claro" type="button" (click)="responder('linguagens')">Responder Linguagens<ed-icone nome="arrow-right" [tamanho]="20" /></button>
+          <button class="bt-texto" type="button" (click)="irPara('como-funciona')">Como funciona</button>
+        </div>
         @if (respondentes !== null) {
-          <span class="respondentes">
-            <ed-icone nome="users" [tamanho]="16" />
-            <span><b>{{ formatarNumero(respondentes) }}</b> {{ respondentes === 1 ? 'resposta' : 'respostas' }} hoje</span>
-          </span>
-        } @else { <span></span> }
-        <button type="button" class="ld-link" (click)="irPara('como-funciona')">Como funciona</button>
-      </div>
-    </section>
+          <p class="ab-hoje"><b>{{ formatarNumero(respondentes) }}</b> {{ respondentes === 1 ? 'resposta' : 'respostas' }} hoje</p>
+        }
+      </section>
+    </div>
   </section>
 
-  <section class="ld-sec" id="como-funciona" aria-labelledby="t-como">
-    <header class="ld-cab">
-      <span class="ld-sobre">Como funciona</span>
-      <h2 id="t-como">Um hábito pequeno que vira nota no ENEM</h2>
+  <!-- funcionalidades -->
+  <section class="fn" id="como-funciona" aria-labelledby="t-como">
+    <div class="dentro">
+      <h2 class="tit" id="t-como">Um hábito pequeno que vira nota no ENEM</h2>
 
-    </header>
-
-    <div class="ld-bento">
-      <article class="ld-bloco ld-dia">
-        <div class="ld-bloco-arte ld-arte-dia" aria-hidden="true">
-          <ed-simbolo-dia [cores]="['var(--ed-lc)', 'var(--ed-ch)', 'var(--ed-cn)', null]" corAnel="var(--ed-caneta)" />
-          <ul>
-            <li [style.--c]="'var(--ed-lc)'"><i></i>Linguagens<b>+64 XP</b></li>
-            <li [style.--c]="'var(--ed-ch)'"><i></i>Humanas<b>+70 XP</b></li>
-            <li [style.--c]="'var(--ed-cn)'"><i></i>Naturezas<b>+52 XP</b></li>
-            <li class="falta"><i></i>Matemática<b>agora</b></li>
-          </ul>
-        </div>
-        <h3>Um desafio por dia</h3>
-        <p>Todos os dias saem 4 questões novas, uma de cada área. Quanto mais rápido você acerta, mais XP ganha, e dias seguidos dão bônus de até 20%.</p>
-      </article>
-
-      <article class="ld-bloco ld-ia">
-        <div class="ld-bloco-arte ld-arte-ia" aria-hidden="true">
-          <div class="ld-acervo">
-            <span class="ld-folha f3"></span><span class="ld-folha f2"></span>
-            <span class="ld-folha f1"><small>INEP</small><b>+3.000</b><small>questões oficiais</small></span>
+      <div class="fn-grade">
+        <article class="fn-bloco fn-dia" data-ver>
+          <div class="fn-txt">
+            <h3>Um desafio por dia</h3>
+            <p>Todos os dias saem 4 questões novas, uma de cada área. Quanto mais rápido você acerta, mais XP ganha, e dias seguidos dão bônus de até 20%.</p>
           </div>
-          <span class="ld-seta"><ed-icone nome="sparkles" [tamanho]="18" /></span>
-          <div class="ld-q">
-            <span class="ld-q-tag"><ed-icone nome="landmark" [tamanho]="13" />Questão inédita</span>
-            <span class="ld-q-linha l1"></span><span class="ld-q-linha l2"></span><span class="ld-q-linha l3"></span>
-            <span class="ld-q-alts"><i></i><i class="certa"></i><i></i><i></i></span>
+          <div class="cartao" aria-hidden="true">
+            <ol>
+              @for (r of respostasDemo; track r.area.chave; let i = $index) {
+                <li [style.--c]="r.area.cor" [style.--i]="i">
+                  <b>{{ r.area.nome }}</b>
+                  <span class="cartao-letras">
+                    @for (letra of letras; track letra; let k = $index) {
+                      <i [class.marcada]="k === r.marcada">{{ letra }}@if (k === r.marcada) { <svg viewBox="0 0 34 34"><path pathLength="1" d="M9 9 22 6 6 14 27 9 5 19 29 14 6 24 29 20 9 28 27 25 14 30"/></svg> }</i>
+                    }
+                  </span>
+                  <em>{{ r.xp }}</em>
+                </li>
+              }
+            </ol>
+            <span class="caneta">
+              <svg viewBox="0 0 300 40">
+                <path d="M0 20 7 17.6V22.4Z" fill="#7C88A6"/><path d="M7 17.6 30 11V20H7Z" fill="#E6ECF7"/><path d="M7 22.4 30 29V20H7Z" fill="#A9B4CD"/>
+                <path d="M30 11 46 7V33L30 29Z" fill="#C4CEE6"/><path d="M46 7H272V15H46Z" fill="#F4F8FF"/><path d="M46 15H272V26H46Z" fill="#CBD9F7"/><path d="M46 26H272V33H46Z" fill="#8FA3DA"/>
+                <path d="M30 18H232V22.6H30Z" fill="#2836C6"/><path d="M232 18H258V22.6H232Z" fill="#E9F0FF"/><path d="M52 9.4H262" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M272 7H288Q296 7 296 15V25Q296 33 288 33H272Z" fill="#2836C6"/><path d="M272 7H288Q296 7 296 15H272Z" fill="#5564EE"/><path d="M272 26H295Q294 33 288 33H272Z" fill="#1C2590"/>
+              </svg>
+            </span>
           </div>
-        </div>
-        <h3>Questões inéditas, criadas por IA</h3>
-        <p>Nossa inteligência artificial especializada cria questões novas todos os dias com base em mais de 3.000 questões oficiais disponibilizadas pelo INEP, no estilo e nível do ENEM.</p>
-      </article>
+        </article>
 
-      <article class="ld-bloco ld-amigos">
-        <div class="ld-bloco-arte ld-arte-amigos" aria-hidden="true">
-          <div class="ld-slides">
-            <div class="ld-slide">
-              <span class="ld-rank-tit"><ed-icone nome="trophy" [tamanho]="13" />Ranking do grupo</span>
-              <ol class="ld-rank">
+        <article class="fn-bloco fn-ia" data-ver>
+          <div class="ia-arte" aria-hidden="true">
+            <img src="landing/computacao.webp" width="620" height="829" alt="" loading="lazy" decoding="async">
+            <div class="ia-acervo"><i></i><i></i><span><small>INEP</small><b>+3.000</b><small>questões oficiais</small></span></div>
+            <div class="ia-folha">
+              <div class="ia-folha-cab"><b>Questão inédita</b><span>Humanas</span></div>
+              <p>As cheias do Nilo deixavam nas margens uma lama escura e fértil. O calendário, os impostos e as festas do Egito Antigo seguiam o ritmo do rio.</p>
+              <p>Com base no texto, a organização dessa sociedade estava ligada ao</p>
+              <ol><li><i>A</i>comércio marítimo.</li><li class="certa"><i>B</i>ciclo agrícola das cheias.</li><li><i>C</i>avanço sobre o deserto.</li></ol>
+            </div>
+          </div>
+          <div class="fn-txt">
+            <h3>Questões inéditas, criadas por IA</h3>
+            <p>Nossa inteligência artificial especializada cria questões novas todos os dias com base em mais de 3.000 questões oficiais disponibilizadas pelo INEP, no estilo e nível do ENEM.</p>
+          </div>
+        </article>
+
+        <article class="fn-bloco fn-amigos" data-ver>
+          <div class="fn-txt">
+            <h3>Mais forte com os amigos</h3>
+            <p>Participe de grupos de competição entre amigos, veja o campus dos colegas e marque duelos: no dia combinado, vence quem fizer mais XP no desafio.</p>
+          </div>
+          <div class="am-arte" aria-hidden="true">
+            <img class="am-estadio" src="landing/estadio.webp" srcset="landing/estadio-m.webp 900w, landing/estadio.webp 1500w" sizes="(min-width: 1024px) 900px, (min-width: 760px) 86vw, 115vw" width="1500" height="1190" alt="" loading="lazy" decoding="async">
+            <div class="am-rank">
+              <span class="am-rank-tit"><ed-icone nome="trophy" [tamanho]="15" />Ranking do grupo</span>
+              <ol>
                 @for (r of rankingDemo; track r.nome; let i = $index) {
                   <li [style.--i]="i">
-                    <span class="ld-rank-pos">@if (i === 0) { <ed-icone nome="crown" [tamanho]="13" /> } @else { {{ i + 1 }} }</span>
-                    <span class="ld-rank-av"><ed-avatar [valor]="r.avatar" [nome]="r.nome" [tamanho]="24" [encher]="true" /></span>
-                    <b>{{ r.nome }}</b>
-                    <span class="ld-rank-barra"><i [style.width.%]="r.pct"></i></span>
-                    <span class="ld-rank-xp">{{ r.xp }}</span>
+                    <span class="am-pos">{{ i + 1 }}</span>
+                    <span class="am-av"><ed-avatar [valor]="r.avatar" [nome]="r.nome" [tamanho]="40" [encher]="true" /></span>
+                    <span class="am-nome"><b>{{ r.nome }}</b><i><u [style.width.%]="r.pct"></u></i></span>
+                    <span class="am-xp">{{ r.xp }}</span>
                   </li>
                 }
               </ol>
             </div>
-            <div class="ld-slide">
-              <div class="ld-vs">
-                <span class="ld-vs-av"><ed-avatar valor="ed1|caneta|orbita|bronze|engenharia||" nome="Rafael Costa" [tamanho]="52" [encher]="true" /></span>
-                <ed-espadas [tamanho]="86" />
-                <span class="ld-vs-av"><ed-avatar valor="ed1|ameixa|arcos|prata|medicina||" nome="Marina Lopes" [tamanho]="52" [encher]="true" /></span>
-              </div>
-              <div class="ld-placar"><b>186</b><span>×</span><b>171</b></div>
+            <div class="am-duelo">
+              <span class="am-duelo-av"><ed-avatar valor="ed1|caneta|orbita|bronze|engenharia||" nome="Rafael Costa" [tamanho]="56" [encher]="true" /></span>
+              <b>186</b><ed-espadas [tamanho]="64" /><b>171</b>
+              <span class="am-duelo-av"><ed-avatar valor="ed1|ameixa|arcos|prata|medicina||" nome="Marina Lopes" [tamanho]="56" [encher]="true" /></span>
             </div>
           </div>
-          <span class="ld-slides-pontos"><i></i><i></i></span>
-        </div>
-        <h3>Mais forte com os amigos</h3>
-        <p>Participe de grupos de competição entre amigos, veja o campus dos colegas e marque duelos: no dia combinado, vence quem fizer mais XP no desafio.</p>
-      </article>
-    </div>
-    <div class="ld-como-cta">
-      <button class="ld-btn ld-btn-pri" type="button" (click)="criarConta()">Criar conta grátis<ed-icone nome="arrow-right" [tamanho]="18" /></button>
+        </article>
+      </div>
+
+      <button class="bt bt-azul fn-cta" type="button" (click)="criarConta()">Criar conta grátis<ed-icone nome="arrow-right" [tamanho]="20" /></button>
     </div>
   </section>
 
-  <section class="ld-campus" aria-labelledby="t-campus">
-    <div class="ld-campus-texto">
-      <span class="ld-sobre">Seu campus</span>
-      <h2 id="t-campus">A cada acerto, o seu campus evolui rumo a uma grande universidade!</h2>
+  <!-- campus -->
+  <section class="cp" aria-labelledby="t-campus" #campus>
+    <div class="cp-texto dentro">
+      <h2 class="tit" id="t-campus">A cada acerto, o seu campus evolui rumo a uma grande universidade!</h2>
       <p>O seu progresso nos estudos de forma visível. Os acertos de cada área evoluem regiões diferentes do campus.</p>
-      <ul class="ld-etapas" aria-hidden="true">
-        @for (e of etapasCampus; track e.rotulo; let i = $index) { <li [class.ativa]="i === etapa" [class.feita]="i < etapa">{{ e.rotulo }}</li> }
-      </ul>
     </div>
-    <div class="ld-campus-palco">
-      <ed-campus [progresso]="campusAgora.progresso" [extras]="campusAgora.extras" modo="dia" [avisos]="false" [aproximar]="1.2" [intervalo]="18" [passeio]="false" />
+    <div class="cp-palco" aria-hidden="true">
+      <i class="cp-nuvem"></i><i class="cp-nuvem"></i><i class="cp-nuvem"></i>
+      <div class="cp-mundo" [style.transform]="etapasCampus[etapa].camera">
+        @for (e of etapasCampus; track e.rotulo; let i = $index) {
+          <picture class="cp-foto" [class.atual]="i === etapa" [class.entra]="i === etapa && i > anterior" [class.antes]="i === anterior && i < etapa" [class.sai]="i === anterior && i > etapa" [style.left.%]="e.x" [style.top.%]="e.y" [style.width.%]="e.l">
+            <source media="(max-width: 759px)" [srcset]="'landing/campus-' + (i + 1) + '-m.webp'">
+            <img [src]="'landing/campus-' + (i + 1) + '.webp'" [attr.width]="e.w" [attr.height]="e.h" alt="" loading="lazy" decoding="async">
+          </picture>
+        }
+      </div>
+      @for (k of [etapa]; track k) { <span class="cp-onda"></span> }
     </div>
+    <ol class="cp-etapas dentro" aria-label="O campus em cada etapa">
+      @for (e of etapasCampus; track e.rotulo; let i = $index) {
+        <li><button type="button" [class.ativa]="i === etapa" [class.feita]="i < etapa" [attr.aria-pressed]="i === etapa" (click)="irParaEtapa(i)"><i></i>{{ e.rotulo }}</button></li>
+      }
+    </ol>
   </section>
 
-  <section class="ld-sec ld-estudos" aria-labelledby="t-estudos">
-    <header class="ld-cab">
-      <span class="ld-sobre">Gestão de estudos</span>
-      <h2 id="t-estudos">Seus simulados e redações num lugar só</h2>
-      <p>Registre os acertos de cada simulado e a nota de cada redação. O enem.daily mostra sua evolução, estima sua nota e aponta onde vale mais a pena estudar.</p>
-    </header>
+  <!-- ferramentas de estudo -->
+  <section class="ft" aria-labelledby="t-estudos">
+    <div class="dentro">
+      <header class="ft-cab">
+        <h2 class="tit" id="t-estudos">Seus simulados e redações num lugar só</h2>
+        <p>Registre os acertos de cada simulado e a nota de cada redação. O enem.daily mostra sua evolução, estima sua nota e aponta onde vale mais a pena estudar.</p>
+      </header>
 
-    <div class="ld-modulos">
-      <article class="ld-modulo">
-        <div class="ld-modulo-cel"><ld-celular [escala]=".62" xp="6.953" [deslizar]="true"><ld-mock-simulados [fab]="false" /></ld-celular></div>
-        <div class="ld-modulo-texto">
-          <span class="ld-modulo-ico"><ed-icone nome="clipboard-list" [tamanho]="20" /></span>
+      <div class="ft-palco">
+        <div class="ft-cel ft-c1"><ld-celular [escala]=".88" xp="6.953" [deslizar]="true"><ld-mock-simulados [fab]="false" /></ld-celular></div>
+        <div class="ft-texto ft-t1">
           <h3>Simulados</h3>
           <ul>
-            <li><ed-icone nome="target" [tamanho]="16" />Projeção para os 180 itens e nota estimada pela TRI</li>
-            <li><ed-icone nome="chart-column" [tamanho]="16" />Evolução por dia de prova e por área</li>
-            <li><ed-icone nome="sparkles" [tamanho]="16" />Análise que mostra tendências e onde focar</li>
+            <li>Projeção para os 180 itens e nota estimada pela TRI</li>
+            <li>Evolução por dia de prova e por área</li>
+            <li>Análise que mostra tendências e onde focar</li>
           </ul>
         </div>
-      </article>
-      <article class="ld-modulo">
-        <div class="ld-modulo-cel"><ld-celular [escala]=".62" xp="6.953" [deslizar]="true"><ld-mock-redacoes [fab]="false" /></ld-celular></div>
-        <div class="ld-modulo-texto">
-          <span class="ld-modulo-ico"><ed-icone nome="pen-line" [tamanho]="20" /></span>
+        <div class="ft-cel ft-c2"><ld-celular [escala]=".88" xp="6.953" [deslizar]="true"><ld-mock-redacoes [fab]="false" /></ld-celular></div>
+        <div class="ft-texto ft-t2">
           <h3>Redações</h3>
           <ul>
-            <li><ed-icone nome="target" [tamanho]="16" />Nota média e projeção até 1000</li>
-            <li><ed-icone nome="activity" [tamanho]="16" />As 5 competências, uma a uma</li>
-            <li><ed-icone nome="book-open" [tamanho]="16" />Níveis, erros e exemplos de cada competência</li>
+            <li>Nota média e projeção até 1000</li>
+            <li>As 5 competências, uma a uma</li>
+            <li>Níveis, erros e exemplos de cada competência</li>
           </ul>
         </div>
-      </article>
-    </div>
-    <a class="ld-btn ld-btn-sec ld-saiba" routerLink="/estudos">Saiba mais<ed-icone nome="arrow-right" [tamanho]="18" /></a>
-  </section>
-
-  <section class="ld-final" aria-labelledby="t-final">
-    <ed-simbolo-dia class="ld-final-simbolo" [cores]="['#FFFFFF', '#FFFFFF', '#FFFFFF', '#FFD66B']" corAnel="#FFFFFF" />
-    <h2 id="t-final">@if (diasEnem !== null) { Faltam {{ diasEnem }} dias para o ENEM. } @else { O ENEM está chegando. }<br>Comece hoje.</h2>
-    <p>Quatro questões, cinco minutos. Amanhã tem mais.</p>
-    <div class="ld-ctas">
-      <button class="ld-btn ld-btn-branco" type="button" (click)="responder()">Experimentar uma questão<ed-icone nome="arrow-right" [tamanho]="18" /></button>
-      <button class="ld-btn ld-btn-vazado" type="button" (click)="criarConta()">Criar conta grátis</button>
+        <a class="bt bt-tinta ft-saiba" routerLink="/estudos">Saiba mais<ed-icone nome="arrow-right" [tamanho]="20" /></a>
+      </div>
     </div>
   </section>
 
-  <footer class="ld-rodape">
-    <span class="ld-rodape-marca"><ed-simbolo-dia [animar]="false" /><span class="wm">enem<i class="pt"></i>daily</span></span>
-    <nav aria-label="Links institucionais">
-      <a routerLink="/estudos">Gestão de estudos</a>
-      <a routerLink="/contato">Contato</a>
-      <a routerLink="/privacidade">Privacidade</a>
-    </nav>
-    <small>© {{ ano }} enem.daily · Feito para quem vai fazer o ENEM.</small>
-  </footer>
+  <!-- fechamento e rodapé -->
+  <section class="fm" aria-labelledby="t-final">
+    <div class="fm-dentro dentro">
+      <h2 id="t-final">
+        @if (diasEnem !== null) { <span class="fm-l1">Faltam</span> <span class="fm-num">{{ diasEnem }}</span> <span class="fm-l2">dias para o ENEM.</span> }
+        @else { <span class="fm-l2">O ENEM está chegando.</span> }
+      </h2>
+      <div class="fm-lado">
+        <p class="fm-hoje">Comece hoje.</p>
+        <p>Quatro questões, cinco minutos. Amanhã tem mais.</p>
+        <div class="fm-acoes">
+          <button class="bt bt-claro" type="button" (click)="responder()">Experimentar uma questão<ed-icone nome="arrow-right" [tamanho]="20" /></button>
+          <button class="bt bt-vazado" type="button" (click)="criarConta()">Criar conta grátis</button>
+        </div>
+      </div>
+    </div>
+    <footer class="fm-rodape dentro">
+      <span class="fm-marca"><ed-simbolo-dia [animar]="false" corAnel="#FFFFFF" corMarca="#FFFFFF" /><span class="wm">enem<i class="pt"></i>daily</span></span>
+      <nav aria-label="Links institucionais">
+        <a routerLink="/estudos">Gestão de estudos</a>
+        <a routerLink="/contato">Contato</a>
+        <a routerLink="/privacidade">Privacidade</a>
+      </nav>
+      <small>© {{ ano }} enem.daily · Feito para quem vai fazer o ENEM.</small>
+    </footer>
+  </section>
 </main>
 
 @if (exemplo) {

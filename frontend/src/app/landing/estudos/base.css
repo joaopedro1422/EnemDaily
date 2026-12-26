@@ -1,0 +1,48 @@
+:host { display: block; }
+.ld { color: var(--ed-tinta); font-family: var(--ed-fonte); overflow-x: clip; }
+.ld h1, .ld h2, .ld h3 { margin: 0; }
+.ld p { margin: 0; }
+.ld-ctas { display: flex; flex-wrap: wrap; gap: 10px; }
+.ld-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 54px; padding: 0 22px; border-radius: 15px; border: 0; font: 800 16px var(--ed-fonte); letter-spacing: -.01em; text-decoration: none; cursor: pointer; transition: background var(--ed-t-rapido), transform var(--ed-t-rapido), box-shadow var(--ed-t-rapido), border-color var(--ed-t-rapido); }
+.ld-btn:active { transform: scale(.98); }
+.ld-btn:disabled { opacity: .7; cursor: default; }
+.ld-btn:focus-visible { outline: 3px solid var(--ed-caneta); outline-offset: 3px; }
+.ld-btn-pri { background: var(--ed-caneta); color: var(--ed-sobre-caneta); box-shadow: 0 14px 28px -16px rgba(40, 54, 198, .9); }
+.ld-btn-pri:hover { background: var(--ed-caneta-hover); transform: translateY(-1px); }
+.ld-btn-pri ed-icone { transition: transform var(--ed-t-rapido); }
+.ld-btn-pri:hover ed-icone { transform: translateX(3px); }
+.ld-btn-sec { background: var(--ed-folha); color: var(--ed-tinta); border: 1.5px solid var(--ed-pauta-forte); }
+.ld-btn-sec:hover { border-color: var(--ed-caneta); color: var(--ed-caneta-texto); }
+.ld-btn-branco { background: #FFFFFF; color: #2836C6; box-shadow: 0 14px 30px -16px rgba(0, 0, 0, .6); }
+.ld-btn-branco:hover { transform: translateY(-1px); }
+.ld-btn-vazado { background: transparent; color: #FFFFFF; border: 1.5px solid rgba(255, 255, 255, .45); }
+.ld-btn-vazado:hover { border-color: #FFFFFF; background: rgba(255, 255, 255, .08); }
+.ld-lead { max-width: 44ch; font-size: 18px; line-height: 1.5; color: var(--ed-tinta-2); }
+.ld-garantias { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; font-weight: 600; color: var(--ed-tinta-3); }
+.ld-garantias li { display: inline-flex; align-items: center; gap: 6px; }
+.ld-garantias ed-icone { color: var(--ed-ok); }
+@keyframes ld-sobe { from { transform: translateY(14px); opacity: 0; } }
+.ld-sec { max-width: var(--ed-largura); margin: 0 auto; padding: 56px 16px; display: grid; gap: 28px; }
+.ld-cab { display: grid; gap: 10px; max-width: 640px; }
+.ld-sobre { font-size: 12.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--ed-caneta-texto); }
+.ld-cab h2 { font-size: clamp(28px, 6vw, 42px); font-weight: 800; letter-spacing: -.04em; line-height: 1.05; text-wrap: balance; }
+.ld-cab p { font-size: 17px; line-height: 1.55; color: var(--ed-tinta-2); }
+.ld-final { position: relative; isolation: isolate; overflow: hidden; margin: 40px 16px 0; padding: 48px 22px; border-radius: 32px; display: grid; justify-items: center; gap: 14px; text-align: center; color: #FFFFFF; background: radial-gradient(120% 120% at 50% 0%, #3442D8 0%, #1C2590 55%, #0F1550 100%); }
+.ld-final::before { content: ''; position: absolute; inset: 0; z-index: -1; background-image: radial-gradient(rgba(255, 255, 255, .14) 1.2px, transparent 1.3px); background-size: 20px 20px; -webkit-mask-image: radial-gradient(circle at 50% 30%, #000, transparent 75%); mask-image: radial-gradient(circle at 50% 30%, #000, transparent 75%); }
+.ld-final-simbolo { width: 64px; height: 64px; }
+.ld-final h2 { font-size: clamp(28px, 6vw, 44px); font-weight: 800; letter-spacing: -.04em; line-height: 1.08; text-wrap: balance; }
+.ld-final p { font-size: 17px; color: rgba(255, 255, 255, .8); }
+.ld-final .ld-ctas { justify-content: center; margin-top: 8px; }
+.ld-rodape { max-width: var(--ed-largura); margin: 0 auto; padding: 32px 16px 40px; display: grid; gap: 14px; justify-items: center; text-align: center; color: var(--ed-tinta-3); }
+.ld-rodape-marca { display: inline-flex; align-items: center; gap: 2px; }
+.ld-rodape-marca ed-simbolo-dia { width: 26px; height: 26px; }
+.ld-rodape-marca .wm { font-size: 19px; color: var(--ed-tinta); }
+.ld-rodape-marca .wm .pt { background: var(--ed-caneta); }
+.ld-rodape nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; }
+.ld-rodape a { font-size: 14px; font-weight: 600; color: var(--ed-tinta-2); text-decoration: none; }
+.ld-rodape a:hover { color: var(--ed-caneta-texto); }
+.ld-rodape small { font-size: 12.5px; }
+@media (min-width: 640px) {
+  .ld-sec { padding: 72px 24px; }
+  .ld-final { margin: 48px auto 0; max-width: calc(var(--ed-largura) - 48px); padding: 64px 32px; }
+}

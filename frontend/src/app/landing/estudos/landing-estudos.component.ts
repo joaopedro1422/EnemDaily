@@ -14,7 +14,7 @@ interface Recurso { icone: string; titulo: string; texto: string; alvo: string; 
   standalone: true,
   imports: [RouterLink, IconeComponent, SimboloDiaComponent, CelularComponent, MockSimuladosComponent, MockRedacoesComponent],
   templateUrl: './landing-estudos.component.html',
-  styleUrls: ['../landing.component.css', './landing-estudos.component.css']
+  styleUrls: ['./base.css', './landing-estudos.component.css']
 })
 export class LandingEstudosComponent {
   private auth = inject(AuthServiceService);
