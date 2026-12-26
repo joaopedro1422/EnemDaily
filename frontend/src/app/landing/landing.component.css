@@ -89,7 +89,7 @@
 .cartao li { height: var(--linha); display: grid; grid-template-columns: 1fr auto; align-content: center; align-items: center; gap: 5px 12px; }
 .cartao li + li { border-top: 1.5px solid var(--ed-pauta); }
 .cartao li b { font-size: 16.5px; font-weight: 800; letter-spacing: -.025em; line-height: 1.2; }
-.cartao li em { grid-column: 2; grid-row: 1 / 3; font: 800 17px var(--ed-fonte); letter-spacing: -.02em; color: var(--ed-ok); opacity: 0; }
+.cartao li em { grid-column: 2; grid-row: 1 / 3; font: 800 17px var(--ed-fonte); letter-spacing: -.02em; white-space: nowrap; color: var(--ed-ok); opacity: 0; }
 .cartao li:last-child em { color: var(--azul); }
 .cartao-letras { display: flex; gap: var(--vao); }
 .cartao-letras i { position: relative; width: var(--bola); height: var(--bola); box-sizing: border-box; display: grid; place-items: center; border: 1.8px solid var(--c); border-radius: 50%; font: 700 calc(var(--bola) * .43) var(--ed-fonte); color: var(--c); }
@@ -217,6 +217,13 @@
 .fm-rodape a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .fm-rodape small { font-size: 13.5px; color: rgba(255, 255, 255, .72); }
 
+/* ───────────── celular bem estreito ───────────── */
+@media (max-width: 350px) {
+  .bq-etiqueta { padding-inline: 10px 8px; column-gap: 4px; }
+  .bq-etiqueta b { font-size: 14.5px; }
+  .cartao { --bola: 23px; --vao: 6px; }
+}
+
 /* ───────────── tablet ───────────── */
 @media (min-width: 760px) {
   .ab-dentro { grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); grid-template-rows: 1fr auto auto 1fr; gap: 0 clamp(28px, 4vw, 72px); padding-block: 26px 58px; }
@@ -332,6 +339,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cp-mundo { transition: none; }
+  .cp-nuvem { animation: none; left: 7%; }
+  .cp-nuvem:nth-child(2) { left: 84%; }
+  .cp-nuvem:nth-child(3) { left: 70%; }
+  .viu .cartao em, .viu .cartao-letras path, .viu .am-nome u { animation: none; }
   .cartao li em, .fn-dia:not(.viu) .caneta { opacity: 1; }
   .cartao-letras path { stroke-dashoffset: 0; }
 }
