@@ -8,6 +8,11 @@ import { AvatarComponent } from '../avatar/avatar.component';
 
 const NUVENS: [number, number, number, number][] = [[8, 6, 58, 70], [52, 14, 46, 95], [28, 24, 36, 120]];
 
+/** O que dá vida ao campus: gente, veículos, brinquedos, a fonte e os moinhos. */
+const VIVOS = '.cv-anda,.cv-caminha,.cv-volta,.cv-jato,.cv-gira';
+/** Os detalhes: no celular ficam parados. */
+const MIUDOS = '.cv-passo,.cv-bandeira,.cv-pisca,.cv-gota,.cv-fumaca,.cv-agua,.cv-eq,.cv-facho';
+
 @Component({
   selector: 'ed-campus',
   standalone: true,
@@ -157,6 +162,10 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
   /** Aonde a câmera está indo, enquanto anda. */
   private destino: Caixa | null = null;
   private parados: Animation[] = [];
+  /** Quem está parado para poupar a placa de vídeo, e o ponto da animação em que parou. */
+  private dormindo = new Map<Element, number>();
+  private despertar: ReturnType<typeof setTimeout> | undefined;
+  private readonly celular = matchMedia('(pointer: coarse)').matches;
   private terreno: Caixa | null = null;
   private quadro = 0;
   /** Enquadramento em que o desenho está pintado; a distância dele até a câmera (vb) vira transform. */
@@ -188,7 +197,7 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
     this.desenhar(true);
     this.zone.runOutsideAngular(() => {
       let primeira = true;
-      this.medidor = new ResizeObserver(() => { if (!primeira && this.pintado !== this.vb) this.assentar(0); primeira = false; });
+      this.medidor = new ResizeObserver(() => { if (!primeira) { if (this.pintado !== this.vb) this.assentar(0); else { this.adormecer(); this.agendarDespertar(); } } primeira = false; });
       this.medidor.observe(this.cenaRef.nativeElement);
     });
     if (this.visitas) this.agendarVisitas();
@@ -205,6 +214,7 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
     cancelAnimationFrame(this.quadro);
     clearTimeout(this.esperaPairar);
     clearTimeout(this.assenta);
+    clearTimeout(this.despertar);
     this.medidor?.disconnect();
     this.timers.forEach(clearTimeout);
     this.timersVisita.forEach(clearTimeout);
@@ -249,6 +259,8 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
     this.terreno = cena.terreno;
     this.cenaRef.nativeElement.innerHTML = cena.svg;
     this.parados = [];
+    this.dormindo.clear();
+    this.adormecer();
     this.avenida = cena.avenida;
     this.montarVisitas();
     this.fichas = cena.fichas;
@@ -380,6 +392,7 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
 
   /** Quem anda pelo campus espera a câmera parar: sem isso, cada quadro do arraste refaz o estilo e a pintura de todos eles. */
   private congelar(todos = false) {
+    clearTimeout(this.despertar);
     if (this.parados.length && !todos) return;
     const vivas = this.cenaRef.nativeElement.querySelector('svg')?.getAnimations?.({ subtree: true }) ?? [];
     // só para o que não acaba nunca, e os carros de visita: o que está chegando agora continua
@@ -393,9 +406,61 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
     this.parados = [];
   }
 
+  // Cada coisa que se mexe vira uma camada na placa de vídeo, e o que passa na frente dela vira outra. Num campus cheio são
+  // mais de 300: não cabem num celular, e o desenho fica borrado ou com pedaços faltando. Por isso a cena é pintada com
+  // todos parados, numa camada só, e depois ganha vida apenas quem está na tela e tem tamanho para ser visto se mexendo.
+
+  /** Para na posição em que está quem se mexe sem parar (todos, ou só quem não deve continuar). */
+  private adormecer(continua?: Set<Element>) {
+    const svg = this.cenaRef.nativeElement.querySelector('svg'), lista: [SVGElement, number, string, string][] = [];
+    for (const a of svg?.getAnimations?.({ subtree: true }) ?? []) {
+      const el = (a.effect as KeyframeEffect | null)?.target as SVGElement | null;
+      if (!el?.matches(VIVOS + ',' + MIUDOS) || continua?.has(el) || el.closest('.cv-visitas, .cv-foco')) continue;
+      const cs = getComputedStyle(el);
+      lista.push([el, Number(a.currentTime) || 0, cs.transform, cs.opacity]);
+    }
+    for (const [el, t, transform, opacity] of lista) {
+      this.dormindo.set(el, t);
+      el.style.transform = transform;
+      el.style.opacity = opacity;
+      el.classList.add('cv-quieta');
+    }
+    this.parados = this.parados.filter(a => !this.dormindo.has((a.effect as KeyframeEffect).target!));
+  }
+
+  private agendarDespertar() {
+    clearTimeout(this.despertar);
+    this.zone.runOutsideAngular(() => this.despertar = setTimeout(() => this.acordar(), 300));
+  }
+
+  private acordar() {
+    const cena = this.cenaRef.nativeElement, svg = cena.querySelector('svg'), r = cena.getBoundingClientRect();
+    if (!svg || !r.width || this.destino || this.dedos.size) return;
+    const menor = this.celular ? 10 : 5, folga = r.width * .08;
+    const vistos = [...svg.querySelectorAll(this.celular ? VIVOS : VIVOS + ',' + MIUDOS)]
+      .map(el => ({ el, b: el.getBoundingClientRect(), vivo: +el.matches(VIVOS) }))
+      .filter(({ el, b }) => Math.max(b.width, b.height) >= menor && b.right > r.left - folga && b.left < r.right + folga && b.bottom > r.top - folga && b.top < r.bottom + folga && !el.closest('.cv-visitas, .cv-foco'))
+      .sort((a, b) => b.vivo - a.vivo || b.b.width * b.b.height - a.b.width * a.b.height)
+      .slice(0, this.celular ? 16 : 80);
+    this.adormecer(new Set(vistos.map(v => v.el)));
+    const volta = new Map<Element, number>();
+    for (const { el } of vistos) {
+      const t = this.dormindo.get(el);
+      if (t === undefined) continue;
+      volta.set(el, t);
+      this.dormindo.delete(el);
+      (el as SVGElement).style.transform = (el as SVGElement).style.opacity = '';
+      el.classList.remove('cv-quieta');
+    }
+    // cada um segue do ponto em que parou
+    if (volta.size) for (const a of svg.getAnimations({ subtree: true })) { const t = volta.get((a.effect as KeyframeEffect).target!); if (t !== undefined) a.currentTime = t; }
+  }
+
   /** Pinta o campus neste enquadramento. */
   private definirViewBox(c: Caixa) {
     clearTimeout(this.assenta);
+    if (!this.pintado || Math.abs(this.pintado[2] / c[2] - 1) > 1e-4) this.adormecer();
+    this.agendarDespertar();
     this.vb = this.pintado = [...c] as Caixa;
     const cena = this.cenaRef.nativeElement, svg = cena.querySelector('svg'), caixa = c.map(v => Math.round(v * 100) / 100).join(' ');
     if (!svg) return;
@@ -428,9 +493,12 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
   /** A câmera parou: volta a pintar nítido. Se ela só foi para o lado, o que está pintado continua valendo. */
   private assentar(espera: number) {
     clearTimeout(this.assenta);
+    // com o dedo na tela, só se ele ficar mesmo parado: num celular lento o próximo movimento demora a chegar, e repintar no meio o atrasaria mais ainda
+    if (espera && this.dedos.size) espera = 650;
     this.zone.runOutsideAngular(() => this.assenta = setTimeout(() => {
       this.descongelar();
       const p = this.pintado, c = this.vb;
+      this.agendarDespertar();
       if (!p || !c || p === c) return;
       if (espera && this.interativo && this.camadaFixa && Math.abs(p[2] / c[2] - 1) < 1e-4) { this.moverCamera(c, true); return; }
       this.definirViewBox(c);
@@ -521,7 +589,7 @@ export class CampusComponent implements OnChanges, OnInit, OnDestroy {
     this.dedos.delete(e.pointerId);
     this.camadaRef?.nativeElement.releasePointerCapture?.(e.pointerId);
     // o dedo pode ter parado a câmera no meio do caminho
-    if (!this.destino) this.assentar(160);
+    if (!this.destino) this.assentar(80);
     if (this.pinca) {
       this.pinca = null;
       // o dedo que ficou na tela continua arrastando, sem pular

@@ -139,7 +139,7 @@
       <div class="cp-mundo" [style.transform]="etapasCampus[etapa].camera">
         @for (e of etapasCampus; track e.rotulo; let i = $index) {
           <picture class="cp-foto" [class.atual]="i === etapa" [class.entra]="i === etapa && i > anterior" [class.antes]="i === anterior && i < etapa" [class.sai]="i === anterior && i > etapa" [style.left.%]="e.x" [style.top.%]="e.y" [style.width.%]="e.l">
-            <source media="(max-width: 759px)" [srcset]="'landing/campus-' + (i + 1) + '-m.webp'">
+            <source media="(max-width: 759px)" [srcset]="'landing/campus-' + (i + 1) + '-m.webp 2x, landing/campus-' + (i + 1) + '.webp 3x'">
             <img [src]="'landing/campus-' + (i + 1) + '.webp'" [attr.width]="e.w" [attr.height]="e.h" alt="" loading="lazy" decoding="async">
           </picture>
         }

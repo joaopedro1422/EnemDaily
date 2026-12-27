@@ -58,6 +58,7 @@
 .cv-fumaca { transform-box: fill-box; transform-origin: center; animation: cv-fumaca 3.3s ease-out infinite; }
 @keyframes cv-fumaca { from { transform: translate(0, 0) scale(.6); opacity: .7; } to { transform: translate(8px, -26px) scale(1.6); opacity: 0; } }
 .cv-agua { animation: cv-agua 3s ease-in-out infinite; }
+.cv-quieta { animation: none !important; }
 @keyframes cv-agua { 50% { opacity: .35; transform: translateX(4px); } }
 
 .cv-modal-campus { border-radius: 24px !important; padding: 0 !important; overflow: hidden; font-family: var(--ed-fonte) !important; }
